@@ -7,7 +7,7 @@ import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning } from './tools.js';
 import { CONFIG } from '../config.js';
 
-export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'day', q: '' };
+export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'day', q: '', pTag: '' };
 const today = () => zNow().date;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
@@ -251,10 +251,41 @@ export function calClick(e) {
 // ======================= PIN POTHA =======================
 const TAGS = [['free', 'Note'], ['sermon', 'Sermon'], ['discussion', 'Discussion'], ['kasina', 'Kasina log'], ['reflection', 'Reflection'], ['checkin', 'Check-in'], ['lookback', 'Look-back']];
 const TAGN = Object.fromEntries(TAGS);
-const plain = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
+const plain = h => { const d = document.createElement('div'); d.innerHTML = (h || '').replace(/<\/(div|p|h3|li|blockquote)>|<br\s*\/?>/gi, '$& '); return d.textContent.replace(/\s+/g, ' ').trim(); };
+// Pin potha icons: 24px line glyphs, drawn to sit with the rest of the app's hairline style.
+const sv = d => `<svg viewBox="0 0 24 24" class="ico" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const PI = {
+  free: sv('<path d="M5 19.5l1.2-4.4L15.8 5.5a2.1 2.1 0 0 1 3 3L9.2 18.1z"/><path d="M14 7.3l2.9 2.9"/>'),
+  sermon: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/>'),
+  discussion: sv('<path d="M4 5.5h10a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 14 13.5H8.5L5 16.5v-3H4A1.5 1.5 0 0 1 2.5 12V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M18 9.5h2a1.5 1.5 0 0 1 1.5 1.5v4.5a1.5 1.5 0 0 1-1.5 1.5h-.5v3l-3.5-3h-4"/>'),
+  kasina: sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
+  reflection: sv('<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'),
+  checkin: sv('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  lookback: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v3.8h3.8M12 8v4.2l2.8 1.8"/>'),
+  h: sv('<path d="M6 5v14M16 5v14M6 12h10M19 19v-6l-1.5 1"/>'),
+  bold: sv('<path d="M7 5h5.5a3.5 3.5 0 0 1 0 7H7zM7 12h6.5a3.5 3.5 0 0 1 0 7H7z" stroke-width="2"/>'),
+  italic: sv('<path d="M11 5h7M6 19h7M15 5l-5 14"/>'),
+  ul: sv('<circle cx="5" cy="7" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="17" r="1" fill="currentColor"/><path d="M9.5 7h10M9.5 12h10M9.5 17h10"/>'),
+  ol: sv('<path d="M10 7h10M10 12h10M10 17h10M4 5.5l1.5-1V9M3.6 13.3a1.2 1.2 0 1 1 2 1L3.6 16.5H6"/>'),
+  chk: sv('<rect x="3.5" y="4.5" width="5.5" height="5.5" rx="1.4"/><path d="M4.9 7.4l1.1 1.1 1.8-2.2M12 7.3h8.5M3.5 14h5.5v5.5H3.5zM12 16.8h8.5"/>'),
+  quote: sv('<path d="M5 18c2.5-1 4-3.2 4-6V7H5v5h4M14 18c2.5-1 4-3.2 4-6V7h-4v5h4"/>'),
+  mic: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+  img: sv('<rect x="3" y="6" width="13.5" height="13.5" rx="2.5"/><path d="M3 16l3.8-3.8 3.7 3.7 1.8-1.8 4.2 4.2"/><circle cx="12.2" cy="10.2" r="1.2"/><path d="M19.5 2.5v6M16.5 5.5h6"/>'),
+  trash: sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  x: sv('<path d="M7 7l10 10M17 7L7 17"/>'),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  search: sv('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/>'),
+};
+const KAS = [['Pathavī (earth)', 'Pathavī', 'earth'], ['Āpo (water)', 'Āpo', 'water'], ['Tejo (fire)', 'Tejo', 'fire'], ['Vāyo (air)', 'Vāyo', 'air'], ['Nīla (blue)', 'Nīla', 'blue'], ['Pīta (yellow)', 'Pīta', 'yellow'], ['Lohita (red)', 'Lohita', 'red'], ['Odāta (white)', 'Odāta', 'white'], ['Āloka (light)', 'Āloka', 'light'], ['Ākāsa (space)', 'Ākāsa', 'space']];
+const SIGNS = [['Preliminary sign (parikamma)', 'Parikamma', 'preliminary'], ['Learning sign (uggaha)', 'Uggaha', 'learning'], ['Counterpart sign (paṭibhāga)', 'Paṭibhāga', 'counterpart']];
+const PALI = ['ā', 'ī', 'ū', 'ṃ', 'ṅ', 'ñ', 'ṭ', 'ḍ', 'ṇ', 'ḷ'];
+const tagPill = tag => `<span class="tagp t-${esc(tag || 'free')}">${PI[tag] || PI.free}${esc(TAGN[tag] || 'Note')}</span>`;
 function noteCard(n) {
-  const kas = n.tag === 'kasina' && n.kas ? ` · ${esc(n.kas.type || '')}${n.kas.stage ? ' · ' + esc(n.kas.stage) : ''}` : '';
-  return `<article class="note" data-note="${esc(n.id)}"><span class="tg">${esc(TAGN[n.tag] || 'Note')}${n.speaker ? ' · ' + esc(n.speaker) : ''}${n.place ? ' · ' + esc(n.place) : ''}${kas}</span><b>${esc(n.title || 'Untitled')}</b><p>${esc(plain(n.html).slice(0, 200))}</p>${(n.photos || []).length ? `<div class="thumbs">${n.photos.map((p, i) => `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`).join('')}</div>` : ''}<span class="stamp">${fmtStamp(n.ts)}</span></article>`;
+  const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
+  const txt = plain(n.html).slice(0, 220), ps = n.photos || [];
+  const th = ps.slice(0, 4).map((p, i) => i === 3 && ps.length > 4 ? `<span class="th-more" data-ph="${esc(n.id)}|3"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 3}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`).join('');
+  return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nm">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
 }
 async function hydrateImgs(root) { for (const img of root.querySelectorAll('img[data-pid]')) { if (img.src) continue; const id = img.dataset.pid; const n = Object.values(S.notes).find(x => x.photos?.some(p => p.id === id)); const p = n?.photos.find(p => p.id === id) || { id }; const u = await photoURL(p); if (u) img.src = u; else img.classList.add('missing'); } }
 export function renderPotha() {
@@ -263,63 +294,119 @@ export function renderPotha() {
   if (V.pMode === 'day') {
     $('#p-title').textContent = nice(V.pDate) + (V.pDate === today() ? ' · today' : '');
     const ns = notesOn(V.pDate);
-    $('#p-notes').innerHTML = ns.length ? ns.map(noteCard).join('') : `<div class="empty"><p>No notes for this day yet.</p></div>`;
+    $('#p-count').textContent = ns.length ? `${ns.length} ${ns.length === 1 ? 'note' : 'notes'}` : '';
+    $('#p-notes').innerHTML = ns.length ? ns.map(noteCard).join('') : `<div class="empty"><p>Nothing written for this day yet. Tap New note to begin.</p></div>`;
     hydrateImgs($('#p-notes'));
   } else if (V.pMode === 'gallery') {
     const ph = allNotes().flatMap(n => (n.photos || []).map((p, i) => ({ p, n, i, ts: p.ts || n.ts }))).sort((a, b) => b.ts - a.ts);
     $('#p-gal').innerHTML = ph.length ? ph.map(x => `<figure data-ph="${esc(x.n.id)}|${x.i}" data-gal="1"><img alt="" data-pid="${esc(x.p.id)}"><figcaption>${fmtStamp(x.ts)}</figcaption></figure>`).join('') : '<div class="empty"><p>Photos you attach to notes gather here, by date and time.</p></div>';
     hydrateImgs($('#p-gal'));
   } else {
-    const q = V.q.toLowerCase().trim();
-    const res = q ? allNotes().filter(n => (n.title + ' ' + plain(n.html) + ' ' + (TAGN[n.tag] || '') + ' ' + (n.speaker || '') + ' ' + (n.place || '')).toLowerCase().includes(q)).sort((a, b) => b.ts - a.ts) : [];
-    $('#p-res').innerHTML = q ? (res.length ? res.map(noteCard).join('') : '<div class="empty"><p>Nothing found.</p></div>') : '<div class="empty"><p>Search every note, tag, speaker and place.</p></div>';
+    const q = V.q.toLowerCase().trim(), tg = V.pTag || '';
+    $('#p-tags').innerHTML = [['', 'All'], ...TAGS].map(([k, l]) => `<button type="button" class="fchip" data-ptag="${k}" aria-pressed="${k === tg}">${k ? PI[k] : ''}<span>${l}</span></button>`).join('');
+    const hay = n => (n.title + ' ' + plain(n.html) + ' ' + (TAGN[n.tag] || '') + ' ' + (n.speaker || '') + ' ' + (n.place || '') + ' ' + (n.kas?.type || '') + ' ' + (n.kas?.stage || '')).toLowerCase();
+    const on = q || tg; const res = on ? allNotes().filter(n => (!tg || (n.tag || 'free') === tg) && (!q || hay(n).includes(q))).sort((a, b) => b.ts - a.ts) : [];
+    $('#p-res').innerHTML = on ? (res.length ? `<p class="mini rc">${res.length} ${res.length === 1 ? 'note' : 'notes'}</p>` + res.map(noteCard).join('') : '<div class="empty"><p>No notes match. Try another word or kind.</p></div>') : '<div class="empty"><p>Search every note, speaker, place and kasina, or pick a kind to see them all.</p></div>';
     hydrateImgs($('#p-res'));
   }
 }
 const clean = html => { const d = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'); const ok = new Set(['DIV', 'P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'H3', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'SPAN']); const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 1) { if (!ok.has(c.tagName)) { c.replaceWith(...c.childNodes); walk(n); return; } [...c.attributes].forEach(a => { if (!(a.name === 'class' && a.value === 'chk')) c.removeAttribute(a.name); }); walk(c); } else if (c.nodeType !== 3) c.remove(); }); }; walk(d.body.firstChild); return d.body.firstChild.innerHTML; };
 const resize = file => new Promise(res => { const img = new Image(); const u = URL.createObjectURL(file); img.onload = () => { const s = Math.min(1, 2000 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b || file), 'image/jpeg', 0.86); }; img.onerror = () => { URL.revokeObjectURL(u); res(file); }; img.src = u; });
-let cur = null, saveT = null, dict = null;
+let cur = null, saveT = null, dict = null, paliOpen = false, edK = { type: KAS[0][0], stage: '' };
+const tf = (id, label, v) => `<label class="tf"><input type="text" id="${id}" value="${esc(v || '')}" placeholder=" " autocomplete="off"><span>${label}</span></label>`;
+const blockOf = () => { try { return (document.queryCommandValue('formatBlock') || '').toLowerCase(); } catch (_) { return ''; } };
+const inChk = () => { const a = getSelection()?.anchorNode; const el = a?.nodeType === 3 ? a.parentElement : a; return !!el?.closest?.('#ed .chk'); };
+function syncTb() {
+  const tb = $('#ed-tb'), ed = $('#ed'); if (!tb || !ed) return;
+  const a = getSelection()?.anchorNode, inside = !!a && ed.contains(a), blk = inside ? blockOf() : '';
+  const st = c => { try { return document.queryCommandState(c); } catch (_) { return false; } };
+  tb.querySelectorAll('[data-cmd]').forEach(b => { const c = b.dataset.cmd; const on = inside && (c === 'h3' ? blk === 'h3' : c === 'quote' ? blk === 'blockquote' : c === 'chk' ? inChk() : st(c)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+document.addEventListener('selectionchange', syncTb);
+const setSt = s => { const el = $('#ed-st'); if (el) el.innerHTML = s === 'saving' ? '<i class="dot"></i>Saving…' : `${PI.check}Saved`; };
 export function openNote(n) {
-  cur = JSON.parse(JSON.stringify(n)); const isS = ['sermon', 'discussion'].includes(n.tag), isK = n.tag === 'kasina';
+  cur = JSON.parse(JSON.stringify(n)); cur.tag = cur.tag || 'free';
+  edK = { type: n.kas?.type || KAS[0][0], stage: n.kas?.stage || '' };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  sheet(nice(n.date), `
-    <input class="title-in" type="text" id="ed-title" value="${esc(n.title || '')}" placeholder="Title">
-    <div class="grid2"><label class="f">Type<select id="ed-tag">${TAGS.map(t => `<option value="${t[0]}" ${t[0] === n.tag ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></label><div></div></div>
-    <div class="grid2" id="ed-sm" ${isS ? '' : 'hidden'}><label class="f">Speaker<input type="text" id="ed-sp" value="${esc(n.speaker || '')}"></label><label class="f">Place<input type="text" id="ed-pl" value="${esc(n.place || '')}"></label></div>
-    <div class="grid2" id="ed-kas" ${isK ? '' : 'hidden'}><label class="f">Kasina<select id="ed-kt">${['Pathavī (earth)', 'Āpo (water)', 'Tejo (fire)', 'Vāyo (air)', 'Nīla (blue)', 'Pīta (yellow)', 'Lohita (red)', 'Odāta (white)', 'Āloka (light)', 'Ākāsa (space)'].map(x => `<option ${n.kas?.type === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="f">Sign<select id="ed-ks">${['', 'Preliminary sign (parikamma)', 'Learning sign (uggaha)', 'Counterpart sign (paṭibhāga)'].map(x => `<option ${n.kas?.stage === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
-    <div class="tb" id="ed-tb"><button data-cmd="h3" title="Heading">H</button><button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="insertUnorderedList" title="Bullets">•</button><button data-cmd="insertOrderedList" title="Numbers">1.</button><button data-cmd="chk" title="Checkbox">☐</button><button data-cmd="quote" title="Quote">❝</button>${['ā', 'ī', 'ū', 'ṃ', 'ṅ', 'ñ', 'ṭ', 'ḍ', 'ṇ', 'ḷ'].map(c => `<button class="pali" data-ch="${c}">${c}</button>`).join('')}${SR ? '<button id="ed-mic" title="Dictate">Dictate</button>' : ''}<button id="ed-ph" title="Add photos">+ Photo</button></div>
-    <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true">${clean(n.html || '')}</div>
-    <div class="thumbs big" id="ed-thumbs"></div>
-    <div class="ed-foot"><span class="mini" id="ed-st">Saved as you write.</span><button class="btn sm ghost danger" id="ed-del">Delete note</button></div>`, { onClose: () => { clearTimeout(saveT); persist(); cur = null; if (dict) { try { dict.stop(); } catch (_) {} dict = null; } }, cls: 'editor' });
-  const thumbs = () => { $('#ed-thumbs').innerHTML = (cur.photos || []).map((p, i) => `<img alt="" data-pid="${esc(p.id)}" data-edph="${i}">`).join(''); hydrateImgs($('#ed-thumbs')); };
-  thumbs();
-  const sched = () => { clearTimeout(saveT); $('#ed-st').textContent = 'Saving…'; saveT = setTimeout(() => { persist(); $('#ed-st').textContent = 'Saved.'; }, 900); };
-  $('#ed').addEventListener('input', sched); $('#ed-title').addEventListener('input', sched);
-  $('#ed-tag').onchange = e => { $('#ed-sm').hidden = !['sermon', 'discussion'].includes(e.target.value); $('#ed-kas').hidden = e.target.value !== 'kasina'; sched(); };
-  ['ed-sp', 'ed-pl'].forEach(i => $('#' + i).addEventListener('input', sched)); ['ed-kt', 'ed-ks'].forEach(i => $('#' + i).addEventListener('change', sched));
-  $('#ed').addEventListener('click', e => { const c = e.target.closest('.chk'); if (!c) return; const r = c.getBoundingClientRect(); if (e.clientX - r.left < 28) { c.textContent = c.textContent.startsWith('☐') ? '☑' + c.textContent.slice(1) : '☐' + c.textContent.slice(1); sched(); } });
-  $('#ed-thumbs').addEventListener('click', e => { const im = e.target.closest('[data-edph]'); if (!im) return; viewer(cur.photos.map(p => ({ url: () => photoURL(p), cap: fmtStamp(p.ts || cur.ts) })), +im.dataset.edph); });
-  $('#ed-tb').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  const tb = (cmd, icon, label) => `<button type="button" class="ib2" data-cmd="${cmd}" aria-label="${label}" title="${label}" aria-pressed="false">${icon}</button>`;
+  sheet(nice(n.date), `<div class="ne">
+    <input class="ne-title" type="text" id="ed-title" value="${esc(n.title || '')}" placeholder="Title" autocomplete="off" aria-label="Title">
+    <p class="ne-lbl" id="ed-tag-l">Kind of note</p>
+    <div class="fchips scroll" id="ed-tags" role="group" aria-labelledby="ed-tag-l">${TAGS.map(([k, l]) => `<button type="button" class="fchip" data-tag="${k}" aria-pressed="false">${PI[k] || PI.free}<span>${l}</span></button>`).join('')}</div>
+    <div class="ne-more" id="ed-sm" hidden><div class="grid2">${tf('ed-sp', 'Speaker', n.speaker)}${tf('ed-pl', 'Place', n.place)}</div></div>
+    <div class="ne-more" id="ed-kas" hidden>
+      <p class="ne-lbl" id="ed-kt-l">Kasina</p>
+      <div class="fchips wrap" id="ed-kt" role="group" aria-labelledby="ed-kt-l">${KAS.map(([v, a, b]) => `<button type="button" class="fchip" data-v="${esc(v)}" aria-pressed="${v === edK.type}"><span>${a}<small>${b}</small></span></button>`).join('')}</div>
+      <p class="ne-lbl" id="ed-ks-l">Sign</p>
+      <div class="sgb" id="ed-ks" role="group" aria-labelledby="ed-ks-l">${SIGNS.map(([v, a, b]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === edK.stage}"><span>${a}</span><small>${b}</small></button>`).join('')}</div>
+    </div>
+    <div class="ne-tb" id="ed-tb" role="toolbar" aria-label="Formatting">
+      <div class="tbg">${tb('h3', PI.h, 'Heading')}${tb('bold', PI.bold, 'Bold')}${tb('italic', PI.italic, 'Italic')}</div>
+      <div class="tbg">${tb('insertUnorderedList', PI.ul, 'Bulleted list')}${tb('insertOrderedList', PI.ol, 'Numbered list')}${tb('chk', PI.chk, 'Checkbox')}${tb('quote', PI.quote, 'Quote')}</div>
+      <div class="tbg end"><button type="button" class="ib2 txt" id="ed-pk" aria-expanded="${paliOpen}" aria-controls="ed-pali" title="Pāli letters" aria-label="Pāli letters">ā</button>${SR ? `<button type="button" class="ib2" id="ed-mic" title="Dictate" aria-label="Dictate">${PI.mic}</button>` : ''}<button type="button" class="ib2" id="ed-ph" title="Add photos" aria-label="Add photos">${PI.img}</button></div>
+    </div>
+    <div class="ne-pali" id="ed-pali" ${paliOpen ? '' : 'hidden'}>${PALI.map(c => `<button type="button" data-ch="${c}" aria-label="Insert ${c}">${c}</button>`).join('')}</div>
+    <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Write what happened, what was heard, what was noticed…">${clean(n.html || '')}</div>
+    <div class="ne-photos" id="ed-thumbs"></div>
+    <div class="ed-foot"><span class="ne-save" id="ed-st" role="status">${PI.check}Saved as you write</span><button type="button" class="tbtn danger" id="ed-del">${PI.trash}Delete note</button></div>
+  </div>`, { onClose: () => { clearTimeout(saveT); persist(); cur = null; if (dict) { try { dict.stop(); } catch (_) {} dict = null; } }, cls: 'editor' });
+  const ed = $('#ed');
+  const blank = () => ed.classList.toggle('blank', !ed.textContent.trim() && !ed.querySelector('li,h3,blockquote,.chk'));
+  const thumbs = () => {
+    const ps = cur.photos || [];
+    $('#ed-thumbs').innerHTML = ps.map((p, i) => `<figure class="pt"><img alt="Photo ${i + 1}" data-pid="${esc(p.id)}" data-edph="${i}"><button type="button" class="pt-x" data-rm="${i}" aria-label="Remove photo ${i + 1} from this note">${PI.x}</button></figure>`).join('') + `<button type="button" class="pt add" id="ed-add">${PI.img}<span>${ps.length ? 'Add more' : 'Add photos'}</span></button>`;
+    hydrateImgs($('#ed-thumbs'));
+  };
+  thumbs(); blank();
+  const sched = () => { clearTimeout(saveT); setSt('saving'); saveT = setTimeout(() => { persist(); setSt('saved'); }, 900); };
+  const setTag = k => {
+    cur.tag = k; $$('#ed-tags .fchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === k));
+    $('#ed-sm').hidden = !['sermon', 'discussion'].includes(k); $('#ed-kas').hidden = k !== 'kasina';
+  };
+  setTag(cur.tag);
+  const sel = $('#ed-tags [aria-pressed=true]'); if (sel) $('#ed-tags').scrollLeft = sel.offsetLeft - 20;
+  ed.addEventListener('input', () => { blank(); sched(); }); $('#ed-title').addEventListener('input', sched);
+  $('#ed-title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
+  $('#ed-tags').onclick = e => { const b = e.target.closest('[data-tag]'); if (!b || b.dataset.tag === cur.tag) return; setTag(b.dataset.tag); sched(); };
+  ['ed-sp', 'ed-pl'].forEach(i => $('#' + i).addEventListener('input', sched));
+  $('#ed-kt').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; edK.type = b.dataset.v; $$('#ed-kt .fchip').forEach(x => x.setAttribute('aria-pressed', x === b)); sched(); };
+  $('#ed-ks').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; edK.stage = edK.stage === b.dataset.v ? '' : b.dataset.v; $$('#ed-ks button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === edK.stage)); sched(); };
+  ed.addEventListener('click', e => { const c = e.target.closest('.chk'); if (!c) return; const r = c.getBoundingClientRect(); if (e.clientX - r.left < 28) { c.textContent = c.textContent.startsWith('☐') ? '☑' + c.textContent.slice(1) : '☐' + c.textContent.slice(1); sched(); } });
+  $('#ed-thumbs').addEventListener('click', e => {
+    if (e.target.closest('#ed-add')) { $('#file').click(); return; }
+    const rm = e.target.closest('[data-rm]');
+    if (rm) {
+      const f = rm.closest('.pt');
+      if (!f.classList.contains('arm')) { $$('#ed-thumbs .arm').forEach(x => x.classList.remove('arm')); f.classList.add('arm'); rm.setAttribute('aria-label', 'Tap again to remove'); setTimeout(() => f.isConnected && f.classList.remove('arm'), 3200); return; }
+      cur.photos.splice(+rm.dataset.rm, 1); thumbs(); persist(); setSt('saved'); toast('Photo removed from the note. It stays in your Drive.'); return;
+    }
+    const im = e.target.closest('[data-edph]'); if (!im) return;
+    viewer(cur.photos.map(p => ({ url: () => photoURL(p), cap: fmtStamp(p.ts || cur.ts) })), +im.dataset.edph);
+  });
+  ['ed-tb', 'ed-pali'].forEach(id => $('#' + id).addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); }));
+  $('#ed-pali').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; ed.focus(); document.execCommand('insertText', false, b.dataset.ch); });
   $('#ed-tb').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
     if (t.id === 'ed-ph') { $('#file').click(); return; }
     if (t.id === 'ed-mic') { toggleDictation(t); return; }
-    $('#ed').focus(); const cmd = t.dataset.cmd, ch = t.dataset.ch;
-    if (ch) document.execCommand('insertText', false, ch);
-    else if (cmd === 'h3') document.execCommand('formatBlock', false, 'h3');
-    else if (cmd === 'quote') document.execCommand('formatBlock', false, 'blockquote');
+    if (t.id === 'ed-pk') { paliOpen = !paliOpen; $('#ed-pali').hidden = !paliOpen; t.setAttribute('aria-expanded', paliOpen); return; }
+    const cmd = t.dataset.cmd; if (!cmd) return;
+    if (!ed.contains(getSelection()?.anchorNode)) { ed.focus(); const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    const blk = blockOf();
+    if (cmd === 'h3') document.execCommand('formatBlock', false, blk === 'h3' ? 'div' : 'h3');
+    else if (cmd === 'quote') document.execCommand('formatBlock', false, blk === 'blockquote' ? 'div' : 'blockquote');
     else if (cmd === 'chk') document.execCommand('insertHTML', false, '<div class="chk">☐ </div>');
-    else if (cmd) document.execCommand(cmd, false, null);
-    sched();
+    else document.execCommand(cmd, false, null);
+    blank(); syncTb(); sched();
   });
-  $('#ed-del').onclick = async () => { const keep = cur; if (await confirmBox('Delete this note?', 'The note will be removed from every device. Its photos stay in your Drive.', 'Delete', 'Keep')) { deleteNote(keep); cur = null; toast('Note deleted'); render(); } else openNote(keep); };
+  $('#ed-del').onclick = async () => { clearTimeout(saveT); persist(); const keep = cur; if (await confirmBox('Delete this note?', 'The note will be removed from every device. Its photos stay in your Drive.', 'Delete', 'Keep')) { deleteNote(keep); cur = null; toast('Note deleted'); render(); } else openNote(keep); };
   openNote.thumbs = thumbs;
 }
 function persist() {
   if (!cur || !$('#ed')) return;
-  cur.html = clean($('#ed').innerHTML); cur.title = $('#ed-title').value.trim(); cur.tag = $('#ed-tag').value;
+  cur.html = clean($('#ed').innerHTML); cur.title = $('#ed-title').value.trim();
   cur.speaker = $('#ed-sp')?.value || ''; cur.place = $('#ed-pl')?.value || '';
-  if (cur.tag === 'kasina') cur.kas = { type: $('#ed-kt').value, stage: $('#ed-ks').value };
+  if (cur.tag === 'kasina') cur.kas = { type: edK.type, stage: edK.stage };
   const empty = !cur.title && !plain(cur.html) && !(cur.photos || []).length; if (empty && !S.notes[cur.id]) return;
   saveNote(JSON.parse(JSON.stringify(cur)));
 }

@@ -60,6 +60,8 @@ $('#p-prev').onclick = () => { V.pDate = addD(V.pDate, -1); renderPotha(); };
 $('#p-next').onclick = () => { V.pDate = addD(V.pDate, 1); renderPotha(); };
 $('#p-new').onclick = () => openNote(newNote(V.pDate));
 $('#p-q').addEventListener('input', e => { V.q = e.target.value; renderPotha(); });
+$('#p-tags').addEventListener('click', e => { const b = e.target.closest('[data-ptag]'); if (!b) return; V.pTag = b.dataset.ptag; renderPotha(); });
+$('#v-potha').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-note]')) { e.preventDefault(); e.target.click(); } });
 $('#r-add').onclick = addSkill;
 $('#t-widgets').addEventListener('scroll', e => { const el = e.target; const i = Math.round(el.scrollLeft / (el.firstElementChild?.offsetWidth + 10 || 1)); [...document.querySelectorAll('#t-wdots i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, { passive: true });
 $('#file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; onFiles(f); });

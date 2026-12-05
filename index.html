@@ -48,12 +48,12 @@
 <section class="view" id="v-potha">
   <header class="top"><h1>Pin Potha</h1><div class="seg" id="p-seg"><button data-m="day" class="on">Day</button><button data-m="gallery">Gallery</button><button data-m="search">Search</button></div></header>
   <div id="p-day">
-    <div class="sec"><h2 id="p-title"></h2><span class="navs"><button class="ib" id="p-prev" aria-label="Previous day">‹</button><button class="ib" id="p-next" aria-label="Next day">›</button></span></div>
-    <div class="pad"><button class="btn" id="p-new">New note</button></div>
+    <div class="sec"><div><h2 id="p-title"></h2><span class="si" id="p-count"></span></div><span class="navs"><button class="ib" id="p-prev" aria-label="Previous day">‹</button><button class="ib" id="p-next" aria-label="Next day">›</button></span></div>
     <div class="notes" id="p-notes"></div>
+    <button class="fab" id="p-new"><svg viewBox="0 0 24 24" class="ico" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New note</button>
   </div>
   <div id="p-gallery" hidden><div class="gal" id="p-gal"></div></div>
-  <div id="p-search" hidden><div class="pad"><input type="search" class="search" id="p-q" placeholder="Search notes, tags, speakers, places"></div><div class="notes" id="p-res"></div></div>
+  <div id="p-search" hidden><label class="sfield"><svg viewBox="0 0 24 24" class="ico" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input type="search" id="p-q" placeholder="Search notes, speakers, places" aria-label="Search the pin potha"></label><div class="fchips scroll p-tags" id="p-tags" role="group" aria-label="Kind of note"></div><div class="notes" id="p-res"></div></div>
 </section>
 
 <section class="view" id="v-rubric">
