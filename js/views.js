@@ -7,7 +7,7 @@ import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning } from './tools.js';
 import { CONFIG } from '../config.js';
 
-export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'day', q: '', pTag: '' };
+export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
 const today = () => zNow().date;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
@@ -288,10 +288,109 @@ function noteCard(n) {
   return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nm">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
 }
 async function hydrateImgs(root) { for (const img of root.querySelectorAll('img[data-pid]')) { if (img.src) continue; const id = img.dataset.pid; const n = Object.values(S.notes).find(x => x.photos?.some(p => p.id === id)); const p = n?.photos.find(p => p.id === id) || { id }; const u = await photoURL(p); if (u) img.src = u; else img.classList.add('missing'); } }
+// ======================= THE WALL =======================
+// Every day with something good on it, newest first, down a gold thread; a spiral of seeds above (oldest at the centre).
+const W = { n: 14, list: [], io: null };
+const GA = Math.PI * (3 - Math.sqrt(5)); // golden angle
+const ticksOf = d => Object.values(day(d).ticks || {}).filter(v => v === true).length;
+const prosAll = d => Object.values(day(d).pros || {}).reduce((a, b) => a + (+b || 0), 0);
+function wallDays(tag) {
+  const td = today(), notes = allNotes(), byDay = {};
+  for (const n of notes) if (!tag || (n.tag || 'free') === tag) (byDay[n.date] = byDay[n.date] || []).push(n);
+  const set = new Set(Object.keys(byDay));
+  if (!tag) for (const d of Object.keys(S.days)) { const v = visitOf(d); if (ticksOf(d) || v.ruwan || (v.temples || []).length || prosAll(d)) set.add(d); }
+  return [...set].filter(d => d <= td).sort().reverse().map(d => ({ d, notes: (byDay[d] || []).sort((a, b) => b.ts - a.ts), ticks: ticksOf(d), pros: prosAll(d), visit: visitOf(d), u: upo(d) }));
+}
+const seedR = (x, base) => base * (0.62 + 0.38 * Math.min(1, x.ticks / 24));
+// One arm of an Archimedean spiral (r = θ in arm units), seeds spaced evenly along it: the first at the centre, the newest at the rim.
+function spiralPts(N) {
+  const gap = 2 * Math.PI * 0.92, pts = []; let th = 2 * Math.PI * 0.55;
+  for (let i = 0; i < N; i++) { pts.push(th); th += gap / Math.sqrt(th * th + 1); }
+  return pts;
+}
+function mandala(list) {
+  const old = [...list].reverse(), N = old.length, R = 148, ths = spiralPts(Math.max(N, 2)), k = (R - 12) / ths[ths.length - 1];
+  const P = th => [160 + k * th * Math.cos(th - Math.PI / 2), 160 + k * th * Math.sin(th - Math.PI / 2)];
+  const base = Math.max(1.6, Math.min(11, k * 2 * Math.PI * 0.92 * 0.36));
+  let path = ''; const t0 = ths[0], t1 = ths[Math.max(N, 2) - 1]; for (let t = t0 * 0.35; t <= t1 + 1e-6; t += 0.06) { const [x, y] = P(t); path += (path ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  const seeds = old.map((x, i) => {
+    const [cx, cy] = P(ths[i]), s = seedR(x, base), glow = (0.34 + 0.66 * Math.min(1, x.ticks / 24)).toFixed(2), delay = Math.round(300 + i / Math.max(N, 1) * 1100);
+    const c = (r, cl, st = '') => `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" class="${cl}"${st}/>`;
+    return `<g class="seed${i === N - 1 ? ' latest' : ''}" data-seed="${x.d}" style="animation-delay:${delay}ms">${c(s, 'sf', ` style="opacity:${glow}"`)}${x.visit.ruwan ? c(s + Math.max(1.1, base * .3), 'sr') : ''}${x.notes.length ? c(Math.max(.8, s * .34), 'sn') : ''}</g>`;
+  }).join('');
+  return `<svg viewBox="0 0 320 320" class="mandala" role="img" aria-label="${N} ${N === 1 ? 'day' : 'days'} of practice on a spiral, the first at the centre"><path d="${path}" class="thread" pathLength="1"/>${seeds}</svg>`;
+}
+function wallTotals(list) {
+  if (!list.length) return '';
+  const notes = list.reduce((a, x) => a + x.notes.length, 0), photos = list.reduce((a, x) => a + x.notes.reduce((b, n) => b + (n.photos || []).length, 0), 0), ruwan = list.filter(x => x.visit.ruwan).length;
+  const pl = (n, one, many) => `<b>${n}</b> ${n === 1 ? one : many}`;
+  const parts = [pl(list.length, 'day of practice', 'days of practice'), pl(notes, 'note', 'notes')]; if (photos) parts.push(pl(photos, 'photograph', 'photographs')); if (ruwan) parts.push(pl(ruwan, 'Ruwanwelisaya visit', 'Ruwanwelisaya visits'));
+  const first = list[list.length - 1].d, d = new Date(first + 'T00:00:00Z');
+  return `${parts.slice(0, -1).join(', ')}${parts.length > 1 ? ' and ' : ''}${parts[parts.length - 1]} since ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
+}
+function wallCard(n) {
+  const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
+  const txt = plain(n.html), ps = n.photos || [], rest = ps.slice(1, 5);
+  const strip = rest.map((p, j) => { const i = j + 1; return i === 4 && ps.length > 5 ? `<span class="th-more" data-ph="${esc(n.id)}|4"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 4}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`; }).join('');
+  return `<article class="note wn" data-note="${esc(n.id)}" tabindex="0">${ps.length ? `<img class="wn-hero" alt="" data-pid="${esc(ps[0].id)}" data-ph="${esc(n.id)}|0">` : ''}<div class="wn-b"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtTime(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nm">${meta}</span>` : ''}${txt ? `<p>${esc(txt.slice(0, 420))}</p>` : ''}${rest.length ? `<div class="thumbs">${strip}</div>` : ''}</div></article>`;
+}
+function wallDay(x) {
+  const chips = [];
+  if (x.ticks) chips.push(`<span>${CHECK}${x.ticks} ${x.ticks === 1 ? 'practice' : 'practices'}</span>`);
+  if (x.visit.ruwan) chips.push(`<span class="g">${ICON.crown}Ruwanwelisaya</span>`);
+  for (const t of (x.visit.temples || [])) chips.push(`<span class="b">${ICON.wheel}${esc(t)}</span>`);
+  if (x.pros) chips.push(`<span>${x.pros} prostrations</span>`);
+  if (x.u) chips.push(`<span>${MOON[x.u.kind] || '◌'} ${esc(x.u.label)}</span>`);
+  const s = Math.max(5, Math.min(9, seedR(x, 9)));
+  return `<section class="wd" id="wd-${x.d}"><div class="wd-h"><i class="wd-node${x.visit.ruwan ? ' ring' : ''}" style="--s:${(s * 2).toFixed(1)}px;--o:${(0.4 + 0.6 * Math.min(1, x.ticks / 24)).toFixed(2)}"></i><button class="wd-t" data-wopen="${x.d}"><b>${esc(nice(x.d))}${x.d === today() ? ' · today' : ''}</b></button></div>${chips.length ? `<div class="wd-m">${chips.join('')}</div>` : ''}${x.notes.length ? `<div class="wd-n">${x.notes.map(wallCard).join('')}</div>` : ''}</section>`;
+}
+function wallFeed() {
+  const list = W.list.slice(0, W.n); let h = '', mon = '';
+  const mStats = {}; for (const x of W.list) { const k = x.d.slice(0, 7); const m = mStats[k] || (mStats[k] = { days: 0, notes: 0 }); m.days++; m.notes += x.notes.length; }
+  for (const x of list) {
+    const k = x.d.slice(0, 7);
+    if (k !== mon) { if (mon) h += '</div>'; mon = k; const d = new Date(k + '-01T00:00:00Z'), m = mStats[k]; h += `<div class="wm"><header class="wm-h"><h3>${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}</h3><span>${m.days} ${m.days === 1 ? 'day' : 'days'} · ${m.notes} ${m.notes === 1 ? 'note' : 'notes'}</span></header>`; }
+    h += wallDay(x);
+  }
+  if (mon) h += '</div>';
+  const done = W.n >= W.list.length;
+  $('#w-feed').innerHTML = h + (done && W.list.length ? `<p class="w-end"><i></i>The first entry · ${esc(nice(W.list[W.list.length - 1].d))}</p>` : '');
+  $('#w-more').hidden = done;
+  hydrateImgs($('#w-feed'));
+}
+function renderWall() {
+  const tg = V.wTag || '';
+  W.list = wallDays(tg);
+  $('#w-tags').innerHTML = [['', 'All'], ...TAGS].map(([k, l]) => `<button type="button" class="fchip" data-wtag="${k}" aria-pressed="${k === tg}">${k ? PI[k] : ''}<span>${l}</span></button>`).join('');
+  if (!W.list.length) {
+    $('#w-hero').innerHTML = `<div class="w-empty">${tg ? `<p>No ${esc((TAGN[tg] || 'notes').toLowerCase())} entries yet.</p>` : `<p>Every day of practice and every note gathers here, one seed at a time.</p><button class="btn" data-wnew="1">Write the first note</button>`}</div>`;
+    $('#w-feed').innerHTML = ''; $('#w-more').hidden = true; return;
+  }
+  const key = [tg, W.list.length, W.list.reduce((a, x) => a + x.ticks + x.notes.length * 100 + (x.visit.ruwan ? 7 : 0), 0)].join('|');
+  if ($('#w-hero').dataset.k !== key || !$('#w-hero .mandala')) { $('#w-hero').dataset.k = key; $('#w-hero').innerHTML = `<div class="w-sp">${mandala(W.list)}</div><p class="w-tot">${wallTotals(W.list)}</p><p class="w-hint">Each seed is a day, from the first at the centre. Brighter seeds are fuller days; a ring marks Ruwanwelisaya. Tap one to go to it.</p>`; }
+  wallFeed();
+  if (!W.io && 'IntersectionObserver' in window) { W.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && V.pMode === 'wall' && W.n < W.list.length) { W.n += 14; wallFeed(); } }, { rootMargin: '900px 0px' }); W.io.observe($('#w-more')); }
+}
+function seedAt(e) {
+  const svg = e.target.closest('.mandala'); if (!svg) return null;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  let best = null, bd = 1e9; for (const c of svg.querySelectorAll('.seed .sf')) { const dx = +c.getAttribute('cx') - p.x, dy = +c.getAttribute('cy') - p.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = c; } }
+  return best && bd < 40 * 40 ? best.closest('.seed').dataset.seed : null;
+}
+function goWallDay(d) {
+  const i = W.list.findIndex(x => x.d === d); if (i < 0) return;
+  if (i >= W.n) { W.n = Math.ceil((i + 1) / 14) * 14; wallFeed(); }
+  const el = $('#wd-' + d); if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  $$('#w-hero .seed.sel').forEach(s => s.classList.remove('sel')); $(`#w-hero [data-seed="${d}"]`)?.classList.add('sel');
+}
 export function renderPotha() {
   $$('#p-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === V.pMode));
-  $('#p-day').hidden = V.pMode !== 'day'; $('#p-gallery').hidden = V.pMode !== 'gallery'; $('#p-search').hidden = V.pMode !== 'search';
-  if (V.pMode === 'day') {
+  $('#p-wall').hidden = V.pMode !== 'wall'; $('#p-day').hidden = V.pMode !== 'day'; $('#p-gallery').hidden = V.pMode !== 'gallery'; $('#p-search').hidden = V.pMode !== 'search';
+  $('#p-new').hidden = !['wall', 'day'].includes(V.pMode);
+  if (V.pMode === 'wall') renderWall();
+  else if (V.pMode === 'day') {
     $('#p-title').textContent = nice(V.pDate) + (V.pDate === today() ? ' · today' : '');
     const ns = notesOn(V.pDate);
     $('#p-count').textContent = ns.length ? `${ns.length} ${ns.length === 1 ? 'note' : 'notes'}` : '';
@@ -425,6 +524,10 @@ export async function onFiles(files) {
 }
 export function pothaClick(e) {
   const t = e.target;
+  if (t.closest('.mandala')) { const d = seedAt(e); if (d) goWallDay(d); return true; }
+  const wt = t.closest('[data-wtag]'); if (wt) { V.wTag = wt.dataset.wtag; W.n = 14; renderPotha(); return true; }
+  const wo = t.closest('[data-wopen]'); if (wo) { V.pDate = wo.dataset.wopen; V.pMode = 'day'; renderPotha(); window.scrollTo(0, 0); return true; }
+  if (t.closest('[data-wnew]')) { openNote(newNote(today())); return true; }
   const ph = t.closest('[data-ph]'); if (ph) {
     const [id, i] = ph.dataset.ph.split('|'); const gal = !!t.closest('[data-gal]');
     const list = gal ? allNotes().flatMap(n => (n.photos || []).map(p => ({ p, n }))).sort((a, b) => (b.p.ts || b.n.ts) - (a.p.ts || a.n.ts)) : (S.notes[id].photos || []).map(p => ({ p, n: S.notes[id] }));
