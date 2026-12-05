@@ -1,11 +1,12 @@
 // Today, Calendar, Pin Potha, Rubric and Settings views.
 import { $, $$, esc, pad2, zNow, addD, nice, short, mins, DOW, MON, weekStart, dowOf, fmtStamp, fmtTime, deviceTZ, getTZ, uid } from './core.js';
-import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, importSchedule, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock } from './store.js';
+import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, resyncDays, importSchedule, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock } from './store.js';
 import { GCOL, GNAME, WSTEPS, FAMILIES, familyOf, displayName, silSet, DHUT, RUBRIC, DEFAULT_SCHEDULE, guidance, isWorship } from './data.js';
 import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning } from './tools.js';
 import { CONFIG } from '../config.js';
+import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal } from './merit.js';
 
 export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
 const today = () => zNow().date;
@@ -47,8 +48,10 @@ export function renderToday() {
   if (timerRunning()) bn += `<div class="banner"><span>A sit is in progress.</span><button class="btn sm" data-act="timer">Return</button></div>`;
   $('#t-banners').innerHTML = bn;
   renderWidgets(s);
-  $('#t-upo').innerHTML = u ? upoCard(s) : '';
+  $('#t-upo').innerHTML = u ? `<section class="card upo"><div class="card-h"><h3>Uposatha precepts</h3><span class="mini">${esc(u.label)}</span></div>${silaPanel(s, { list: true })}</section>` : '';
   renderDayPotha(s);
+  renderMerit(s, isToday, z);
+  $('#t-lotus').innerHTML = balanceSvg(weekStart(s), 'float');
   const done = bl.filter(b => isDone(s, b)).length;
   $('#t-count').textContent = `${done} of ${bl.length}`;
   $('#t-prog').style.setProperty('--p', bl.length ? done / bl.length : 0);
@@ -67,9 +70,11 @@ function rowHtml(s, b, isToday, z) {
   let sub = b.m + ' min';
   if (b.steps) sub += ` · ${st.filter(Boolean).length}/7 steps`; else if (b.tool === 'counter') sub += ` · ${b.n || 21} rounds`; else if (b.tool === 'timer') sub += ' · timer';
   if (wor) sub += ` · ${pr}/7 prostrations`;
-  if (/pansil|precept/i.test(b.title) && upo(s)) sub = `Uposatha · ${day(s).sil || 8} precepts`;
+  const pre = familyOf(b) === 'precepts', mended = pre && silaState(s) === 'mended';
+  if (pre) sub = (upo(s) ? 'Uposatha · ' : '') + silaLine(s);
   const linked = notesForBlock(s, b.k);
   let more = `<p>${esc(guidance(b))}</p>`;
+  if (pre) more += upo(s) ? '<p class="mini">Recorded in the uposatha card above.</p>' : silaPanel(s);
   if (b.steps) more += `<div class="steps">${WSTEPS.map((w, i) => `<button class="step ${st[i] ? 'on' : ''}" data-step="${b.k}:${i}"><i>${st[i] ? '✓' : ''}</i><span>${esc(w)} ${w === 'Mora Piritha' ? (b.steps === 'I' ? '· dawn verse' : '· dusk verse') : '· ' + b.steps}</span></button>`).join('')}</div>`;
   const tl = [];
   if (b.tool === 'timer') tl.push(`<button class="btn sm" data-timer="${b.k}">Begin</button>`);
@@ -80,9 +85,9 @@ function rowHtml(s, b, isToday, z) {
   if (familyOf(b) === 'dhamma') tl.push(`<button class="btn sm ghost" data-sermon="${b.k}">Take notes</button>`);
   if (tl.length) more += `<div class="tools-row">${tl.join('')}</div>`;
   if (linked.length) more += `<div class="linked">${linked.map(n => `<button class="lnote" data-note="${esc(n.id)}">${ICON.note}<span>${esc(n.title || 'Note')}</span></button>`).join('')}</div>`;
-  return `<div class="row ${dn ? 'done' : ''} ${b.a ? 'anch' : ''} ${isNow ? 'now' : ''} ${V.open === b.k ? 'open' : ''}" data-k="${b.k}">
+  return `<div class="row ${dn ? 'done' : ''} ${mended ? 'mended' : ''} ${b.a ? 'anch' : ''} ${isNow ? 'now' : ''} ${V.open === b.k ? 'open' : ''}" data-k="${b.k}">
     <div class="tm">${b.t}</div><div class="stripe" style="--c:${GCOL[b.c] || '#888'}"></div>
-    <div class="body" data-tog="${b.k}"><div class="nm">${esc(b.name)}${linked.length ? `<span class="hasnote">${ICON.note}</span>` : ''}</div><div class="sub">${esc(sub)}</div><div class="more">${more}</div></div>
+    <div class="body" data-tog="${b.k}"><div class="nm">${esc(b.name)}${linked.length ? `<span class="hasnote">${ICON.note}</span>` : ''}</div><div class="sub">${esc(sub)}</div>${wor && dn ? worshipChips(s, b) : ''}<div class="more">${more}</div></div>
     <div class="ck"><button class="tick" data-tick="${b.k}" aria-label="Mark ${esc(b.name)} done">${CHECK}</button></div></div>`;
 }
 function renderDayPotha(s) {
@@ -91,6 +96,14 @@ function renderDayPotha(s) {
     ${photos.length ? `<div class="mosaic n${Math.min(photos.length, 4)}">${photos.slice(0, 7).map((x, j) => `<img alt="" data-pid="${esc(x.p.id)}" data-ph="${esc(x.n.id)}|${x.i}" class="${j === 0 && photos.length > 2 ? 'big' : ''}">`).join('')}${photos.length > 7 ? `<span class="more-ph">+${photos.length - 7}</span>` : ''}</div>` : ''}
     ${ns.length ? `<div class="dnotes">${ns.map(n => `<button class="dnote" data-note="${esc(n.id)}"><span class="tg">${esc(TAGN[n.tag] || 'Note')} · ${fmtTime(n.ts)}</span><b>${esc(n.title || 'Untitled')}</b>${plain(n.html) ? `<span class="pv">${esc(plain(n.html).slice(0, 120))}</span>` : ''}</button>`).join('')}</div>` : `<p class="mini pad">Nothing written for this day yet.</p>`}`;
   hydrateImgs($('#t-potha'));
+}
+// ---------- good deeds on Today ----------
+function renderMerit(s, isToday, z) {
+  const ds = deedsOf(s).slice().sort((a, b) => a.ts - b.ts), closed = day(s).closed;
+  const showClose = isToday && (z.min >= 19 * 60 + 30 || blocksFor(s).some(b => /check-in iii|review the course/i.test(b.title) && isDone(s, b)));
+  $('#t-merit').innerHTML = `<div class="sec sm"><h2>Good deeds</h2><span>${ds.length ? ds.length : ''}</span></div>
+    ${ds.length ? `<div class="tdeeds">${ds.map(x => { const B = BASE[x.base] || BASE.dana; return `<button type="button" class="deed" data-deed="${esc(x.id)}">${B[4]}<span><b>${esc(x.title)}</b><small>${esc([B[1], x.to].filter(Boolean).join(' · '))}</small></span><i>${fmtTime(x.ts)}</i></button>`; }).join('')}</div>` : `<p class="mini pad">Giving, service, sharing merit, rejoicing: each one counts. Tap Good deed to add one.</p>`}
+    ${showClose || closed ? `<div class="closecard${closed ? ' done' : ''}" data-closeday="1" role="button" tabindex="0">${closed ? silaMark('kept') : `<svg viewBox="-1.75 -1.75 3.5 3.5" class="lotus mini">${LOTUS_DEFS}${lotusDay(s, { fine: false })}</svg>`}<div><b>${closed ? 'Merit shared' : 'Close the day'}</b><span>${closed ? `At ${fmtTime(closed)}. Sādhu.` : 'Gather today\'s merit and share it.'}</span></div>${closed ? '' : '<i>›</i>'}</div>` : ''}`;
 }
 // ---------- widgets ----------
 const DOS = [
@@ -133,11 +146,12 @@ function renderWidgets(s) {
   const C = 2 * Math.PI * 26;
   el.innerHTML = `
   <article class="w w-lib" id="w-lib"><small>From the Library</small><div class="lib-slot"><p class="q">Opening the Library…</p></div><div class="w-foot"><span class="ldots"></span><a class="link" href="#library">Library →</a></div></article>
+  ${(() => { const o = onThisDay(s); if (!o) return ''; const n = o.note, dd = o.deed; return `<article class="w w-otd"${n ? ` data-note="${esc(n.id)}" role="button" tabindex="0"` : ''}><small>${esc(o.label)}</small><div class="otd">${n ? `<b>${esc(n.title || 'A note')}</b><p>${esc(plain(n.html).slice(0, 180))}</p>` : `<b>${esc(dd.title)}</b><p>${esc((BASE[dd.base] || BASE.dana)[1])}</p>`}</div><div class="w-foot"><span class="mini">${esc(nice(o.date))}</span>${n ? '<span class="link">Open ↗</span>' : ''}</div></article>`; })()}
   <article class="w w-dos" data-wopen="dos" role="button" tabindex="0" aria-label="Open the practice of virtue"><small>Practice of virtue · today <i class="open">Open ↗</i></small><div class="dos">${DOS.map(([h, l]) => `<div><b>${h}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></article>
   <article class="w w-visit"><small>Pilgrimage</small><div class="w-big">${ICON.crown}<div><b>${st ? `${st} day${st > 1 ? 's' : ''} in a row` : 'Ruwanwelisaya'}</b><span>${monthR} visit${monthR === 1 ? '' : 's'} this month${monthT ? ` · ${monthT} other temple day${monthT === 1 ? '' : 's'}` : ''}</span>${(() => { if (v.ruwan) return ''; const dr = daysSince(s, x => x.ruwan), dt = daysSince(s, x => x.ruwan || (x.temples || []).length); const f = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; return dr != null ? `<span class="since">Last visit ${f(dr)}${dt != null && dt < dr ? ` · a temple ${f(dt)}` : ''}</span>` : dt != null ? `<span class="since">Last temple visit ${f(dt)}</span>` : ''; })()}</div></div><div class="w-foot"><button class="chip ${v.ruwan ? 'on' : ''}" data-visit="ruwan">${v.ruwan ? 'Visited today ✓' : 'I visited today'}</button><button class="chip" data-visit="other">Another temple</button></div></article>
   ${goal ? `<article class="w w-pros"><small>Vandana</small><div class="w-big"><svg viewBox="0 0 60 60" class="mring"><circle cx="30" cy="30" r="26" class="trk"/><circle cx="30" cy="30" r="26" class="arc" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pt / goal)).toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35">${pt}</text></svg><div><b>${pt} of ${goal} prostrations</b><span>Seven at each worship, facing Ruwanwelisaya</span></div></div><div class="w-foot"><button class="chip" data-compass="${(wb.find(b => prosOf(s, b.k) < 7) || wb[0]).k}">Face Ruwanwelisaya</button></div></article>` : ''}
   ${nu ? `<article class="w w-upo"><small>Uposatha</small><div class="w-big"><span class="moonbig">${MOON[nu.kind] || '◌'}</span><div><b>${nu.i === 0 ? 'Today' : nu.i === 1 ? 'Tomorrow' : `In ${nu.i} days`}</b><span>${esc(nu.label)} · ${nice(nu.d)}</span></div></div><div class="w-foot"><a class="link" href="#library/an3.70">The noble uposatha →</a></div></article>` : ''}
-  <article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<div class="${x.t ? 't' : ''}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span></div>`).join('')}</div><div class="w-foot"><a class="link" href="#calendar">Calendar →</a></div></article>`;
+  <article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<div class="${x.t ? 't' : ''}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span></div>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`;
   $('#t-wdots').innerHTML = [...el.children].map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
   libTicker(s);
 }
@@ -153,13 +167,6 @@ async function libTicker(s) {
     dots.innerHTML = picks.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join(''); };
   show(); libTimer = setInterval(() => { if (document.visibilityState !== 'visible' || !document.getElementById('w-lib')) return; i = (i + 1) % picks.length; show(); }, 8000);
 }
-function upoCard(s) {
-  const d = day(s), n = d.sil || 8, dh = d.dhut || {}, ng = d.night || {};
-  return `<section class="card upo"><div class="card-h"><h3>Uposatha precepts</h3><div class="seg sm" role="group" aria-label="Precept set">${[8, 9, 10].map(x => `<button class="${x === n ? 'on' : ''}" data-sil="${x}">${x}</button>`).join('')}</div></div>
-  <ol class="precepts">${silSet(n).map(p => `<li>${esc(p[0])}<span class="pali">${esc(p[1])}</span></li>`).join('')}</ol>
-  <h4>Dhutangas</h4><div class="steps">${DHUT.map(x => `<button class="step ${dh[x[0]] ? 'on' : ''}" data-dhut="${x[0]}"><i>${dh[x[0]] ? '✓' : ''}</i><span>${esc(x[1])} <span class="pali">${esc(x[2])}</span></span></button>`).join('')}</div>
-  ${dh.nes ? `<h4>Sitter's night</h4><div class="grid2">${[['sat', 'Hours sat'], ['walked', 'Hours walked'], ['stood', 'Hours stood'], ['dozed', 'Dozes']].map(x => `<label class="f">${x[1]}<input type="number" min="0" step="0.5" inputmode="decimal" data-night="${x[0]}" value="${esc(ng[x[0]] ?? '')}"></label>`).join('')}</div>` : ''}</section>`;
-}
 function otherTemple(s) {
   const rec = recentTemples();
   const b = sheet('Temple visit', `<div class="visit-hero"></div><label class="f">Temple<input type="text" id="tv-name" placeholder="e.g. Sri Maha Bodhi, Kelaniya, Dalada Maligawa" autocomplete="off"></label>
@@ -172,7 +179,13 @@ function otherTemple(s) {
 }
 export function todayClick(e) {
   const t = e.target, s = V.date;
-  const wo = t.closest('[data-wopen]'); if (wo && !t.closest('a,button')) { if (wo.dataset.wopen === 'dos') openDos(); else location.hash = 'calendar'; return true; }
+  if (t.closest('#t-lotus')) { openWeek(weekStart(s)); return true; }
+  const wc = t.closest('[data-wchip]'); if (wc) { wchipClick(s, wc.dataset.wchip); return true; }
+  if (t.closest('.sila') && silaClick(e, s)) return true;
+  const dd = t.closest('[data-deed]'); if (dd) { openDeeds(s, { edit: dd.dataset.deed }); return true; }
+  if (t.closest('[data-adddeed]')) { openDeeds(s); return true; }
+  if (t.closest('[data-closeday]')) { openClose(s); return true; }
+  const wo = t.closest('[data-wopen]'); if (wo && !t.closest('a,button')) { if (wo.dataset.wopen === 'dos') openDos(); else openWeek(weekStart(s)); return true; }
   const vs = t.closest('[data-visit]'); if (vs) { if (vs.dataset.visit === 'ruwan') { toggleRuwan(s); buzz(20); if (visitOf(s).ruwan) toast(`Ruwanwelisaya · ${ruwanStreak(s)} day${ruwanStreak(s) > 1 ? 's' : ''} in a row. Sādhu.`); } else otherTemple(s); return true; }
   const ut = t.closest('[data-untemple]'); if (ut) { setTemples(s, (visitOf(s).temples || []).filter(x => x !== ut.dataset.untemple)); return true; }
   const dn = t.closest('[data-daynote]'); if (dn) { openNote(newNote(s)); return true; }
@@ -183,19 +196,18 @@ export function todayClick(e) {
     editDay(s, x => { x.steps = x.steps || {}; const a = [...(x.steps[k] || [])]; a[+i] = !a[+i]; x.steps[k] = a; const all = a.filter(Boolean).length === WSTEPS.length; x.ticks = x.ticks || {}; if (all && !x.ticks[k]) { x.ticks[k] = true; completed = true; } else if (!all && x.ticks[k]) { x.ticks[k] = false; completed = false; } });
     if (completed !== null) { setTick(s, b, completed); if (completed) toast(b.name + ' complete. Sādhu.'); } buzz(10); return true;
   }
-  const tg = t.closest('[data-tog]'); if (tg && !t.closest('button,input,select,a')) { V.open = V.open === tg.dataset.tog ? null : tg.dataset.tog; renderToday(); return true; }
+  const tg = t.closest('[data-tog]'); if (tg && !t.closest('button,input,select,textarea,a,label,summary,details,.sila,.wchips')) { V.open = V.open === tg.dataset.tog ? null : tg.dataset.tog; renderToday(); return true; }
   const op = t.closest('[data-open]'); if (op) { V.open = op.dataset.open; renderToday(); document.querySelector(`.row[data-k="${op.dataset.open}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return true; }
   const tm = t.closest('[data-timer]'); if (tm) { openTimer(blockByKey(tm.dataset.timer), s); return true; }
   const ct = t.closest('[data-counter]'); if (ct) { openCounter(blockByKey(ct.dataset.counter), s); return true; }
   const cp = t.closest('[data-compass]'); if (cp) { openCompass(blockByKey(cp.dataset.compass), s); return true; }
-  const ci = t.closest('[data-ci]'); if (ci) { const b = blockByKey(ci.dataset.ci); const ex = notesForBlock(s, b.k)[0]; openNote(ex || newNote(s, /look back|review the week|week in review/i.test(b.title) ? 'lookback' : 'checkin', { title: b.name, block: b.k })); return true; }
+  const ci = t.closest('[data-ci]'); if (ci) { const b = blockByKey(ci.dataset.ci); const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); return true; }
   const ks = t.closest('[data-kas]'); if (ks) { const b = blockByKey(ks.dataset.kas); openNote(notesForBlock(s, b.k)[0] || newNote(s, 'kasina', { title: b.name, block: b.k })); return true; }
   const sm = t.closest('[data-sermon]'); if (sm) { openNote(newNote(s, 'sermon', { block: sm.dataset.sermon })); return true; }
-  const sl = t.closest('[data-sil]'); if (sl) { editDay(s, x => { x.sil = +sl.dataset.sil; }); return true; }
-  const dh = t.closest('[data-dhut]'); if (dh) { editDay(s, x => { x.dhut = { ...(x.dhut || {}) }; x.dhut[dh.dataset.dhut] = !x.dhut[dh.dataset.dhut]; }); return true; }
   return false;
 }
 
+hooks.openNote = n => openNote(n);
 // ======================= CALENDAR =======================
 const famsDone = s => [...new Set(blocksFor(s).filter(b => isDone(s, b)).map(b => familyOf(b)))];
 const frac = (s, fam) => { const bl = blocksFor(s).filter(b => !fam || familyOf(b) === fam); return bl.length ? bl.filter(b => isDone(s, b)).length / bl.length : 0; };
@@ -243,7 +255,7 @@ export function renderCal() {
 export function calClick(e) {
   const t = e.target;
   const wk = t.closest('[data-wk]'); if (wk) { const [s, k] = wk.dataset.wk.split('|'); const b = blockByKey(k); setTick(s, b, !isDone(s, b)); return true; }
-  const dy = t.closest('[data-day]'); if (dy && (V.cMode !== 'week' || t.closest('.hd'))) { V.date = dy.dataset.day; V.pDate = dy.dataset.day; location.hash = 'today'; loadCal(V.date); return true; }
+  const dy = t.closest('[data-day]'); if (dy && (V.cMode !== 'week' || t.closest('.wh'))) { V.date = dy.dataset.day; V.pDate = dy.dataset.day; location.hash = 'today'; loadCal(V.date); return true; }
   const fm = t.closest('[data-fam]'); if (fm) { V.cFam = fm.dataset.fam || null; renderCal(); return true; }
   return false;
 }
@@ -285,23 +297,21 @@ function noteCard(n) {
   const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
   const txt = plain(n.html).slice(0, 220), ps = n.photos || [];
   const th = ps.slice(0, 4).map((p, i) => i === 3 && ps.length > 4 ? `<span class="th-more" data-ph="${esc(n.id)}|3"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 3}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`).join('');
-  return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nm">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
+  return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
 }
 async function hydrateImgs(root) { for (const img of root.querySelectorAll('img[data-pid]')) { if (img.src) continue; const id = img.dataset.pid; const n = Object.values(S.notes).find(x => x.photos?.some(p => p.id === id)); const p = n?.photos.find(p => p.id === id) || { id }; const u = await photoURL(p); if (u) img.src = u; else img.classList.add('missing'); } }
 // ======================= THE WALL =======================
 // Every day with something good on it, newest first, down a gold thread; a spiral of seeds above (oldest at the centre).
 const W = { n: 14, list: [], io: null };
-const GA = Math.PI * (3 - Math.sqrt(5)); // golden angle
 const ticksOf = d => Object.values(day(d).ticks || {}).filter(v => v === true).length;
 const prosAll = d => Object.values(day(d).pros || {}).reduce((a, b) => a + (+b || 0), 0);
 function wallDays(tag) {
   const td = today(), notes = allNotes(), byDay = {};
   for (const n of notes) if (!tag || (n.tag || 'free') === tag) (byDay[n.date] = byDay[n.date] || []).push(n);
   const set = new Set(Object.keys(byDay));
-  if (!tag) for (const d of Object.keys(S.days)) { const v = visitOf(d); if (ticksOf(d) || v.ruwan || (v.temples || []).length || prosAll(d)) set.add(d); }
+  if (!tag) for (const d of Object.keys(S.days)) if (hasMerit(d) || prosAll(d)) set.add(d);
   return [...set].filter(d => d <= td).sort().reverse().map(d => ({ d, notes: (byDay[d] || []).sort((a, b) => b.ts - a.ts), ticks: ticksOf(d), pros: prosAll(d), visit: visitOf(d), u: upo(d) }));
 }
-const seedR = (x, base) => base * (0.62 + 0.38 * Math.min(1, x.ticks / 24));
 // One arm of an Archimedean spiral (r = θ in arm units), seeds spaced evenly along it: the first at the centre, the newest at the rim.
 function spiralPts(N) {
   const gap = 2 * Math.PI * 0.92, pts = []; let th = 2 * Math.PI * 0.55;
@@ -309,40 +319,39 @@ function spiralPts(N) {
   return pts;
 }
 function mandala(list) {
-  const old = [...list].reverse(), N = old.length, R = 148, ths = spiralPts(Math.max(N, 2)), k = (R - 12) / ths[ths.length - 1];
+  const old = [...list].reverse(), N = old.length, R = 148, ths = spiralPts(Math.max(N, 2)), k = (R - 14) / ths[ths.length - 1];
   const P = th => [160 + k * th * Math.cos(th - Math.PI / 2), 160 + k * th * Math.sin(th - Math.PI / 2)];
-  const base = Math.max(1.6, Math.min(11, k * 2 * Math.PI * 0.92 * 0.36));
+  const base = Math.max(1.4, Math.min(13, k * 2 * Math.PI * 0.92 * 0.5)), fine = base >= 5.5;
   let path = ''; const t0 = ths[0], t1 = ths[Math.max(N, 2) - 1]; for (let t = t0 * 0.35; t <= t1 + 1e-6; t += 0.06) { const [x, y] = P(t); path += (path ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
-  const seeds = old.map((x, i) => {
-    const [cx, cy] = P(ths[i]), s = seedR(x, base), glow = (0.34 + 0.66 * Math.min(1, x.ticks / 24)).toFixed(2), delay = Math.round(300 + i / Math.max(N, 1) * 1100);
-    const c = (r, cl, st = '') => `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" class="${cl}"${st}/>`;
-    return `<g class="seed${i === N - 1 ? ' latest' : ''}" data-seed="${x.d}" style="animation-delay:${delay}ms">${c(s, 'sf', ` style="opacity:${glow}"`)}${x.visit.ruwan ? c(s + Math.max(1.1, base * .3), 'sr') : ''}${x.notes.length ? c(Math.max(.8, s * .34), 'sn') : ''}</g>`;
+  const lots = old.map((x, i) => {
+    const [cx, cy] = P(ths[i]), r = base * (0.74 + 0.26 * radiance(x.d)), delay = Math.round(300 + i / Math.max(N, 1) * 1200);
+    return `<g class="dl${i === N - 1 ? ' latest' : ''}" data-seed="${x.d}" data-x="${cx.toFixed(1)}" data-y="${cy.toFixed(1)}" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${Math.round(ths[i] * 57.2958 % 360)}) scale(${r.toFixed(2)})"><g class="bl" style="animation-delay:${delay}ms"><circle r="1.42" class="selr"/>${lotusDay(x.d, { fine })}</g></g>`;
   }).join('');
-  return `<svg viewBox="0 0 320 320" class="mandala" role="img" aria-label="${N} ${N === 1 ? 'day' : 'days'} of practice on a spiral, the first at the centre"><path d="${path}" class="thread" pathLength="1"/>${seeds}</svg>`;
+  return `<svg viewBox="0 0 320 320" class="mandala" role="img" aria-label="${N} ${N === 1 ? 'day' : 'days'} of practice, each a lotus on a spiral, the first at the centre">${LOTUS_DEFS}<path d="${path}" class="thread" pathLength="1"/>${lots}</svg>`;
 }
 function wallTotals(list) {
   if (!list.length) return '';
-  const notes = list.reduce((a, x) => a + x.notes.length, 0), photos = list.reduce((a, x) => a + x.notes.reduce((b, n) => b + (n.photos || []).length, 0), 0), ruwan = list.filter(x => x.visit.ruwan).length;
+  const notes = list.reduce((a, x) => a + x.notes.length, 0), deeds = list.reduce((a, x) => a + deedsOf(x.d).length, 0), ruwan = list.filter(x => x.visit.ruwan).length;
   const pl = (n, one, many) => `<b>${n}</b> ${n === 1 ? one : many}`;
-  const parts = [pl(list.length, 'day of practice', 'days of practice'), pl(notes, 'note', 'notes')]; if (photos) parts.push(pl(photos, 'photograph', 'photographs')); if (ruwan) parts.push(pl(ruwan, 'Ruwanwelisaya visit', 'Ruwanwelisaya visits'));
-  const first = list[list.length - 1].d, d = new Date(first + 'T00:00:00Z');
-  return `${parts.slice(0, -1).join(', ')}${parts.length > 1 ? ' and ' : ''}${parts[parts.length - 1]} since ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}.`;
+  const parts = [pl(list.length, 'day of practice', 'days of practice')]; if (deeds) parts.push(pl(deeds, 'good deed', 'good deeds')); parts.push(pl(notes, 'note', 'notes')); if (ruwan) parts.push(pl(ruwan, 'Ruwanwelisaya visit', 'Ruwanwelisaya visits'));
+  return `${parts.slice(0, -1).join(', ')}${parts.length > 1 ? ' and ' : ''}${parts[parts.length - 1]}.`;
 }
 function wallCard(n) {
   const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
   const txt = plain(n.html), ps = n.photos || [], rest = ps.slice(1, 5);
   const strip = rest.map((p, j) => { const i = j + 1; return i === 4 && ps.length > 5 ? `<span class="th-more" data-ph="${esc(n.id)}|4"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 4}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`; }).join('');
-  return `<article class="note wn" data-note="${esc(n.id)}" tabindex="0">${ps.length ? `<img class="wn-hero" alt="" data-pid="${esc(ps[0].id)}" data-ph="${esc(n.id)}|0">` : ''}<div class="wn-b"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtTime(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nm">${meta}</span>` : ''}${txt ? `<p>${esc(txt.slice(0, 420))}</p>` : ''}${rest.length ? `<div class="thumbs">${strip}</div>` : ''}</div></article>`;
+  return `<article class="note wcard" data-note="${esc(n.id)}" tabindex="0">${ps.length ? `<img class="wn-hero" alt="" data-pid="${esc(ps[0].id)}" data-ph="${esc(n.id)}|0">` : ''}<div class="wn-b"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtTime(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt.slice(0, 420))}</p>` : ''}${rest.length ? `<div class="thumbs">${strip}</div>` : ''}</div></article>`;
 }
 function wallDay(x) {
   const chips = [];
   if (x.ticks) chips.push(`<span>${CHECK}${x.ticks} ${x.ticks === 1 ? 'practice' : 'practices'}</span>`);
+  const ss = silaState(x.d); if (ss !== 'none') chips.push(`<span class="${ss === 'kept' ? 'g' : 'm'}">${silaMark(ss)}${esc(ss === 'kept' ? 'Sīla kept' : 'Sīla mended · ' + silaLine(x.d).split(' · ').slice(2).join(' · '))}</span>`);
   if (x.visit.ruwan) chips.push(`<span class="g">${ICON.crown}Ruwanwelisaya</span>`);
   for (const t of (x.visit.temples || [])) chips.push(`<span class="b">${ICON.wheel}${esc(t)}</span>`);
   if (x.pros) chips.push(`<span>${x.pros} prostrations</span>`);
   if (x.u) chips.push(`<span>${MOON[x.u.kind] || '◌'} ${esc(x.u.label)}</span>`);
-  const s = Math.max(5, Math.min(9, seedR(x, 9)));
-  return `<section class="wd" id="wd-${x.d}"><div class="wd-h"><i class="wd-node${x.visit.ruwan ? ' ring' : ''}" style="--s:${(s * 2).toFixed(1)}px;--o:${(0.4 + 0.6 * Math.min(1, x.ticks / 24)).toFixed(2)}"></i><button class="wd-t" data-wopen="${x.d}"><b>${esc(nice(x.d))}${x.d === today() ? ' · today' : ''}</b></button></div>${chips.length ? `<div class="wd-m">${chips.join('')}</div>` : ''}${x.notes.length ? `<div class="wd-n">${x.notes.map(wallCard).join('')}</div>` : ''}</section>`;
+  const dz = deedsOf(x.d); dz.slice(0, 3).forEach(z => { const B = BASE[z.base] || BASE.dana; chips.push(`<span class="dz">${B[4]}${esc(z.title)}</span>`); }); if (dz.length > 3) chips.push(`<span>+${dz.length - 3} more</span>`);
+  return `<section class="wd" id="wd-${x.d}"><div class="wd-h"><svg viewBox="-1.75 -1.75 3.5 3.5" class="wd-lotus" aria-hidden="true">${LOTUS_DEFS}${lotusDay(x.d, { fine: false })}</svg><button class="wd-t" data-wday="${x.d}"><b>${esc(nice(x.d))}${x.d === today() ? ' · today' : ''}</b></button></div>${chips.length ? `<div class="wd-m">${chips.join('')}</div>` : ''}${x.notes.length ? `<div class="wd-n">${x.notes.map(wallCard).join('')}</div>` : ''}</section>`;
 }
 function wallFeed() {
   const list = W.list.slice(0, W.n); let h = '', mon = '';
@@ -366,24 +375,31 @@ function renderWall() {
     $('#w-hero').innerHTML = `<div class="w-empty">${tg ? `<p>No ${esc((TAGN[tg] || 'notes').toLowerCase())} entries yet.</p>` : `<p>Every day of practice and every note gathers here, one seed at a time.</p><button class="btn" data-wnew="1">Write the first note</button>`}</div>`;
     $('#w-feed').innerHTML = ''; $('#w-more').hidden = true; return;
   }
-  const key = [tg, W.list.length, W.list.reduce((a, x) => a + x.ticks + x.notes.length * 100 + (x.visit.ruwan ? 7 : 0), 0)].join('|');
-  if ($('#w-hero').dataset.k !== key || !$('#w-hero .mandala')) { $('#w-hero').dataset.k = key; $('#w-hero').innerHTML = `<div class="w-sp">${mandala(W.list)}</div><p class="w-tot">${wallTotals(W.list)}</p><p class="w-hint">Each seed is a day, from the first at the centre. Brighter seeds are fuller days; a ring marks Ruwanwelisaya. Tap one to go to it.</p>`; }
+  const key = [tg, W.list.length, W.list.reduce((a, x) => a + radiance(x.d) + x.notes.length * 3, 0).toFixed(3), document.documentElement.dataset.theme || ''].join('|');
+  if ($('#w-hero').dataset.k !== key || !$('#w-hero .mandala')) { $('#w-hero').dataset.k = key; $('#w-hero').innerHTML = `<div class="w-sp">${mandala(W.list)}</div><p class="w-tot">${wallTotals(W.list)}</p><div id="w-pv" class="w-pv"><p class="w-hint">Each lotus is a day, from the first at the centre. Fuller days bloom brighter. Tap one to look closer.</p></div>`; }
   wallFeed();
   if (!W.io && 'IntersectionObserver' in window) { W.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && V.pMode === 'wall' && W.n < W.list.length) { W.n += 14; wallFeed(); } }, { rootMargin: '900px 0px' }); W.io.observe($('#w-more')); }
 }
 function seedAt(e) {
   const svg = e.target.closest('.mandala'); if (!svg) return null;
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-  let best = null, bd = 1e9; for (const c of svg.querySelectorAll('.seed .sf')) { const dx = +c.getAttribute('cx') - p.x, dy = +c.getAttribute('cy') - p.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = c; } }
-  return best && bd < 40 * 40 ? best.closest('.seed').dataset.seed : null;
+  let best = null, bd = 1e9; for (const g of svg.querySelectorAll('[data-seed]')) { const dx = +g.dataset.x - p.x, dy = +g.dataset.y - p.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = g; } }
+  return best && bd < 40 * 40 ? best.dataset.seed : null;
 }
 function goWallDay(d) {
   const i = W.list.findIndex(x => x.d === d); if (i < 0) return;
   if (i >= W.n) { W.n = Math.ceil((i + 1) / 14) * 14; wallFeed(); }
   const el = $('#wd-' + d); if (!el) return;
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  $$('#w-hero .seed.sel').forEach(s => s.classList.remove('sel')); $(`#w-hero [data-seed="${d}"]`)?.classList.add('sel');
+  el.classList.remove('wflash'); void el.offsetWidth; el.classList.add('wflash');
+}
+const KEY = [['ruwan', 'Gold halo: Ruwanwelisaya'], ['temple', 'Blue veins: a temple visit'], ['upoKept', 'Pearl tips: an uposatha kept'], ['dana', 'Jewel: a gift given'], ['mended', 'Gold seam: sīla mended']];
+function previewWallDay(d) {
+  $$('#w-hero .dl.sel').forEach(g => g.classList.remove('sel')); $(`#w-hero [data-seed="${d}"]`)?.classList.add('sel');
+  const c = basesOf(d), n = Object.keys(c).length, sp = special(d), dz = deedsOf(d).length, ss = silaState(d), notes = notesOn(d).length;
+  const bits = [`${n} of the ten bases`]; if (ss !== 'none') bits.push(ss === 'kept' ? 'sīla kept' : 'sīla mended'); if (dz) bits.push(`${dz} good ${dz === 1 ? 'deed' : 'deeds'}`); if (notes) bits.push(`${notes} ${notes === 1 ? 'note' : 'notes'}`);
+  const keys = KEY.filter(([k]) => sp[k]).map(([, l]) => l);
+  $('#w-pv').innerHTML = `<div class="wpv">${lotusSvg(d, 'pv')}<div class="wpv-r"><small>${esc(nice(d))}${d === today() ? ' · today' : ''}</small><b>${esc(bits.join(' · '))}</b>${keys.length ? `<span class="wpv-k">${esc(keys.join(' · '))}</span>` : ''}<button type="button" class="btn sm" data-wgo="${d}">Go to this day</button></div></div>`;
 }
 export function renderPotha() {
   $$('#p-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === V.pMode));
@@ -453,7 +469,7 @@ export function openNote(n) {
   const blank = () => ed.classList.toggle('blank', !ed.textContent.trim() && !ed.querySelector('li,h3,blockquote,.chk'));
   const thumbs = () => {
     const ps = cur.photos || [];
-    $('#ed-thumbs').innerHTML = ps.map((p, i) => `<figure class="pt"><img alt="Photo ${i + 1}" data-pid="${esc(p.id)}" data-edph="${i}"><button type="button" class="pt-x" data-rm="${i}" aria-label="Remove photo ${i + 1} from this note">${PI.x}</button></figure>`).join('') + `<button type="button" class="pt add" id="ed-add">${PI.img}<span>${ps.length ? 'Add more' : 'Add photos'}</span></button>`;
+    $('#ed-thumbs').innerHTML = ps.map((p, i) => `<figure class="phtile"><img alt="Photo ${i + 1}" data-pid="${esc(p.id)}" data-edph="${i}"><button type="button" class="phtile-x" data-rm="${i}" aria-label="Remove photo ${i + 1} from this note">${PI.x}</button></figure>`).join('') + `<button type="button" class="phtile add" id="ed-add">${PI.img}<span>${ps.length ? 'Add more' : 'Add photos'}</span></button>`;
     hydrateImgs($('#ed-thumbs'));
   };
   thumbs(); blank();
@@ -475,7 +491,7 @@ export function openNote(n) {
     if (e.target.closest('#ed-add')) { $('#file').click(); return; }
     const rm = e.target.closest('[data-rm]');
     if (rm) {
-      const f = rm.closest('.pt');
+      const f = rm.closest('.phtile');
       if (!f.classList.contains('arm')) { $$('#ed-thumbs .arm').forEach(x => x.classList.remove('arm')); f.classList.add('arm'); rm.setAttribute('aria-label', 'Tap again to remove'); setTimeout(() => f.isConnected && f.classList.remove('arm'), 3200); return; }
       cur.photos.splice(+rm.dataset.rm, 1); thumbs(); persist(); setSt('saved'); toast('Photo removed from the note. It stays in your Drive.'); return;
     }
@@ -524,9 +540,10 @@ export async function onFiles(files) {
 }
 export function pothaClick(e) {
   const t = e.target;
-  if (t.closest('.mandala')) { const d = seedAt(e); if (d) goWallDay(d); return true; }
+  if (t.closest('.mandala')) { const d = seedAt(e); if (d) { previewWallDay(d); buzz(8); } return true; }
+  const wg = t.closest('[data-wgo]'); if (wg) { goWallDay(wg.dataset.wgo); return true; }
   const wt = t.closest('[data-wtag]'); if (wt) { V.wTag = wt.dataset.wtag; W.n = 14; renderPotha(); return true; }
-  const wo = t.closest('[data-wopen]'); if (wo) { V.pDate = wo.dataset.wopen; V.pMode = 'day'; renderPotha(); window.scrollTo(0, 0); return true; }
+  const wo = t.closest('[data-wday]'); if (wo) { V.pDate = wo.dataset.wday; V.pMode = 'day'; renderPotha(); window.scrollTo(0, 0); return true; }
   if (t.closest('[data-wnew]')) { openNote(newNote(today())); return true; }
   const ph = t.closest('[data-ph]'); if (ph) {
     const [id, i] = ph.dataset.ph.split('|'); const gal = !!t.closest('[data-gal]');
@@ -561,7 +578,8 @@ export function openSettings() {
   const b = sheet('Settings', `
     <section class="set"><h3>Google</h3>
       <p class="kv"><span>Status</span><b>${esc(st)}${sy.at ? ' · ' + fmtStamp(sy.at) : ''}</b></p>${sy.msg && sy.state !== 'ok' ? `<p class="mini">${esc(sy.msg)}</p>` : ''}
-      <div class="row-actions">${google_ready() ? `<button class="btn sm" data-act="sync">Sync now</button><button class="btn sm ghost" data-act="signout">Sign out</button>` : `<button class="btn sm" data-act="connect" ${clientId() ? '' : 'disabled'}>Connect Google</button>`}</div>
+      <div class="row-actions">${google_ready() ? `<button class="btn sm" data-act="sync">Sync now</button><button class="btn sm ghost" data-act="resync">Resync Calendar</button><button class="btn sm ghost" data-act="signout">Sign out</button>` : `<button class="btn sm" data-act="connect" ${clientId() ? '' : 'disabled'}>Connect Google</button>`}</div>
+      <p class="mini">Resync checks the last two weeks against your Calendar and sends any tick it missed.</p>
       <label class="f">OAuth client ID<input type="text" id="st-cid" value="${esc(S.settings.clientId || '')}" placeholder="${CONFIG.clientId ? 'Using the built-in ID' : '…apps.googleusercontent.com'}"></label>
       <label class="f">Practice calendar ID<input type="text" id="st-cal" value="${esc(S.settings.calId || '')}" placeholder="${CONFIG.calendarId ? 'Using the built-in calendar' : '…@group.calendar.google.com'}"></label>
       <p class="mini">Your notes, ticks, photos and schedule live in a folder called <b>The Path</b> in your Google Drive. The app can see only the files it creates there.</p>
@@ -597,6 +615,7 @@ export async function settingsAct(act) {
   if (act === 'editsched') editSchedule();
   if (act === 'export') exportBackup();
   if (act === 'calretry') loadCal(V.date);
+  if (act === 'resync') { await connect(true); toast('Checking the last two weeks…'); const n = await resyncDays(14); toast(n ? `Calendar checked for ${n} days. Anything missed has been sent.` : 'Connect Google first, then resync.'); }
   if (act === 'settings') openSettings();
   if (act === 'timer') openTimer(null);
 }

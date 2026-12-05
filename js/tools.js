@@ -38,7 +38,9 @@ let T = null; // active timer state survives the sheet closing
 export function openTimer(b, date) {
   const prefs = S.settings.timer || {};
   const base = b ? Math.max(b.m || 10, 5) : (prefs.last || 10);
-  if (!T || T.done) T = { b, date: date || zNow().date, dur: base * 60, left: base * 60, run: false, endAt: 0, prep: prefs.prep ?? 10, interval: prefs.interval || 0, nextInt: 0, phase: 'idle', done: false };
+  const want = date || zNow().date;
+  // A timer that was opened but never started belongs to nothing yet: replace it, so the right practice and day get ticked.
+  if (!T || T.done || (T.phase === 'idle' && !T.run && ((T.b && T.b.k) !== (b && b.k) || T.date !== want))) T = { b, date: want, dur: base * 60, left: base * 60, run: false, endAt: 0, prep: prefs.prep ?? 10, interval: prefs.interval || 0, nextInt: 0, phase: 'idle', done: false };
   const ring = () => {
     const el = $('#tm-ring'); if (!el) return;
     const f = T.phase === 'prep' ? 1 : T.left / T.dur; const C = 2 * Math.PI * 45; const L = Math.max(0, T.left);

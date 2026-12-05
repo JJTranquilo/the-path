@@ -26,12 +26,17 @@ async function boot() {
   onChange(what => { if (what === 'sync') { renderToday(); return; } render(); });
   if (clientId()) connect(false);
   // day rollover and the Now card
-  setInterval(() => { if (document.visibilityState !== 'visible') return; const t = zNow().date; if (V.date !== t && V.date === addD(t, -1)) { V.date = t; loadCal(t); } renderToday(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { renderToday(); if (S.sync.state === 'ok') loadCal(V.date); } else flush(); });
+  // Roll over only when the calendar day actually changes, and only if the person was looking at the old today.
+  // (Looking at yesterday on purpose must never snap back.)
+  let lastToday = zNow().date;
+  const rollover = () => { const t = zNow().date; if (t === lastToday) return; if (V.date === lastToday) { V.date = t; loadCal(t); } if (V.pDate === lastToday) V.pDate = t; lastToday = t; };
+  setInterval(() => { if (document.visibilityState !== 'visible') return; rollover(); renderToday(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { rollover(); renderToday(); if (S.sync.state === 'ok') loadCal(V.date); } else flush(); });
   // shortcuts from the manifest (?tool=timer etc.)
   const p = new URLSearchParams(location.search).get('tool');
   if (p === 'timer') openTimer(null); if (p === 'counter') openCounter(null); if (p === 'compass') openCompass(null);
   if (p === 'note') { location.hash = 'potha'; openNote(newNote(V.date)); }
+  window.addEventListener('online', () => { import('./store.js').then(m => m.kickCal()); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
@@ -61,6 +66,7 @@ $('#p-next').onclick = () => { V.pDate = addD(V.pDate, 1); renderPotha(); };
 $('#p-new').onclick = () => openNote(newNote(V.pMode === 'wall' ? zNow().date : V.pDate));
 $('#p-q').addEventListener('input', e => { V.q = e.target.value; renderPotha(); });
 $('#p-tags').addEventListener('click', e => { const b = e.target.closest('[data-ptag]'); if (!b) return; V.pTag = b.dataset.ptag; renderPotha(); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button]:not(button):not(svg)') && !e.target.closest('#v-potha')) { e.preventDefault(); e.target.click(); } });
 $('#v-potha').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-note]')) { e.preventDefault(); e.target.click(); } });
 $('#r-add').onclick = addSkill;
 $('#t-widgets').addEventListener('scroll', e => { const el = e.target; const i = Math.round(el.scrollLeft / (el.firstElementChild?.offsetWidth + 10 || 1)); [...document.querySelectorAll('#t-wdots i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, { passive: true });

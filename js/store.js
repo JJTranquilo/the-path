@@ -203,18 +203,30 @@ export function resume() {
 export function disconnect() { google.signOut(); S.calState = 'off'; setSync('local', 'Signed out'); }
 
 // ---------- Calendar ----------
-const norm = t => displayName(String(t || '').replace(/^✓\s*/, '')).toLowerCase();
+const norm = t => displayName(String(t || '').replace(/^[✓◐]\s*/, '')).toLowerCase();
+const isPrecept = b => familyOf(b) === 'precepts';
+export const preceptBlock = d => blocksFor(d).find(isPrecept) || null;
+export const silaOf = d => day(d).sila || {};
+export const lapsesOf = d => silaOf(d).lapses || [];
+export const takenOf = d => { const b = preceptBlock(d); return b ? isDone(d, b) : false; };
+// Taken, then broken and retaken at least once.
+export const mendedOf = d => takenOf(d) && lapsesOf(d).length > 0;
+export const silSetOf = d => day(d).sil || (upo(d) ? 8 : 5);
 export async function loadCal(d) {
   if (!google.hasToken() || !calId()) { if (S.calState !== 'err') S.calState = 'off'; return; }
   try {
-    const evs = await calendar.list(calId(), d, 1, getTZ()); const map = {}; const bl = blocksFor(d);
+    const evs = await calendar.list(calId(), d, 1, getTZ()); const map = {}; const bl = blocksFor(d); const timed = [];
     for (const ev of evs) {
       const dt = ev.start?.dateTime; if (!dt) { if (/uposatha|poya/i.test(ev.summary || '') && ev.start?.date) { S.upoCal[ev.start.date] = ev.summary.replace(/^[^\p{L}]+/u, ''); } continue; }
-      const hm = dt.slice(11, 16); const t = norm(ev.summary);
-      const b = bl.find(x => x.t === hm && norm(x.title) === t) || bl.find(x => x.t === hm);
-      if (b) map[b.k] = { id: ev.id, done: ev.colorId === '8' || /^✓/.test(ev.summary || '') };
+      timed.push(ev);
     }
+    // Exact title matches first, so a second event at the same time can never take a practice's place.
+    const ce = ev => ({ id: ev.id, done: ev.colorId === '8' || /^[✓◐]/.test(ev.summary || ''), mended: /^◐/.test(ev.summary || '') });
+    const used = new Set();
+    for (const ev of timed) { const hm = ev.start.dateTime.slice(11, 16), t = norm(ev.summary); const b = bl.find(x => x.t === hm && norm(x.title) === t && !map[x.k]); if (b) { map[b.k] = ce(ev); used.add(ev.id); } }
+    for (const ev of timed) { if (used.has(ev.id)) continue; const hm = ev.start.dateTime.slice(11, 16); const b = bl.find(x => x.t === hm && !map[x.k]); if (b) { map[b.k] = ce(ev); used.add(ev.id); } }
     S.cal[d] = map; S.calState = 'on'; S.calMsg = ''; emit('cal');
+    reconcile(d);
   } catch (e) { if (e.code === 'auth') { S.calState = 'off'; return; } S.calState = 'err'; S.calMsg = 'Calendar unreachable: ' + e.message; emit('cal'); }
 }
 // Calendar ticks made while offline or between tokens wait here and are replayed after the next sign-in.
@@ -227,10 +239,31 @@ async function replayCal() {
 async function pushCal(d, b, done) {
   if (!calId()) return;
   if (!google.hasToken()) { queueCal(d, b.k, done); return; }
-  let ce = (S.cal[d] || {})[b.k]; if (!ce) { await loadCal(d); ce = (S.cal[d] || {})[b.k]; } if (!ce) return;
-  try { await calendar.patch(calId(), ce.id, { colorId: done ? '8' : b.c, summary: done ? '✓ ' + b.title : b.title }); ce.done = done; }
+  let ce = (S.cal[d] || {})[b.k]; if (!ce) { await loadCal(d); ce = (S.cal[d] || {})[b.k]; }
+  if (!ce) { if (S.calState !== 'on') queueCal(d, b.k, done); return; } // unreachable: keep it for later; no event: nothing to mark
+  const mended = done && isPrecept(b) && mendedOf(d);
+  try { await calendar.patch(calId(), ce.id, { colorId: done ? '8' : b.c, summary: done ? (mended ? '◐ ' : '✓ ') + b.title : b.title }); ce.done = done; ce.mended = mended; }
   catch (e) { queueCal(d, b.k, done); if (e.code !== 'auth') { S.calState = 'err'; S.calMsg = 'Calendar could not be updated just now. Your tick is saved and will be sent again.'; emit('cal'); } }
 }
+// The app's own ticks are the record. Whenever a day's events load, anything Calendar missed is sent again.
+const pending = new Set();
+function reconcile(d) {
+  const x = day(d); if (!x.ticks) return;
+  for (const b of blocksFor(d)) {
+    if (x.ticks[b.k] === undefined) continue; const ce = (S.cal[d] || {})[b.k]; if (!ce) continue;
+    const want = !!x.ticks[b.k] || isDone(d, b), wantM = want && isPrecept(b) && mendedOf(d);
+    if (ce.done === want && !!ce.mended === wantM) continue;
+    const key = d + '|' + b.k; if (pending.has(key)) continue; pending.add(key);
+    pushCal(d, b, want).finally(() => pending.delete(key));
+  }
+}
+export async function resyncDays(n = 14) {
+  if (!google.hasToken() || !calId()) return 0; let k = 0; const t = zNow().date;
+  for (let i = 0; i < n; i++) { const d = addD(t, -i); if (!S.days[d]) continue; await loadCal(d); k++; }
+  await replayCal(); return k;
+}
+export const calQueued = () => calQ.length;
+export const kickCal = () => replayCal();
 // Build a schedule from a week of the user's Path calendar.
 export async function importSchedule() {
   const start = zNow().date; const evs = await calendar.list(calId(), start, 7, getTZ()); const g = {};

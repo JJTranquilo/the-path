@@ -17,7 +17,11 @@ export function closeSheet() {
   const f = closeFn; closeFn = null; if (f) f();
 }
 export const sheetOpen = () => $('#sheet').classList.contains('on');
-export function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms); }
+export function toast(m, ms = 2600, act) {
+  const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!act);
+  if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = act.label; b.onclick = e => { e.stopPropagation(); t.classList.remove('on'); act.fn(); }; t.append(b); ms = Math.max(ms, 4500); }
+  t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms);
+}
 export function confirmBox(title, text, yes = 'Yes', no = 'Cancel') {
   return new Promise(res => {
     const b = sheet(title, `<p class="lead">${text}</p><div class="row-actions"><button class="btn" id="cf-y">${yes}</button><button class="btn ghost" id="cf-n">${no}</button></div>`, { onClose: () => res(false) });
