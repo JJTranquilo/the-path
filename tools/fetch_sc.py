@@ -13,6 +13,8 @@ def dirs(i):
     if i.startswith('snp'): return ['kn/snp/vagga' + f[3:].split('.')[0]], f
     if i.startswith('sn'): return ['sn/' + f.split('.')[0]], f
     if i.startswith('kp'): return ['kn/kp'], f
+    if i.startswith('dhp'): return ['kn/dhp'], f
+    if i.startswith('thig'): return ['kn/thig'], f
     if i.startswith('ud'): return ['kn/ud/vagga' + f[2:].split('.')[0]], f
     if i.startswith('iti'): return ['kn/iti/vagga%d' % v for v in range(1, 12)], f
     raise ValueError(i)

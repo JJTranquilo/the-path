@@ -161,11 +161,18 @@ export const LOTUS_DEFS = `<defs>
 </defs>`;
 const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i * 360 / n, i)).join('');
 // A day's lotus, centred on the origin at unit size. `fine` adds the inner details for larger drawings.
+// Three lotuses of the canon (MN 26): golden for an ordinary day of practice, white (puṇḍarīka) for Ruwanwelisaya,
+// blue (uppala) for another temple. Fullness shows in size and glow, so the colour can say where the day was spent.
+function palette(t, sp) {
+  if (sp.ruwan) return { kind: 'white', col: mix('#f4ecdc', '#fffdf8', 0.35 + 0.65 * t), inner: mix('#f6e3ad', '#e9b84e', t), fleck: sp.temple };
+  if (sp.temple) return { kind: 'blue', col: mix('#b4cbee', '#4a78c6', t), inner: mix('#e2ecfa', '#a7c2ec', t) };
+  const col = petal(t); return { kind: 'gold', col, inner: mix(col, '#fff8e8', 0.45) };
+}
 export function lotusDay(d, { fine = true } = {}) {
-  const t = radiance(d), sp = special(d), col = petal(t), inner = mix(col, '#fff8e8', 0.45);
-  const n = fine ? 8 : 6;
-  return `${sp.ruwan ? '<circle r="1.6" fill="url(#lhalo)"/>' : ''}
-    <g class="lpo${sp.temple ? ' vein' : ''}">${ring(n, a => `<use href="#lp" transform="rotate(${a})" fill="${col}"/>`)}</g>
+  const t = radiance(d), sp = special(d), P = palette(t, sp);
+  const n = fine ? 8 : 6, col = P.col, inner = P.inner;
+  return `${sp.ruwan ? `<circle r="1.65" fill="url(#lhalo)" opacity="${(0.55 + 0.45 * t).toFixed(2)}"/>` : ''}
+    <g class="lpo ${P.kind}">${ring(n, (a, i) => `<use href="#lp" transform="rotate(${a})" fill="${P.fleck && i === 0 ? '#6f97d6' : col}"/>`)}</g>
     ${fine ? `<g class="lpi">${ring(8, a => `<use href="#lp" transform="rotate(${a + 22.5}) scale(.64)" fill="${inner}"/>`)}</g>` : ''}
     ${sp.upoKept ? `<g class="pearl">${ring(n, a => `<circle cx="0" cy="-.93" r="${fine ? .055 : .08}" transform="rotate(${a})"/>`)}</g>` : ''}
     ${sp.mended ? '<path class="seam" d="M-.06 -.28L.05 -.44L-.04 -.6L.04 -.78" transform="rotate(-45)"/>' : ''}

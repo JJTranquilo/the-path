@@ -1,6 +1,6 @@
 // Meditation tools: temple-bell timer, recitation counter, Ruwanwelisaya compass.
 import { $, esc, pad2, zNow } from './core.js';
-import { S, isDone, setTick, logSession, saveSettings, prosOf, setPros, blocksFor, editDay } from './store.js';
+import { S, isDone, setTick, logSession, saveSettings, prosOf, setPros, blocksFor, editDay, countOf, addCount, totalCount, updateBlock } from './store.js';
 import { sheet, closeSheet, toast, buzz, wake } from './ui.js';
 import { STUPA, PLACES, WSTEPS, isWorship } from './data.js';
 
@@ -103,21 +103,71 @@ export function openTimer(b, date) {
 export const timerRunning = () => T && (T.run || T.phase === 'prep');
 
 // ---------- counter ----------
+// The counter remembers: rounds are saved to the day as they are counted, and every round adds to the running total.
+const fmtN = n => n.toLocaleString('en-GB');
 export function openCounter(b, date) {
-  let n = 0, goal = (b && b.n) || 21; const d = date || zNow().date;
-  const beads = () => { const N = Math.min(goal, 108); let s = ''; for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI - Math.PI / 2; const on = i < (n % (goal || 1) || (n >= goal && n > 0 ? N : 0)); s += `<circle cx="${(50 + 45 * Math.cos(a)).toFixed(2)}" cy="${(50 + 45 * Math.sin(a)).toFixed(2)}" r="${N > 40 ? 1.4 : 2.3}" class="${i < Math.min(n, goal) ? 'bon' : 'boff'}"/>`; } return s; };
-  const draw = () => { $('#ct-n').textContent = n; $('#ct-g').textContent = 'of ' + goal; $('#ct-beads').innerHTML = beads(); };
+  const d = date || zNow().date, k = b ? b.k : null;
+  let goal = (b && b.n) || 21, n = k ? countOf(d, k) : 0;
+  const blk = () => (k && blocksFor(d).find(x => x.k === k)) || b;
+  const beads = () => { const N = Math.min(goal, 108), on = n >= goal ? N : n % goal; let s = ''; for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI - Math.PI / 2; s += `<circle cx="${(50 + 45 * Math.cos(a)).toFixed(2)}" cy="${(50 + 45 * Math.sin(a)).toFixed(2)}" r="${N > 40 ? 1.5 : 2.4}" class="${i < on ? 'bon' : 'boff'}"/>`; } return s; };
+  const totalLine = () => { if (!k) return ''; const x = blk(), t = totalCount(x); return `<b>${fmtN(t)}</b>${x.goal ? ` of ${fmtN(+x.goal)}` : ''} in all${x.goal ? `<span class="tl-bar"><i style="width:${Math.min(100, t / x.goal * 100).toFixed(1)}%"></i></span>` : ''}`; };
+  const draw = () => { $('#ct-n').textContent = n; $('#ct-g').textContent = 'of ' + goal + ' today'; $('#ct-beads').innerHTML = beads(); const tl = $('#ct-total'); if (tl) tl.innerHTML = totalLine(); };
   sheet(b ? b.name : 'Counter', `
     <div class="tool">
       <button class="counter" id="ct-btn" aria-label="Count one round"><svg viewBox="0 0 100 100" id="ct-beads" aria-hidden="true"></svg><span><b id="ct-n">0</b><small id="ct-g"></small></span></button>
-      <div class="chips center" id="ct-chips">${[7, 21, 108].map(x => `<button class="chip ${x === goal ? 'on' : ''}" data-goal="${x}">${x}</button>`).join('')}<button class="chip" id="ct-undo">Undo</button><button class="chip" id="ct-reset">Reset</button></div>
-      <p class="mini center" id="ct-msg">Tap anywhere on the circle, once per round. Volume keys don't work in web apps, so the whole circle is the button.</p>
+      ${k ? `<div class="ct-total"><p id="ct-total"></p><button type="button" class="linkbtn" id="ct-edit">Totals and goal</button></div>
+      <div class="ct-form" id="ct-form" hidden><div class="grid2"><label class="tf"><input type="number" min="0" inputmode="numeric" id="ct-start" value="${esc(blk().start ?? '')}" placeholder=" "><span>Done before the app</span></label><label class="tf"><input type="number" min="0" inputmode="numeric" id="ct-goal" value="${esc(blk().goal ?? '')}" placeholder=" "><span>Lifetime goal</span></label></div><div class="row-actions"><button type="button" class="btn sm" id="ct-save">Save</button></div></div>` : ''}
+      <div class="chips center" id="ct-chips">${[3, 7, 21, 108].map(x => `<button class="chip ${x === goal ? 'on' : ''}" data-goal="${x}">${x}</button>`).join('')}<button class="chip" id="ct-undo">Undo</button><button class="chip" id="ct-reset">Reset today</button></div>
+      <p class="mini center" id="ct-msg">Tap anywhere on the circle, once per round. Rounds are saved as you go.</p>
     </div>`);
   draw();
-  $('#ct-btn').onclick = () => { ctx(); n++; draw(); if (n === goal) { buzz([200, 100, 200, 100, 400]); bell(0, 0.5); $('#ct-msg').textContent = 'Complete' + (b ? ' and ticked' : '') + '. Sādhu.'; if (b && !isDone(d, b)) setTick(d, b, true); } else buzz(18); };
-  $('#ct-undo').onclick = () => { n = Math.max(0, n - 1); draw(); };
-  $('#ct-reset').onclick = () => { n = 0; draw(); $('#ct-msg').textContent = 'Tap the circle once per round.'; };
-  $('#ct-chips').addEventListener('click', e => { const g = e.target.closest('[data-goal]'); if (!g) return; goal = +g.dataset.goal; document.querySelectorAll('#ct-chips [data-goal]').forEach(c => c.classList.toggle('on', c === g)); draw(); });
+  $('#ct-btn').onclick = () => { ctx(); n++; if (k) addCount(d, k, 1); draw(); if (n === goal) { buzz([200, 100, 200, 100, 400]); bell(0, 0.5); $('#ct-msg').textContent = 'Complete' + (b ? ' and ticked' : '') + '. Sādhu.'; if (b && !isDone(d, b)) setTick(d, b, true); } else buzz(18); };
+  $('#ct-undo').onclick = () => { if (!n) return; n--; if (k) addCount(d, k, -1); draw(); };
+  $('#ct-reset').onclick = () => { if (k && n) addCount(d, k, -n); n = 0; draw(); $('#ct-msg').textContent = 'Tap the circle once per round.'; };
+  $('#ct-chips').addEventListener('click', e => { const g = e.target.closest('[data-goal]'); if (!g) return; goal = +g.dataset.goal; document.querySelectorAll('#ct-chips [data-goal]').forEach(c => c.classList.toggle('on', c === g)); if (k) updateBlock(k, { n: goal }); draw(); });
+  if (k) {
+    $('#ct-edit').onclick = () => { $('#ct-form').hidden = !$('#ct-form').hidden; };
+    $('#ct-save').onclick = () => { const st = $('#ct-start').value, gl = $('#ct-goal').value; updateBlock(k, { start: st === '' ? undefined : +st, goal: gl === '' ? undefined : +gl }); $('#ct-form').hidden = true; setTimeout(draw, 50); toast('Totals saved'); };
+  }
+}
+
+// ---------- recitation reader ----------
+// Long texts (the Sovereign recollections, check-in prompts) read full screen, with rounds counted at the foot.
+export function descText(h) {
+  if (!h) return ''; if (!/<[a-z]/i.test(h)) return String(h).trim();
+  const doc = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n'), 'text/html');
+  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+}
+export const readRounds = b => +b.rounds || (/sovereign/i.test(b.title || '') ? 3 : 1);
+export function openReader(b, date, { text, onWrite } = {}) {
+  const d = date || zNow().date, body = text || descText(b.d), rounds = readRounds(b), si = /[\u0D80-\u0DFF]/.test(body);
+  let size = +(S.settings.readSize || 19);
+  const paras = body.split(/\n\s*\n/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  const done = () => countOf(d, b.k);
+  let scroller = null; const prog = () => { const bar = document.getElementById('rd-prog'); if (!bar || !scroller) return; const max = scroller.scrollHeight - scroller.clientHeight; bar.style.width = (max > 0 ? Math.min(100, scroller.scrollTop / max * 100) : 100) + '%'; };
+  const pn = sheet(b.name, `<div class="reader${si ? ' si' : ''}" style="--rs:${size}px">
+    <div class="rd-top"><div class="rd-prog"><i id="rd-prog"></i></div><div class="rd-size"><button type="button" class="ib2" id="rd-minus" aria-label="Smaller text">A<small>−</small></button><button type="button" class="ib2" id="rd-plus" aria-label="Larger text">A<small>+</small></button></div></div>
+    <article class="rd-text" id="rd-text" ${si ? 'lang="si"' : ''}>${paras}</article>
+    <div class="rd-foot"><div class="rd-rounds" id="rd-rounds"></div><div class="rd-actions">${onWrite ? '<button type="button" class="btn ghost" id="rd-write">Write</button>' : ''}<button type="button" class="btn" id="rd-next"></button></div><button type="button" class="linkbtn" id="rd-undo">Undo a round</button></div>
+  </div>`, { cls: 'readsheet', onClose: () => { wake(false); scroller.removeEventListener('scroll', prog); } });
+  wake(true);
+  const draw = () => {
+    const n = done();
+    $('#rd-rounds').innerHTML = `${Array.from({ length: Math.max(rounds, Math.min(n, 12)) }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n >= rounds ? `${n} ${n === 1 ? 'reading' : 'readings'} today · complete` : `Reading ${n + 1} of ${rounds}`}</span>`;
+    $('#rd-next').textContent = n >= rounds ? 'Read once more' : n + 1 === rounds ? 'Finish the last reading' : 'Finished this reading';
+  };
+  draw();
+  scroller = pn.closest('.pn') || pn; scroller.addEventListener('scroll', prog, { passive: true }); prog();
+  const setSize = v => { size = Math.max(15, Math.min(28, v)); pn.querySelector('.reader').style.setProperty('--rs', size + 'px'); saveSettings({ readSize: size }); prog(); };
+  $('#rd-minus').onclick = () => setSize(size - 1); $('#rd-plus').onclick = () => setSize(size + 1);
+  $('#rd-next').onclick = () => {
+    addCount(d, b.k, 1); const n = done();
+    if (n === rounds) { buzz([120, 80, 120, 80, 300]); bell(0, 0.45); if (!isDone(d, b)) setTick(d, b, true); toast('Complete. Sādhu.'); }
+    else { buzz(22); bell(0, 0.22, 1.5); scroller.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    draw();
+  };
+  $('#rd-undo').onclick = () => { if (done()) { addCount(d, b.k, -1); draw(); } };
+  if (onWrite) $('#rd-write').onclick = () => onWrite();
 }
 
 // ---------- compass ----------

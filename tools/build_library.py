@@ -13,17 +13,20 @@ def load_mod(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(CONTENT, name + '.py'))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 fam = load_mod('family'); wea = load_mod('wealth'); rest = load_mod('rest'); ess = load_mod('essays')
-sys.path.insert(0, CONTENT); lay2 = load_mod('lay2'); med = load_mod('meditation')
+sys.path.insert(0, CONTENT); lay2 = load_mod('lay2'); med = load_mod('meditation'); lay3 = load_mod('lay3')
 NOTES = {}
-for d in (fam.FAMILY, wea.WEALTH, rest.GIVING, rest.CONDUCT, rest.STATE, lay2.LAY2, med.MED): NOTES.update(d)
+for d in (fam.FAMILY, wea.WEALTH, rest.GIVING, rest.CONDUCT, rest.STATE, lay2.LAY2, med.MED, lay3.LAY3, lay3.DHP): NOTES.update(d)
+# ONLY=id,id,... builds just those texts (into OUT), for adding texts without touching the rest.
+ONLY = set(x for x in os.environ.get('ONLY', '').split(',') if x)
 for k, (key, n) in med.VM.items(): NOTES[k] = n; BJT[k] = key
 
 def ref(i):
     if i=='dn16x': return 'DN 16 (excerpts)'
     if i=='ja534': return 'Jā 534'
+    if i.startswith('dhp'): return 'Dhp ' + i[3:].replace('-', '–')
     if i.startswith('vm'): return 'Vism ' + {'vm3':'III','vm4':'IV','vm5':'V','vm6':'VI','vm7':'VII','vm8a':'VIII.1','vm8b':'VIII.2','vm8d':'VIII.4','vm9':'IX'}[i]
     m = re.match(r'([a-z]+)([\d.]+)', i); c, n = m.groups()
-    return {'dn':'DN','mn':'MN','sn':'SN','an':'AN','snp':'Snp','kp':'Khp','ud':'Ud','iti':'Iti'}[c] + ' ' + n
+    return {'dn':'DN','mn':'MN','sn':'SN','an':'AN','snp':'Snp','kp':'Khp','ud':'Ud','iti':'Iti','thig':'Thig'}[c] + ' ' + n
 
 # ---------- BJT extraction (unaltered entries) ----------
 tree = json.load(open(os.path.join(TP, 'data/tree.json')))
@@ -101,6 +104,7 @@ for pid, title, si, intro, ids in PARTS:
     for i in ids:
         if i in seen_ids: continue
         seen_ids.add(i)
+        if ONLY and i not in ONLY: continue
         n = NOTES.get(i) if i != 'ja534' else rest.STATE['ja534']
         if n is None: raise SystemExit('no study notes for ' + i)
         if i.startswith('vm'):

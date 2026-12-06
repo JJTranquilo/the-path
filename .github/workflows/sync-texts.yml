@@ -15,7 +15,13 @@ jobs:
       - name: Fetch tipitaka.lk text files
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/pathnirvana/tipitaka.lk /tmp/tp
-          cd /tmp/tp && git sparse-checkout set public/static/text public/static/text-apz public/static/data
+          cd /tmp/tp && git sparse-checkout set public/static/text public/static/text-apz public/static/data e2e/legacy/goldens
+      - name: Navigation tree
+        # tipitaka.lk now generates tree.json at build time and keeps the last legacy tree as a test golden.
+        # Use the generated one if present, else the golden (validated against the text files in Dec 2026).
+        run: |
+          test -f /tmp/tp/public/static/data/tree.json || cp /tmp/tp/e2e/legacy/goldens/tree.json /tmp/tp/public/static/data/tree.json
+          test -f /tmp/tp/public/static/data/tree.json || (echo "No navigation tree available from tipitaka.lk" && exit 1)
       - name: Fetch SuttaCentral segments
         run: python tools/fetch_sc.py /tmp/sc
       - name: Build library

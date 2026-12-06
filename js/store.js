@@ -15,6 +15,15 @@ const emit = what => listeners.forEach(f => { try { f(what); } catch (e) { conso
 export const clientId = () => S.settings.clientId || CONFIG.clientId || '';
 export const calId = () => S.settings.calId || CONFIG.calendarId || '';
 export const schedule = () => (S.settings.schedule && S.settings.schedule.length ? S.settings.schedule : DEFAULT_SCHEDULE).map(b => ({ ...b, name: b.name || displayName(b.title), fam: b.fam || familyOf(b) }));
+// ---------- recitation counts: rounds per day, and running totals that carry across days ----------
+export const countOf = (d, k) => ((day(d).counts || {})[k]) || 0;
+export function addCount(d, k, delta) { editDay(d, x => { x.counts = { ...(x.counts || {}) }; x.counts[k] = Math.max(0, (x.counts[k] || 0) + delta); }); }
+export const totalCount = b => (+b.start || 0) + Object.values(S.days).reduce((a, r) => a + (((r.counts || {})[b.k]) || 0), 0);
+export function updateBlock(k, patch) {
+  const base = (S.settings.schedule?.length ? S.settings.schedule : DEFAULT_SCHEDULE).map(z => z.k === k ? { ...z, ...patch } : z);
+  for (const z of base) for (const f of Object.keys(patch)) if (z.k === k && (patch[f] === undefined || patch[f] === '' || patch[f] === null)) delete z[f];
+  saveSettings({ schedule: base });
+}
 export const blocksFor = date => { const dw = new Date(date + 'T00:00:00Z').getUTCDay(); return schedule().filter(b => !b.dow || b.dow.includes(dw)).sort((a, b) => mins(a.t) - mins(b.t)); };
 export const blockByKey = k => schedule().find(b => b.k === k);
 
@@ -227,6 +236,7 @@ export async function loadCal(d) {
     for (const ev of timed) { if (used.has(ev.id)) continue; const hm = ev.start.dateTime.slice(11, 16); const b = bl.find(x => x.t === hm && !map[x.k]); if (b) { map[b.k] = ce(ev); used.add(ev.id); } }
     S.cal[d] = map; S.calState = 'on'; S.calMsg = ''; emit('cal');
     reconcile(d);
+    if (d === zNow().date) syncDescs(timed, map);
   } catch (e) { if (e.code === 'auth') { S.calState = 'off'; return; } S.calState = 'err'; S.calMsg = 'Calendar unreachable: ' + e.message; emit('cal'); }
 }
 // Calendar ticks made while offline or between tokens wait here and are replayed after the next sign-in.
@@ -244,6 +254,13 @@ async function pushCal(d, b, done) {
   const mended = done && isPrecept(b) && mendedOf(d);
   try { await calendar.patch(calId(), ce.id, { colorId: done ? '8' : b.c, summary: done ? (mended ? '◐ ' : '✓ ') + b.title : b.title }); ce.done = done; ce.mended = mended; }
   catch (e) { queueCal(d, b.k, done); if (e.code !== 'auth') { S.calState = 'err'; S.calMsg = 'Calendar could not be updated just now. Your tick is saved and will be sent again.'; emit('cal'); } }
+}
+// Practice texts live in Calendar: when an event's description changes there, the app's copy follows.
+function syncDescs(timed, map) {
+  if (!S.settings.schedule?.length) return;
+  const byId = Object.fromEntries(timed.map(e => [e.id, e])); let changed = false;
+  const sched = S.settings.schedule.map(z => { const ce = map[z.k], ev = ce && byId[ce.id], nd = (ev && ev.description) || ''; if (nd && nd.trim() !== String(z.d || '').trim()) { changed = true; return { ...z, d: nd }; } return z; });
+  if (changed) saveSettings({ schedule: sched });
 }
 // The app's own ticks are the record. Whenever a day's events load, anything Calendar missed is sent again.
 const pending = new Set();

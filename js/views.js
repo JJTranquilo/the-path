@@ -1,10 +1,10 @@
 // Today, Calendar, Pin Potha, Rubric and Settings views.
 import { $, $$, esc, pad2, zNow, addD, nice, short, mins, DOW, MON, weekStart, dowOf, fmtStamp, fmtTime, deviceTZ, getTZ, uid } from './core.js';
-import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, resyncDays, importSchedule, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock } from './store.js';
+import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, resyncDays, importSchedule, countOf, totalCount, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock } from './store.js';
 import { GCOL, GNAME, WSTEPS, FAMILIES, familyOf, displayName, silSet, DHUT, RUBRIC, DEFAULT_SCHEDULE, guidance, isWorship } from './data.js';
 import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
-import { openTimer, openCounter, openCompass, timerRunning } from './tools.js';
+import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
 import { CONFIG } from '../config.js';
 import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal } from './merit.js';
 
@@ -68,19 +68,27 @@ function rowHtml(s, b, isToday, z) {
   const dn = isDone(s, b), isNow = isToday && z.min >= mins(b.t) && z.min < mins(b.t) + b.m;
   const st = (day(s).steps || {})[b.k] || []; const wor = isWorship(b); const pr = prosOf(s, b.k);
   let sub = b.m + ' min';
-  if (b.steps) sub += ` · ${st.filter(Boolean).length}/7 steps`; else if (b.tool === 'counter') sub += ` · ${b.n || 21} rounds`; else if (b.tool === 'timer') sub += ' · timer';
+  const long = descText(b.d).length > 220 || /sovereign/i.test(b.title || ''), cnt = countOf(s, b.k), tot = (b.tool === 'counter' || long || b.goal) ? totalCount(b) : 0;
+  if (b.steps) sub += ` · ${st.filter(Boolean).length}/7 steps`;
+  else if (b.tool === 'counter') sub += ` · ${cnt ? `${cnt}/` : ''}${b.n || 21} rounds`;
+  else if (long && readRounds(b) > 1) sub += ` · ${cnt ? `${Math.min(cnt, 99)}/` : ''}${readRounds(b)} readings`;
+  else if (b.tool === 'timer') sub += ' · timer';
+  if (tot && (b.goal || b.start || tot >= 1)) sub += ` · ${tot.toLocaleString('en-GB')}${b.goal ? ` of ${(+b.goal).toLocaleString('en-GB')}` : ' in all'}`;
   if (wor) sub += ` · ${pr}/7 prostrations`;
   const pre = familyOf(b) === 'precepts', mended = pre && silaState(s) === 'mended';
   if (pre) sub = (upo(s) ? 'Uposatha · ' : '') + silaLine(s);
   const linked = notesForBlock(s, b.k);
-  let more = `<p>${esc(guidance(b))}</p>`;
+  const gd = long ? descText(b.d) : guidance(b);
+  let more = long ? `<p class="preview">${esc(gd.slice(0, 200)).replace(/\n/g, ' ')}…</p>` : `<p>${esc(gd)}</p>`;
   if (pre) more += upo(s) ? '<p class="mini">Recorded in the uposatha card above.</p>' : silaPanel(s);
   if (b.steps) more += `<div class="steps">${WSTEPS.map((w, i) => `<button class="step ${st[i] ? 'on' : ''}" data-step="${b.k}:${i}"><i>${st[i] ? '✓' : ''}</i><span>${esc(w)} ${w === 'Mora Piritha' ? (b.steps === 'I' ? '· dawn verse' : '· dusk verse') : '· ' + b.steps}</span></button>`).join('')}</div>`;
   const tl = [];
+  if (long) tl.push(`<button class="btn sm" data-read="${b.k}">Read</button>`);
   if (b.tool === 'timer') tl.push(`<button class="btn sm" data-timer="${b.k}">Begin</button>`);
   if (b.tool === 'counter') tl.push(`<button class="btn sm" data-counter="${b.k}">Count</button>`);
   if (wor) tl.push(`<button class="btn sm" data-compass="${b.k}">Face Ruwanwelisaya</button>`);
   if (b.ci) tl.push(`<button class="btn sm ghost" data-ci="${b.k}">Write</button>`);
+  if (b.ci && !long && (b.d || guidance(b)).length > 120) tl.push(`<button class="btn sm ghost" data-read="${b.k}">Read</button>`);
   if (familyOf(b) === 'kasina') tl.push(`<button class="btn sm ghost" data-kas="${b.k}">Kasina log</button>`);
   if (familyOf(b) === 'dhamma') tl.push(`<button class="btn sm ghost" data-sermon="${b.k}">Take notes</button>`);
   if (tl.length) more += `<div class="tools-row">${tl.join('')}</div>`;
@@ -136,6 +144,7 @@ export function openDos() {
   <p class="row-actions"><a class="btn sm" href="#library/mn41">Read MN 41</a><a class="btn sm ghost" href="#rubric">Open the Rubric</a></p></div>`);
   b.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeSheet()));
 }
+const LIB = { date: '', i: 0, until: 0 };
 let libTimer = null;
 function renderWidgets(s) {
   const el = $('#t-widgets'); const v = visitOf(s), st = ruwanStreak(s);
@@ -145,7 +154,7 @@ function renderWidgets(s) {
   const ws = weekStart(s); const bars = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addD(ws, i); return { d, f: d <= today() ? frac(d) : 0, t: d === today() }; });
   const C = 2 * Math.PI * 26;
   el.innerHTML = `
-  <article class="w w-lib" id="w-lib"><small>From the Library</small><div class="lib-slot"><p class="q">Opening the Library…</p></div><div class="w-foot"><span class="ldots"></span><a class="link" href="#library">Library →</a></div></article>
+  <article class="w w-lib" id="w-lib"><small>From the Library</small><div class="lib-pager" id="lib-pager" aria-roledescription="carousel" aria-label="Teachings from the Library"><p class="q">Opening the Library…</p></div><div class="w-foot"><span class="ldots" role="tablist" aria-label="Choose a teaching"></span><a class="link" href="#library">Library →</a></div></article>
   ${(() => { const o = onThisDay(s); if (!o) return ''; const n = o.note, dd = o.deed; return `<article class="w w-otd"${n ? ` data-note="${esc(n.id)}" role="button" tabindex="0"` : ''}><small>${esc(o.label)}</small><div class="otd">${n ? `<b>${esc(n.title || 'A note')}</b><p>${esc(plain(n.html).slice(0, 180))}</p>` : `<b>${esc(dd.title)}</b><p>${esc((BASE[dd.base] || BASE.dana)[1])}</p>`}</div><div class="w-foot"><span class="mini">${esc(nice(o.date))}</span>${n ? '<span class="link">Open ↗</span>' : ''}</div></article>`; })()}
   <article class="w w-dos" data-wopen="dos" role="button" tabindex="0" aria-label="Open the practice of virtue"><small>Practice of virtue · today <i class="open">Open ↗</i></small><div class="dos">${DOS.map(([h, l]) => `<div><b>${h}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></article>
   <article class="w w-visit"><small>Pilgrimage</small><div class="w-big">${ICON.crown}<div><b>${st ? `${st} day${st > 1 ? 's' : ''} in a row` : 'Ruwanwelisaya'}</b><span>${monthR} visit${monthR === 1 ? '' : 's'} this month${monthT ? ` · ${monthT} other temple day${monthT === 1 ? '' : 's'}` : ''}</span>${(() => { if (v.ruwan) return ''; const dr = daysSince(s, x => x.ruwan), dt = daysSince(s, x => x.ruwan || (x.temples || []).length); const f = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; return dr != null ? `<span class="since">Last visit ${f(dr)}${dt != null && dt < dr ? ` · a temple ${f(dt)}` : ''}</span>` : dt != null ? `<span class="since">Last temple visit ${f(dt)}</span>` : ''; })()}</div></div><div class="w-foot"><button class="chip ${v.ruwan ? 'on' : ''}" data-visit="ruwan">${v.ruwan ? 'Visited today ✓' : 'I visited today'}</button><button class="chip" data-visit="other">Another temple</button></div></article>
@@ -161,11 +170,19 @@ async function libTicker(s) {
   const ids = Object.keys(idx.suttas).filter(id => idx.suttas[id].teaching?.length);
   const seed = parseInt(s.replace(/-/g, ''), 10); const picks = [0, 1, 2, 3].map(i => ids[(seed * 7 + i * 11) % ids.length]);
   const strip = t => t.replace(/\*\*/g, '').replace(/\*/g, '').replace(/\[\[[^\]]+\]\]/g, '');
-  const slot = $('#w-lib .lib-slot'), dots = $('#w-lib .ldots'); if (!slot) return; let i = 0;
-  const show = () => { const id = picks[i], m = idx.suttas[id]; const t = m.teaching[(seed + i) % m.teaching.length];
-    slot.innerHTML = `<a class="libq" href="#library/${id}"><p class="q">${esc(strip(t))}</p><span class="src">${esc(m.ref)} · ${esc(m.title)}</span></a>`; slot.firstChild.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
-    dots.innerHTML = picks.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join(''); };
-  show(); libTimer = setInterval(() => { if (document.visibilityState !== 'visible' || !document.getElementById('w-lib')) return; i = (i + 1) % picks.length; show(); }, 8000);
+  // The card is its own small pager: swipe it sideways without moving the row of cards; it drifts on by itself only when left alone.
+  const pager = $('#lib-pager'), dots = $('#w-lib .ldots'); if (!pager) return;
+  if (LIB.date !== s) { LIB.date = s; LIB.i = 0; }
+  pager.innerHTML = picks.map((id, j) => { const m = idx.suttas[id]; const t = m.teaching[(seed + j) % m.teaching.length]; return `<a class="libq" href="#library/${id}" role="group" aria-roledescription="slide" aria-label="${j + 1} of ${picks.length}"><p class="q">${esc(strip(t))}</p><span class="src">${esc(m.ref)} · ${esc(m.title)}</span></a>`; }).join('');
+  dots.innerHTML = picks.map((_, j) => `<button type="button" role="tab" data-libdot="${j}" aria-label="Teaching ${j + 1}" aria-selected="${j === LIB.i}"><i></i></button>`).join('');
+  const w = () => pager.clientWidth || 1, mark = j => { LIB.i = j; dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === j)); };
+  const go = (j, smooth = true) => { pager.scrollTo({ left: j * w(), behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); mark(j); };
+  requestAnimationFrame(() => go(LIB.i, false));
+  let raf = 0; pager.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => mark(Math.round(pager.scrollLeft / w()))); }, { passive: true });
+  const hold = () => { LIB.until = Date.now() + 25000; };
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => pager.addEventListener(ev, hold, { passive: true }));
+  dots.onclick = e => { const d = e.target.closest('[data-libdot]'); if (!d) return; hold(); go(+d.dataset.libdot); };
+  libTimer = setInterval(() => { if (document.visibilityState !== 'visible' || !document.getElementById('lib-pager') || Date.now() < LIB.until) return; go((LIB.i + 1) % picks.length); }, 9000);
 }
 function otherTemple(s) {
   const rec = recentTemples();
@@ -200,6 +217,7 @@ export function todayClick(e) {
   const op = t.closest('[data-open]'); if (op) { V.open = op.dataset.open; renderToday(); document.querySelector(`.row[data-k="${op.dataset.open}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return true; }
   const tm = t.closest('[data-timer]'); if (tm) { openTimer(blockByKey(tm.dataset.timer), s); return true; }
   const ct = t.closest('[data-counter]'); if (ct) { openCounter(blockByKey(ct.dataset.counter), s); return true; }
+  const rd = t.closest('[data-read]'); if (rd) { const b = blockByKey(rd.dataset.read); openReader(b, s, { text: descText(b.d) || guidance(b), onWrite: b.ci ? () => { const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); } : null }); return true; }
   const cp = t.closest('[data-compass]'); if (cp) { openCompass(blockByKey(cp.dataset.compass), s); return true; }
   const ci = t.closest('[data-ci]'); if (ci) { const b = blockByKey(ci.dataset.ci); const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); return true; }
   const ks = t.closest('[data-kas]'); if (ks) { const b = blockByKey(ks.dataset.kas); openNote(notesForBlock(s, b.k)[0] || newNote(s, 'kasina', { title: b.name, block: b.k })); return true; }
@@ -293,11 +311,26 @@ const KAS = [['Pathavī (earth)', 'Pathavī', 'earth'], ['Āpo (water)', 'Āpo',
 const SIGNS = [['Preliminary sign (parikamma)', 'Parikamma', 'preliminary'], ['Learning sign (uggaha)', 'Uggaha', 'learning'], ['Counterpart sign (paṭibhāga)', 'Paṭibhāga', 'counterpart']];
 const PALI = ['ā', 'ī', 'ū', 'ṃ', 'ṅ', 'ñ', 'ṭ', 'ḍ', 'ṇ', 'ḷ'];
 const tagPill = tag => `<span class="tagp t-${esc(tag || 'free')}">${PI[tag] || PI.free}${esc(TAGN[tag] || 'Note')}</span>`;
+// ---------- sutta references in notes → the Library ----------
+const PFX = { dn: 'dn', mn: 'mn', sn: 'sn', an: 'an', snp: 'snp', khp: 'kp', kp: 'kp', dhp: 'dhp', ud: 'ud', iti: 'iti', thig: 'thig', thag: 'thag' };
+let LIBIX = null, LIBIX_P = null;
+const libIx = () => LIBIX || (LIBIX_P || (LIBIX_P = libraryIndex().then(ix => { LIBIX = ix; renderPotha(); return ix; }).catch(() => null)), null);
+function refsOf(text) {
+  const ix = libIx(); if (!ix || !text) return [];
+  const ids = Object.keys(ix.suttas), out = new Map();
+  for (const m of String(text).matchAll(/\b(DN|MN|SN|AN|Snp|Khp|Kp|Dhp|Ud|Iti|Thig|Thag)\s?(\d+(?:\.\d+){0,2})\b/gi)) {
+    const c = PFX[m[1].toLowerCase()], n = m[2]; let id = c + n;
+    if (c === 'dhp') { const v = parseInt(n, 10); id = ids.find(x => { const r = x.match(/^dhp(\d+)-(\d+)$/); return r && v >= +r[1] && v <= +r[2]; }); }
+    if (id && ix.suttas[id] && !out.has(id)) out.set(id, `${m[1].toUpperCase() === 'KHP' ? 'Khp' : m[1]} ${n}`);
+  }
+  return [...out].map(([id, label]) => ({ id, label, title: ix.suttas[id].title }));
+}
+const refChips = (text, cls = '') => { const r = refsOf(text); return r.length ? `<div class="refs ${cls}">${r.map(x => `<a class="refchip" href="#library/${x.id}" title="${esc(x.title)}"><svg viewBox="0 0 24 24" class="ico" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>${esc(x.label)}</span><small>${esc(x.title)}</small></a>`).join('')}</div>` : ''; };
 function noteCard(n) {
   const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
   const txt = plain(n.html).slice(0, 220), ps = n.photos || [];
   const th = ps.slice(0, 4).map((p, i) => i === 3 && ps.length > 4 ? `<span class="th-more" data-ph="${esc(n.id)}|3"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 3}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`).join('');
-  return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
+  return `<article class="note" data-note="${esc(n.id)}" tabindex="0"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtStamp(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt)}</p>` : ''}${refChips(n.title + ' ' + plain(n.html))}${ps.length ? `<div class="thumbs">${th}</div>` : ''}</article>`;
 }
 async function hydrateImgs(root) { for (const img of root.querySelectorAll('img[data-pid]')) { if (img.src) continue; const id = img.dataset.pid; const n = Object.values(S.notes).find(x => x.photos?.some(p => p.id === id)); const p = n?.photos.find(p => p.id === id) || { id }; const u = await photoURL(p); if (u) img.src = u; else img.classList.add('missing'); } }
 // ======================= THE WALL =======================
@@ -340,7 +373,7 @@ function wallCard(n) {
   const meta = [n.speaker, n.place, n.tag === 'kasina' && n.kas ? n.kas.type : '', n.tag === 'kasina' && n.kas?.stage ? n.kas.stage : ''].filter(Boolean).map(esc).join(' · ');
   const txt = plain(n.html), ps = n.photos || [], rest = ps.slice(1, 5);
   const strip = rest.map((p, j) => { const i = j + 1; return i === 4 && ps.length > 5 ? `<span class="th-more" data-ph="${esc(n.id)}|4"><img alt="" data-pid="${esc(p.id)}"><i>+${ps.length - 4}</i></span>` : `<img alt="" data-pid="${esc(p.id)}" data-ph="${esc(n.id)}|${i}">`; }).join('');
-  return `<article class="note wcard" data-note="${esc(n.id)}" tabindex="0">${ps.length ? `<img class="wn-hero" alt="" data-pid="${esc(ps[0].id)}" data-ph="${esc(n.id)}|0">` : ''}<div class="wn-b"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtTime(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt.slice(0, 420))}</p>` : ''}${rest.length ? `<div class="thumbs">${strip}</div>` : ''}</div></article>`;
+  return `<article class="note wcard" data-note="${esc(n.id)}" tabindex="0">${ps.length ? `<img class="wn-hero" alt="" data-pid="${esc(ps[0].id)}" data-ph="${esc(n.id)}|0">` : ''}<div class="wn-b"><div class="nh">${tagPill(n.tag)}<span class="stamp">${fmtTime(n.ts)}</span></div><b>${esc(n.title || 'Untitled')}</b>${meta ? `<span class="nmeta">${meta}</span>` : ''}${txt ? `<p>${esc(txt.slice(0, 420))}</p>` : ''}${refChips(n.title + ' ' + txt)}${rest.length ? `<div class="thumbs">${strip}</div>` : ''}</div></article>`;
 }
 function wallDay(x) {
   const chips = [];
@@ -376,9 +409,37 @@ function renderWall() {
     $('#w-feed').innerHTML = ''; $('#w-more').hidden = true; return;
   }
   const key = [tg, W.list.length, W.list.reduce((a, x) => a + radiance(x.d) + x.notes.length * 3, 0).toFixed(3), document.documentElement.dataset.theme || ''].join('|');
-  if ($('#w-hero').dataset.k !== key || !$('#w-hero .mandala')) { $('#w-hero').dataset.k = key; $('#w-hero').innerHTML = `<div class="w-sp">${mandala(W.list)}</div><p class="w-tot">${wallTotals(W.list)}</p><div id="w-pv" class="w-pv"><p class="w-hint">Each lotus is a day, from the first at the centre. Fuller days bloom brighter. Tap one to look closer.</p></div>`; }
+  if ($('#w-hero').dataset.k !== key || !$('#w-hero .mandala')) { $('#w-hero').dataset.k = key; $('#w-hero').innerHTML = `<div class="w-sp">${mandala(W.list)}</div><p class="w-tot">${wallTotals(W.list)}</p><button type="button" class="linkbtn w-book" data-meritbook="1">Print the merit book</button><div id="w-pv" class="w-pv"><p class="w-hint">Each lotus is a day, from the first at the centre. White lotuses are Ruwanwelisaya days, blue are other temples; fuller days bloom larger. Tap one to look closer.</p></div>`; }
   wallFeed();
   if (!W.io && 'IntersectionObserver' in window) { W.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && V.pMode === 'wall' && W.n < W.list.length) { W.n += 14; wallFeed(); } }, { rootMargin: '900px 0px' }); W.io.observe($('#w-more')); }
+}
+// ---------- the merit book: a year, printed or saved as a PDF ----------
+function openMeritBook() {
+  const years = [...new Set(wallDays('').map(x => x.d.slice(0, 4)))].sort().reverse();
+  if (!years.length) { toast('Nothing to print yet.'); return; }
+  let yr = years[0];
+  const b = sheet('The merit book', `<p class="bdesc">A year of practice as a book: the lotus, every day's merit, the notes and their first photographs. In the print dialog, choose Save as PDF to keep a copy.</p>
+    <div class="chips" id="mb-y">${years.map((y, i) => `<button class="chip ${i ? '' : 'on'}" data-y="${y}">${y}</button>`).join('')}</div>
+    <div class="row-actions"><button class="btn" id="mb-go">Prepare and print</button></div>`);
+  b.querySelector('#mb-y').onclick = e => { const c = e.target.closest('[data-y]'); if (!c) return; yr = c.dataset.y; b.querySelectorAll('#mb-y .chip').forEach(x => x.classList.toggle('on', x === c)); };
+  b.querySelector('#mb-go').onclick = async () => { const go = b.querySelector('#mb-go'); go.disabled = true; go.textContent = 'Preparing…'; await buildBook(yr); closeSheet(); setTimeout(() => window.print(), 150); };
+}
+async function buildBook(yr) {
+  const list = wallDays('').filter(x => x.d.startsWith(yr)), asc = [...list].reverse();
+  const merits = x => { const a = []; if (x.ticks) a.push(`${x.ticks} ${x.ticks === 1 ? 'practice' : 'practices'} kept`); const ss = silaState(x.d); if (ss !== 'none') a.push(ss === 'kept' ? 'sīla kept' : 'sīla mended (' + silaLine(x.d).split(' · ').slice(2).join(', ') + ')'); if (x.visit.ruwan) a.push('Ruwanwelisaya'); for (const t of (x.visit.temples || [])) a.push(t); if (x.pros) a.push(`${x.pros} prostrations`); if (x.u) a.push(x.u.label); for (const z of deedsOf(x.d)) a.push(z.title); return a; };
+  let h = `<section class="pb-cover"><p class="pb-kicker">Pin Potha</p><h1>${yr}</h1><div class="pb-lotus">${mandala(list)}</div><p class="pb-tot">${wallTotals(list)}</p><p class="pb-colo">Made by the founder with Claude, an AI model by Anthropic, using Claude Code. May all beings share in whatever good it does.</p></section>`;
+  let mon = '';
+  for (const x of asc) {
+    const k = x.d.slice(0, 7);
+    if (k !== mon) { mon = k; const dd = new Date(k + '-01T00:00:00Z'); h += `<h2 class="pb-month">${MON[dd.getUTCMonth()]} ${dd.getUTCFullYear()}</h2>`; }
+    h += `<article class="pb-day"><div class="pb-dh"><svg viewBox="-1.75 -1.75 3.5 3.5" class="lotus pb-l">${LOTUS_DEFS}${lotusDay(x.d, { fine: true })}</svg><div><h3>${esc(nice(x.d))}</h3><p class="pb-m">${esc(merits(x).join(' · '))}</p></div></div>`;
+    for (const n of [...x.notes].reverse()) { const txt = plain(n.html); h += `<div class="pb-note"><h4>${esc(n.title || TAGN[n.tag] || 'Note')}</h4>${txt ? `<p>${esc(txt)}</p>` : ''}${(n.photos || [])[0] ? `<img alt="" data-pid="${esc(n.photos[0].id)}">` : ''}</div>`; }
+    h += '</article>';
+  }
+  let pb = document.getElementById('printbook'); if (!pb) { pb = document.createElement('div'); pb.id = 'printbook'; document.body.append(pb); }
+  pb.innerHTML = h; hydrateImgs(pb);
+  const imgs = [...pb.querySelectorAll('img')];
+  await Promise.race([new Promise(r => setTimeout(r, 4000)), Promise.all(imgs.map(im => im.complete && im.src ? 1 : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); })))]);
 }
 function seedAt(e) {
   const svg = e.target.closest('.mandala'); if (!svg) return null;
@@ -393,7 +454,7 @@ function goWallDay(d) {
   el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   el.classList.remove('wflash'); void el.offsetWidth; el.classList.add('wflash');
 }
-const KEY = [['ruwan', 'Gold halo: Ruwanwelisaya'], ['temple', 'Blue veins: a temple visit'], ['upoKept', 'Pearl tips: an uposatha kept'], ['dana', 'Jewel: a gift given'], ['mended', 'Gold seam: sīla mended']];
+const KEY = [['ruwan', 'White lotus: Ruwanwelisaya'], ['temple', 'Blue lotus: a temple visit'], ['upoKept', 'Pearl tips: an uposatha kept'], ['dana', 'Jewel: a gift given'], ['mended', 'Gold seam: sīla mended']];
 function previewWallDay(d) {
   $$('#w-hero .dl.sel').forEach(g => g.classList.remove('sel')); $(`#w-hero [data-seed="${d}"]`)?.classList.add('sel');
   const c = basesOf(d), n = Object.keys(c).length, sp = special(d), dz = deedsOf(d).length, ss = silaState(d), notes = notesOn(d).length;
@@ -463,6 +524,7 @@ export function openNote(n) {
     <div class="ne-pali" id="ed-pali" ${paliOpen ? '' : 'hidden'}>${PALI.map(c => `<button type="button" data-ch="${c}" aria-label="Insert ${c}">${c}</button>`).join('')}</div>
     <div class="ed" id="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-ph="Write what happened, what was heard, what was noticed…">${clean(n.html || '')}</div>
     <div class="ne-photos" id="ed-thumbs"></div>
+    <div id="ed-refs"></div>
     <div class="ed-foot"><span class="ne-save" id="ed-st" role="status">${PI.check}Saved as you write</span><button type="button" class="tbtn danger" id="ed-del">${PI.trash}Delete note</button></div>
   </div>`, { onClose: () => { clearTimeout(saveT); persist(); cur = null; if (dict) { try { dict.stop(); } catch (_) {} dict = null; } }, cls: 'editor' });
   const ed = $('#ed');
@@ -472,8 +534,10 @@ export function openNote(n) {
     $('#ed-thumbs').innerHTML = ps.map((p, i) => `<figure class="phtile"><img alt="Photo ${i + 1}" data-pid="${esc(p.id)}" data-edph="${i}"><button type="button" class="phtile-x" data-rm="${i}" aria-label="Remove photo ${i + 1} from this note">${PI.x}</button></figure>`).join('') + `<button type="button" class="phtile add" id="ed-add">${PI.img}<span>${ps.length ? 'Add more' : 'Add photos'}</span></button>`;
     hydrateImgs($('#ed-thumbs'));
   };
-  thumbs(); blank();
-  const sched = () => { clearTimeout(saveT); setSt('saving'); saveT = setTimeout(() => { persist(); setSt('saved'); }, 900); };
+  thumbs(); blank(); refs();
+  $('#ed-refs').addEventListener('click', e => { const a = e.target.closest('a.refchip'); if (!a) return; e.preventDefault(); const h = a.getAttribute('href'); closeSheet(); location.hash = h.slice(1); });
+  const refs = () => { const el = $('#ed-refs'); if (el) el.innerHTML = refChips($('#ed-title').value + ' ' + plain(ed.innerHTML), 'ed'); };
+  const sched = () => { clearTimeout(saveT); setSt('saving'); saveT = setTimeout(() => { persist(); setSt('saved'); refs(); }, 900); };
   const setTag = k => {
     cur.tag = k; $$('#ed-tags .fchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === k));
     $('#ed-sm').hidden = !['sermon', 'discussion'].includes(k); $('#ed-kas').hidden = k !== 'kasina';
@@ -540,6 +604,8 @@ export async function onFiles(files) {
 }
 export function pothaClick(e) {
   const t = e.target;
+  if (t.closest('a.refchip')) return false;
+  if (t.closest('[data-meritbook]')) { openMeritBook(); return true; }
   if (t.closest('.mandala')) { const d = seedAt(e); if (d) { previewWallDay(d); buzz(8); } return true; }
   const wg = t.closest('[data-wgo]'); if (wg) { goWallDay(wg.dataset.wgo); return true; }
   const wt = t.closest('[data-wtag]'); if (wt) { V.wTag = wt.dataset.wtag; W.n = 14; renderPotha(); return true; }
@@ -597,7 +663,10 @@ export function openSettings() {
     <section class="set"><h3>Your data</h3>
       <div class="row-actions"><button class="btn sm ghost" data-act="export">Download a backup</button><label class="btn sm ghost">Restore a backup<input type="file" id="st-imp" accept="application/json" hidden></label></div>
     </section>
-    <section class="set"><h3>About</h3><p class="mini">The Path · ${esc(CONFIG.version)}. Made with care for lay practitioners of the Theravāda. Texts: Buddha Jayanti Tipiṭaka (tipitaka.lk, CC BY-ND 4.0), pitaka.lk modern Sinhala, Bhikkhu Sujato's translations and the Mahāsaṅgīti Pali (SuttaCentral, public domain).</p></section>`);
+    <section class="set colophon"><h3>About</h3>
+      <div class="colo"><img src="icons/icon-192.png" alt="" width="72" height="72"><p class="colo-t">This merit book was made by the founder with Claude, an AI model by Anthropic, using Claude Code.<span>Anuradhapura, 2026.</span><span class="colo-w">May all beings share in whatever good it does.</span></p></div>
+      <p class="mini">The Path · ${esc(CONFIG.version)}. Built with Claude Code. Made with care for lay practitioners of the Theravāda.</p>
+      <p class="mini">Texts: Buddha Jayanti Tipiṭaka (tipitaka.lk, CC BY-ND 4.0, reproduced unaltered), pitaka.lk modern Sinhala, Bhikkhu Sujato's translations and the Mahāsaṅgīti Pali (SuttaCentral, CC0).</p></section>`);
   b.querySelector('#st-cid').onchange = e => saveSettings({ clientId: e.target.value.trim() });
   b.querySelector('#st-cal').onchange = e => saveSettings({ calId: e.target.value.trim() });
   b.querySelector('#st-tz').onchange = e => { saveSettings({ tz: e.target.value }); V.date = today(); render(); };
@@ -634,6 +703,9 @@ function editBlock(x) {
     <label class="f">Days<div class="chips" id="eb-dow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip ${!x.dow || x.dow.includes(d) ? 'on' : ''}" data-d="${d}">${DOW[d].slice(0, 3)}</button>`).join('')}</div></label>
     <label class="chk-row"><input type="checkbox" id="eb-a" ${x.a ? 'checked' : ''}> Anchored: keep to the exact time</label>
     <label class="chk-row"><input type="checkbox" id="eb-steps" ${x.steps ? 'checked' : ''}> Worship steps (ticked one by one)</label>
+    <div class="grid2"><label class="f">Rounds per sitting<input type="number" id="eb-n" min="1" max="1080" value="${esc(x.n ?? '')}" placeholder="21"></label><label class="f">Readings per sitting<input type="number" id="eb-rounds" min="1" max="21" value="${esc(x.rounds ?? '')}" placeholder="${/sovereign/i.test(x.title || '') ? 3 : 1}"></label></div>
+    <div class="grid2"><label class="f">Done before the app<input type="number" id="eb-start" min="0" value="${esc(x.start ?? '')}" placeholder="0"></label><label class="f">Lifetime goal<input type="number" id="eb-goal" min="0" value="${esc(x.goal ?? '')}" placeholder="none"></label></div>
+    <p class="mini">Rounds are for the counter, readings for the reader. The running total adds every round to what was done before.</p>
     <label class="f">Guidance<textarea id="eb-d" rows="4">${esc(x.d || '')}</textarea></label>
     <div class="row-actions"><button class="btn" id="eb-save">Save</button>${isNew ? '' : '<button class="btn ghost danger" id="eb-del">Remove</button>'}</div>`);
   b.querySelector('#eb-dow').onclick = e => { const c = e.target.closest('[data-d]'); if (c) c.classList.toggle('on'); };
@@ -642,6 +714,7 @@ function editBlock(x) {
     const y = { ...x, title: $('#eb-title').value.trim() || 'Practice', t: $('#eb-t').value || '07:00', m: +$('#eb-m').value || 10, c: $('#eb-c').value, tool: $('#eb-tool').value || undefined, a: $('#eb-a').checked ? 1 : 0, d: $('#eb-d').value };
     if (dow.length && dow.length < 7) y.dow = dow.sort(); else delete y.dow;
     if ($('#eb-steps').checked) y.steps = mins(y.t) < 720 ? 'I' : 'II'; else delete y.steps;
+    for (const [f, id] of [['n', 'eb-n'], ['rounds', 'eb-rounds'], ['start', 'eb-start'], ['goal', 'eb-goal']]) { const v = $('#' + id).value; if (v === '') delete y[f]; else y[f] = +v; }
     if (y.tool === 'counter') y.n = y.n || 21;
     delete y.name; delete y.fam;
     const base = (S.settings.schedule?.length ? S.settings.schedule : DEFAULT_SCHEDULE).filter(z => z.k !== x.k);
