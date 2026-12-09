@@ -40,7 +40,7 @@ export async function load() {
   if (m.upoCal) S.upoCal = m.upoCal;
   dirty = new Set(m.dirty || []); driveIds = m.driveIds || {}; calQ = m.calq || [];
   setTZ(S.settings.tz || CONFIG.tz);
-  migrateVisits();
+  migrateVisits(); migrateSchedule(true);
 }
 
 // ---------- day records ----------
@@ -178,7 +178,7 @@ export async function pull() {
     if (!seen.has('settings') && S.settings.u) dirty.add('settings');
     if (!seen.has('reflections')) { driveIds.reflections = await drive.createJSON('reflections.json', r, { _about: 'Weekly reflections written by Claude. Keys are week-start dates (Monday).' }); }
     idb.put('meta', 'driveIds', driveIds); idb.put('meta', 'dirty', [...dirty]);
-    setSync('ok'); migrateVisits(); emit('all');
+    setSync('ok'); migrateVisits(); migrateSchedule(); emit('all');
     // retry photos that never uploaded
     for (const [id, rec] of await idb.all('photos')) if (!rec.d) uploadPhoto(id);
     await flush();
@@ -256,11 +256,34 @@ async function pushCal(d, b, done) {
   catch (e) { queueCal(d, b.k, done); if (e.code !== 'auth') { S.calState = 'err'; S.calMsg = 'Calendar could not be updated just now. Your tick is saved and will be sent again.'; emit('cal'); } }
 }
 // Practice texts live in Calendar: when an event's description changes there, the app's copy follows.
+// Titles follow too, but only from the same recurring series the practice was first matched to,
+// so a one-off event at the same time can never rename a practice.
 function syncDescs(timed, map) {
   if (!S.settings.schedule?.length) return;
   const byId = Object.fromEntries(timed.map(e => [e.id, e])); let changed = false;
-  const sched = S.settings.schedule.map(z => { const ce = map[z.k], ev = ce && byId[ce.id], nd = (ev && ev.description) || ''; if (nd && nd.trim() !== String(z.d || '').trim()) { changed = true; return { ...z, d: nd }; } return z; });
+  const sched = S.settings.schedule.map(z => {
+    const ce = map[z.k], ev = ce && byId[ce.id]; if (!ev) return z;
+    let y = z; const nd = ev.description || '', rid = ev.recurringEventId || '', same = norm(ev.summary) === norm(z.title);
+    if (nd && nd.trim() !== String(z.d || '').trim()) y = { ...y, d: nd };
+    if (rid && same && z.rid !== rid) y = { ...y, rid };
+    if (rid && !same && z.rid === rid) { const t = String(ev.summary || '').replace(/^[✓◐]\s*/, '').trim(); if (t) { y = { ...y, title: t }; delete y.name; delete y.fam; } }
+    if (y !== z) changed = true; return y;
+  });
   if (changed) saveSettings({ schedule: sched });
+}
+// One-off schedule corrections: Check-in II became Sakman II (Dec 2026); rounds of 108 became 100.
+export function migrateSchedule(quiet) {
+  const sc = S.settings.schedule; if (!sc?.length) return;
+  let ch = false;
+  const out = sc.map(z => {
+    let y = z;
+    if (/walk the course/i.test(z.title || '')) { y = { ...y, title: '👣 Sakman II', c: '10', tool: 'timer' }; delete y.ci; delete y.name; delete y.fam; delete y.rounds; }
+    if (+y.n === 108) y = { ...y, n: 100 };
+    if (y !== z) ch = true; return y;
+  });
+  if (!ch) return;
+  // At load, change only this device's copy (no newer timestamp), so a newer schedule in Drive still wins the pull.
+  if (quiet) { S.settings.schedule = out; idb.put('meta', 'settings', S.settings); } else saveSettings({ schedule: out });
 }
 // The app's own ticks are the record. Whenever a day's events load, anything Calendar missed is sent again.
 const pending = new Set();

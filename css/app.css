@@ -676,7 +676,7 @@ body.locked .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .reader{--rs:19px;display:flex;flex-direction:column;min-height:calc(100% - 56px)}
 .rd-top{position:sticky;top:44px;z-index:3;display:flex;align-items:center;gap:12px;padding:6px 0 8px;background:var(--bg)}
 .rd-prog{flex:1;height:3px;border-radius:2px;background:var(--ln);overflow:hidden}.rd-prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .15s linear}
-.rd-size{display:flex;gap:2px}.rd-size .ib2{width:38px;height:34px;font:500 15px Inter,sans-serif;color:var(--ink2)}.rd-size .ib2 small{font-size:12px;margin-left:1px}
+.rd-size{display:flex;flex:none;border:1px solid var(--ln);border-radius:99px;overflow:hidden}.rd-size button{display:flex;align-items:center;justify-content:center;min-width:44px;height:34px;padding:0 10px;border:0;background:transparent;color:var(--ink2);cursor:pointer;white-space:nowrap}.rd-size button+button{border-left:1px solid var(--ln)}.rd-size button:active{background:var(--sf2)}.rd-size button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.rd-size .aa{font-family:"Noto Serif",Georgia,serif;line-height:1}.rd-size .aa.s{font-size:13px}.rd-size .aa.l{font-size:19px}
 .rd-text{flex:1;padding:14px 4px 30px;font-family:"Noto Serif",Georgia,serif;font-size:var(--rs);line-height:1.85;color:var(--ink);max-width:40em;margin:0 auto}
 .reader.si .rd-text{font-family:"Noto Serif Sinhala","Noto Sans Sinhala","Iskoola Pota",serif;line-height:2.05}
 .rd-text p{margin:0 0 1.15em}
@@ -684,7 +684,7 @@ body.locked .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .rd-rounds{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mu)}
 .rd-rounds i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--goldln)}.rd-rounds i.on{background:var(--gold);border-color:var(--gold)}
 .rd-rounds span{margin-left:6px}
-.rd-actions{display:flex;gap:8px;width:100%;max-width:420px}.rd-actions .btn{flex:1;height:50px;font-size:15px}
+.rd-actions{display:flex;gap:8px;width:100%;max-width:420px}.rd-actions .btn{flex:1 1 0;min-width:0;min-height:50px;height:auto;padding:8px 14px;font-size:15px;white-space:normal;line-height:1.25;text-align:center}.rd-rounds[hidden],#rd-undo[hidden]{display:none}
 .row .more p.preview{color:var(--mu);font-size:13px;line-height:1.6}
 /* counter: totals */
 .ct-total{display:grid;justify-items:center;gap:4px;margin:6px 0 2px;text-align:center}
@@ -725,3 +725,34 @@ body.locked .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
   .pb-note{margin:3mm 0 0 16mm}.pb-note h4{font-size:11pt;margin:0 0 1mm}.pb-note p{font-size:10.5pt;line-height:1.55;margin:0}
   .pb-note img{display:block;max-width:70mm;max-height:50mm;margin-top:2mm;border-radius:2mm;object-fit:cover}
 }
+
+/* ---------- v2.6.1 ---------- */
+.now[hidden]{display:none}
+/* the nudge: same glass as the Now card, an icon of the base, an invitation and a quiet way out */
+.now.nudge{padding:12px 8px 12px 14px;gap:12px;animation:ngin .7s cubic-bezier(.2,.7,.2,1) both}
+.now.nudge .nc-l{flex:1;min-width:0}.now.nudge .nc-l b{font-size:14.5px;font-weight:400;line-height:1.35;font-family:"Noto Serif",Georgia,serif}
+.now.nudge .nc-l small{color:#f3d697}
+.ng-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(240,208,143,.16);color:#f3d697}
+.ng-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.now.nudge .nc-r{gap:2px;flex:none}
+.ng-x{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.7);display:grid;place-items:center;cursor:pointer}
+.ng-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.ng-x:focus-visible{outline:2px solid #f0d08f;outline-offset:-2px}
+.now.going{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+@keyframes ngin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.now.nudge{animation:none}.now.going{transition:none}}
+/* the seam under the hero: the last few pixels are solid page colour, so the sky can never show through as a line */
+.hero:after{inset:0 0 -3px;background:linear-gradient(180deg,rgba(10,8,16,.42) 0%,rgba(10,8,16,0) 24%,rgba(10,8,16,0) 52%,color-mix(in srgb,var(--bg) 70%,transparent) 84%,var(--bg) calc(100% - 8px),var(--bg) 100%)}
+:root:not([data-theme=dark]) .hero:after{inset:0 0 -3px;background:linear-gradient(180deg,rgba(10,8,16,.42) 0%,rgba(10,8,16,0) 24%,rgba(10,8,16,0) 55%,color-mix(in srgb,var(--bg) 60%,transparent) 86%,var(--bg) calc(100% - 8px),var(--bg) 100%)}
+.hero{background:var(--bg)}
+/* extended FAB: shrinks to its icon while scrolling down through content, opens again on the way up */
+.fab .fl{display:inline-block;max-width:9em;overflow:hidden;white-space:nowrap;transition:max-width .28s cubic-bezier(.2,.7,.2,1),opacity .2s}
+.fab{transition:transform .12s,padding .28s cubic-bezier(.2,.7,.2,1),gap .28s}
+body.fabmini .fab{padding:0 16.5px;gap:0}
+body.fabmini .fab .fl{max-width:0;opacity:0}
+@media (prefers-reduced-motion:reduce){.fab,.fab .fl{transition:none}}
+/* the note toolbar always fits: tighter buttons on narrow phones, and a sideways scroll as the last resort */
+.ne-tb{overflow-x:auto;scrollbar-width:none}.ne-tb::-webkit-scrollbar{display:none}
+@media (max-width:380px){.ne-tb .ib2{width:30px}}
+/* the nav reads cleanly over busy content */
+nav.tabs{background:light-dark(rgba(255,255,255,.84),rgba(28,22,38,.8))}

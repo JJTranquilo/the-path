@@ -6,7 +6,7 @@ import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
 import { CONFIG } from '../config.js';
-import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal } from './merit.js';
+import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
 
 export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
 const today = () => zNow().date;
@@ -33,12 +33,16 @@ export function renderToday() {
   const vis = visitOf(s);
   $('#t-badge').innerHTML = (u ? `<span class="badge">${MOON[u.kind] || '◌'} ${esc(u.label)}</span>` : '') + (vis.ruwan ? `<span class="badge gold">${ICON.crown} Ruwanwelisaya</span>` : '') + ((vis.temples || []).length ? `<span class="badge blue">${ICON.wheel} ${esc(vis.temples.join(', '))}</span>` : '');
   // Now card
-  const bl = blocksFor(s); const open = bl.filter(b => !b.a && !isDone(s, b)).length;
+  const bl = blocksFor(s);
   let cur = isToday ? bl.find(b => b.a && !isDone(s, b) && mins(b.t) + b.m >= z.min) || null : bl.find(b => b.a && !isDone(s, b));
-  const lbl = !cur ? 'Every anchored practice kept' : isToday && mins(cur.t) <= z.min ? 'Now' : 'Next';
+  const lbl = !cur ? '' : isToday && mins(cur.t) <= z.min ? 'Now' : 'Next';
   const until = cur && isToday && mins(cur.t) > z.min ? (() => { const d = mins(cur.t) - z.min; return d >= 60 ? `in ${Math.floor(d / 60)} h ${d % 60} min` : `in ${d} min`; })() : '';
-  $('#t-now').innerHTML = cur ? `<div class="nc-l"><small>${lbl}${until ? ' · ' + until : ''}</small><b>${esc(cur.name)}</b></div><div class="nc-r"><span class="t">${cur.t}</span><button class="btn sm" data-open="${cur.k}">Open</button></div>`
-    : `<div class="nc-l"><small>${open} flexible practice${open === 1 ? '' : 's'} open</small><b>${lbl}</b></div><div class="nc-r"><span class="t">✓</span></div>`;
+  // With every anchored practice kept, the card makes way for a gentle nudge, or for nothing at all.
+  const ng = !cur && nudgeFor(s, z), nowEl = $('#t-now');
+  nowEl.className = 'now' + (ng ? ' nudge' : '');
+  nowEl.hidden = !cur && !ng;
+  nowEl.innerHTML = cur ? `<div class="nc-l"><small>${lbl}${until ? ' · ' + until : ''}</small><b>${esc(cur.name)}</b></div><div class="nc-r"><span class="t">${cur.t}</span><button class="btn sm" data-open="${cur.k}">Open</button></div>`
+    : ng ? `<span class="ng-ic" aria-hidden="true">${BASE[ng.base][4]}</span><div class="nc-l"><small>${esc(ng.label)}</small><b>${esc(ng.line)}</b></div><div class="nc-r"><button class="btn sm" data-nudge="${ng.base}">${ng.act}</button><button class="ng-x" data-nudgex="1" aria-label="Not now">${PI.x}</button></div>` : '';
   // banners
   let bn = '';
   if (S.sync.state === 'auth' && clientId()) bn += `<div class="banner"><span>${S.settings.consented ? 'Google sign-in needs a moment. Everything is saved on this device.' : 'Connect Google to keep your practice in your own Drive and Calendar.'}</span><button class="btn sm" data-act="connect">${S.settings.consented ? 'Resume' : 'Connect'}</button></div>`;
@@ -78,8 +82,8 @@ function rowHtml(s, b, isToday, z) {
   const pre = familyOf(b) === 'precepts', mended = pre && silaState(s) === 'mended';
   if (pre) sub = (upo(s) ? 'Uposatha · ' : '') + silaLine(s);
   const linked = notesForBlock(s, b.k);
-  const gd = long ? descText(b.d) : guidance(b);
-  let more = long ? `<p class="preview">${esc(gd.slice(0, 200)).replace(/\n/g, ' ')}…</p>` : `<p>${esc(gd)}</p>`;
+  const gd = descText(b.d) || guidance(b); // the practice's own text from Calendar first, the built-in guidance only when it has none
+  let more = long ? `<p class="preview">${esc(gd.slice(0, 200)).replace(/\n/g, ' ')}…</p>` : `<p>${esc(gd).replace(/\n/g, "<br>")}</p>`;
   if (pre) more += upo(s) ? '<p class="mini">Recorded in the uposatha card above.</p>' : silaPanel(s);
   if (b.steps) more += `<div class="steps">${WSTEPS.map((w, i) => `<button class="step ${st[i] ? 'on' : ''}" data-step="${b.k}:${i}"><i>${st[i] ? '✓' : ''}</i><span>${esc(w)} ${w === 'Mora Piritha' ? (b.steps === 'I' ? '· dawn verse' : '· dusk verse') : '· ' + b.steps}</span></button>`).join('')}</div>`;
   const tl = [];
@@ -88,7 +92,7 @@ function rowHtml(s, b, isToday, z) {
   if (b.tool === 'counter') tl.push(`<button class="btn sm" data-counter="${b.k}">Count</button>`);
   if (wor) tl.push(`<button class="btn sm" data-compass="${b.k}">Face Ruwanwelisaya</button>`);
   if (b.ci) tl.push(`<button class="btn sm ghost" data-ci="${b.k}">Write</button>`);
-  if (b.ci && !long && (b.d || guidance(b)).length > 120) tl.push(`<button class="btn sm ghost" data-read="${b.k}">Read</button>`);
+  if (b.ci && !long && gd.length > 120) tl.push(`<button class="btn sm ghost" data-read="${b.k}">Read</button>`);
   if (familyOf(b) === 'kasina') tl.push(`<button class="btn sm ghost" data-kas="${b.k}">Kasina log</button>`);
   if (familyOf(b) === 'dhamma') tl.push(`<button class="btn sm ghost" data-sermon="${b.k}">Take notes</button>`);
   if (tl.length) more += `<div class="tools-row">${tl.join('')}</div>`;
@@ -201,6 +205,8 @@ export function todayClick(e) {
   if (t.closest('.sila') && silaClick(e, s)) return true;
   const dd = t.closest('[data-deed]'); if (dd) { openDeeds(s, { edit: dd.dataset.deed }); return true; }
   if (t.closest('[data-adddeed]')) { openDeeds(s); return true; }
+  const ng = t.closest('[data-nudge]'); if (ng) { quietNudge(s, zNow()); const k = ng.dataset.nudge; renderToday(); if (k === 'dhammasavana') location.hash = 'library'; else openDeeds(s, { base: k }); return true; }
+  if (t.closest('[data-nudgex]')) { quietNudge(s, zNow()); const el = $('#t-now'); el.classList.add('going'); setTimeout(renderToday, 260); return true; }
   if (t.closest('[data-closeday]')) { openClose(s); return true; }
   const wo = t.closest('[data-wopen]'); if (wo && !t.closest('a,button')) { if (wo.dataset.wopen === 'dos') openDos(); else openWeek(weekStart(s)); return true; }
   const vs = t.closest('[data-visit]'); if (vs) { if (vs.dataset.visit === 'ruwan') { toggleRuwan(s); buzz(20); if (visitOf(s).ruwan) toast(`Ruwanwelisaya · ${ruwanStreak(s)} day${ruwanStreak(s) > 1 ? 's' : ''} in a row. Sādhu.`); } else otherTemple(s); return true; }
@@ -534,9 +540,9 @@ export function openNote(n) {
     $('#ed-thumbs').innerHTML = ps.map((p, i) => `<figure class="phtile"><img alt="Photo ${i + 1}" data-pid="${esc(p.id)}" data-edph="${i}"><button type="button" class="phtile-x" data-rm="${i}" aria-label="Remove photo ${i + 1} from this note">${PI.x}</button></figure>`).join('') + `<button type="button" class="phtile add" id="ed-add">${PI.img}<span>${ps.length ? 'Add more' : 'Add photos'}</span></button>`;
     hydrateImgs($('#ed-thumbs'));
   };
+  const refs = () => { const el = $('#ed-refs'); if (el) el.innerHTML = refChips($('#ed-title').value + ' ' + plain(ed.innerHTML), 'ed'); };
   thumbs(); blank(); refs();
   $('#ed-refs').addEventListener('click', e => { const a = e.target.closest('a.refchip'); if (!a) return; e.preventDefault(); const h = a.getAttribute('href'); closeSheet(); location.hash = h.slice(1); });
-  const refs = () => { const el = $('#ed-refs'); if (el) el.innerHTML = refChips($('#ed-title').value + ' ' + plain(ed.innerHTML), 'ed'); };
   const sched = () => { clearTimeout(saveT); setSt('saving'); saveT = setTimeout(() => { persist(); setSt('saved'); refs(); }, 900); };
   const setTag = k => {
     cur.tag = k; $$('#ed-tags .fchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.tag === k));
@@ -703,7 +709,7 @@ function editBlock(x) {
     <label class="f">Days<div class="chips" id="eb-dow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip ${!x.dow || x.dow.includes(d) ? 'on' : ''}" data-d="${d}">${DOW[d].slice(0, 3)}</button>`).join('')}</div></label>
     <label class="chk-row"><input type="checkbox" id="eb-a" ${x.a ? 'checked' : ''}> Anchored: keep to the exact time</label>
     <label class="chk-row"><input type="checkbox" id="eb-steps" ${x.steps ? 'checked' : ''}> Worship steps (ticked one by one)</label>
-    <div class="grid2"><label class="f">Rounds per sitting<input type="number" id="eb-n" min="1" max="1080" value="${esc(x.n ?? '')}" placeholder="21"></label><label class="f">Readings per sitting<input type="number" id="eb-rounds" min="1" max="21" value="${esc(x.rounds ?? '')}" placeholder="${/sovereign/i.test(x.title || '') ? 3 : 1}"></label></div>
+    <div class="grid2"><label class="f">Rounds per sitting<input type="number" id="eb-n" min="1" max="1000" value="${esc(x.n ?? '')}" placeholder="21"></label><label class="f">Readings per sitting<input type="number" id="eb-rounds" min="1" max="21" value="${esc(x.rounds ?? '')}" placeholder="${/sovereign/i.test(x.title || '') ? 3 : 1}"></label></div>
     <div class="grid2"><label class="f">Done before the app<input type="number" id="eb-start" min="0" value="${esc(x.start ?? '')}" placeholder="0"></label><label class="f">Lifetime goal<input type="number" id="eb-goal" min="0" value="${esc(x.goal ?? '')}" placeholder="none"></label></div>
     <p class="mini">Rounds are for the counter, readings for the reader. The running total adds every round to what was done before.</p>
     <label class="f">Guidance<textarea id="eb-d" rows="4">${esc(x.d || '')}</textarea></label>

@@ -109,7 +109,7 @@ export function openCounter(b, date) {
   const d = date || zNow().date, k = b ? b.k : null;
   let goal = (b && b.n) || 21, n = k ? countOf(d, k) : 0;
   const blk = () => (k && blocksFor(d).find(x => x.k === k)) || b;
-  const beads = () => { const N = Math.min(goal, 108), on = n >= goal ? N : n % goal; let s = ''; for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI - Math.PI / 2; s += `<circle cx="${(50 + 45 * Math.cos(a)).toFixed(2)}" cy="${(50 + 45 * Math.sin(a)).toFixed(2)}" r="${N > 40 ? 1.5 : 2.4}" class="${i < on ? 'bon' : 'boff'}"/>`; } return s; };
+  const beads = () => { const N = Math.min(goal, 100), on = n >= goal ? N : n % goal; let s = ''; for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI - Math.PI / 2; s += `<circle cx="${(50 + 45 * Math.cos(a)).toFixed(2)}" cy="${(50 + 45 * Math.sin(a)).toFixed(2)}" r="${N > 40 ? 1.5 : 2.4}" class="${i < on ? 'bon' : 'boff'}"/>`; } return s; };
   const totalLine = () => { if (!k) return ''; const x = blk(), t = totalCount(x); return `<b>${fmtN(t)}</b>${x.goal ? ` of ${fmtN(+x.goal)}` : ''} in all${x.goal ? `<span class="tl-bar"><i style="width:${Math.min(100, t / x.goal * 100).toFixed(1)}%"></i></span>` : ''}`; };
   const draw = () => { $('#ct-n').textContent = n; $('#ct-g').textContent = 'of ' + goal + ' today'; $('#ct-beads').innerHTML = beads(); const tl = $('#ct-total'); if (tl) tl.innerHTML = totalLine(); };
   sheet(b ? b.name : 'Counter', `
@@ -117,7 +117,7 @@ export function openCounter(b, date) {
       <button class="counter" id="ct-btn" aria-label="Count one round"><svg viewBox="0 0 100 100" id="ct-beads" aria-hidden="true"></svg><span><b id="ct-n">0</b><small id="ct-g"></small></span></button>
       ${k ? `<div class="ct-total"><p id="ct-total"></p><button type="button" class="linkbtn" id="ct-edit">Totals and goal</button></div>
       <div class="ct-form" id="ct-form" hidden><div class="grid2"><label class="tf"><input type="number" min="0" inputmode="numeric" id="ct-start" value="${esc(blk().start ?? '')}" placeholder=" "><span>Done before the app</span></label><label class="tf"><input type="number" min="0" inputmode="numeric" id="ct-goal" value="${esc(blk().goal ?? '')}" placeholder=" "><span>Lifetime goal</span></label></div><div class="row-actions"><button type="button" class="btn sm" id="ct-save">Save</button></div></div>` : ''}
-      <div class="chips center" id="ct-chips">${[3, 7, 21, 108].map(x => `<button class="chip ${x === goal ? 'on' : ''}" data-goal="${x}">${x}</button>`).join('')}<button class="chip" id="ct-undo">Undo</button><button class="chip" id="ct-reset">Reset today</button></div>
+      <div class="chips center" id="ct-chips">${[3, 7, 21, 100].map(x => `<button class="chip ${x === goal ? 'on' : ''}" data-goal="${x}">${x}</button>`).join('')}<button class="chip" id="ct-undo">Undo</button><button class="chip" id="ct-reset">Reset today</button></div>
       <p class="mini center" id="ct-msg">Tap anywhere on the circle, once per round. Rounds are saved as you go.</p>
     </div>`);
   draw();
@@ -146,15 +146,20 @@ export function openReader(b, date, { text, onWrite } = {}) {
   const done = () => countOf(d, b.k);
   let scroller = null; const prog = () => { const bar = document.getElementById('rd-prog'); if (!bar || !scroller) return; const max = scroller.scrollHeight - scroller.clientHeight; bar.style.width = (max > 0 ? Math.min(100, scroller.scrollTop / max * 100) : 100) + '%'; };
   const pn = sheet(b.name, `<div class="reader${si ? ' si' : ''}" style="--rs:${size}px">
-    <div class="rd-top"><div class="rd-prog"><i id="rd-prog"></i></div><div class="rd-size"><button type="button" class="ib2" id="rd-minus" aria-label="Smaller text">A<small>−</small></button><button type="button" class="ib2" id="rd-plus" aria-label="Larger text">A<small>+</small></button></div></div>
+    <div class="rd-top"><div class="rd-prog"><i id="rd-prog"></i></div><div class="rd-size" role="group" aria-label="Text size"><button type="button" id="rd-minus" aria-label="Smaller text"><span class="aa s">A</span></button><button type="button" id="rd-plus" aria-label="Larger text"><span class="aa l">A</span></button></div></div>
     <article class="rd-text" id="rd-text" ${si ? 'lang="si"' : ''}>${paras}</article>
-    <div class="rd-foot"><div class="rd-rounds" id="rd-rounds"></div><div class="rd-actions">${onWrite ? '<button type="button" class="btn ghost" id="rd-write">Write</button>' : ''}<button type="button" class="btn" id="rd-next"></button></div><button type="button" class="linkbtn" id="rd-undo">Undo a round</button></div>
+    <div class="rd-foot"><div class="rd-rounds" id="rd-rounds"></div><div class="rd-actions">${onWrite ? '<button type="button" class="btn ghost" id="rd-write">Write</button>' : ''}<button type="button" class="btn" id="rd-next"></button></div><button type="button" class="linkbtn" id="rd-undo" hidden>Undo</button></div>
   </div>`, { cls: 'readsheet', onClose: () => { wake(false); scroller.removeEventListener('scroll', prog); } });
   wake(true);
   const draw = () => {
-    const n = done();
-    $('#rd-rounds').innerHTML = `${Array.from({ length: Math.max(rounds, Math.min(n, 12)) }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n >= rounds ? `${n} ${n === 1 ? 'reading' : 'readings'} today · complete` : `Reading ${n + 1} of ${rounds}`}</span>`;
-    $('#rd-next').textContent = n >= rounds ? 'Read once more' : n + 1 === rounds ? 'Finish the last reading' : 'Finished this reading';
+    const n = done(), multi = rounds > 1;
+    // One reading: a single quiet Done. Several: dots, then Next reading / Complete.
+    $('#rd-rounds').hidden = !multi && !n;
+    $('#rd-rounds').innerHTML = multi
+      ? `${Array.from({ length: Math.max(rounds, Math.min(n, 12)) }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n >= rounds ? `${n} ${n === 1 ? 'reading' : 'readings'} today` : `Reading ${n + 1} of ${rounds}`}</span>`
+      : `<i class="on"></i><span>${n === 1 ? 'Read today' : `Read ${n} times today`}</span>`;
+    $('#rd-next').textContent = n >= rounds ? 'Once more' : !multi ? 'Done' : n + 1 === rounds ? 'Complete' : 'Next reading';
+    $('#rd-undo').hidden = !n;
   };
   draw();
   scroller = pn.closest('.pn') || pn; scroller.addEventListener('scroll', prog, { passive: true }); prog();

@@ -37,6 +37,11 @@ async function boot() {
   if (p === 'timer') openTimer(null); if (p === 'counter') openCounter(null); if (p === 'compass') openCompass(null);
   if (p === 'note') { location.hash = 'potha'; openNote(newNote(V.date)); }
   window.addEventListener('online', () => { import('./store.js').then(m => m.kickCal()); });
+  // The extended FAB tucks its label away while reading down the page, and shows it again on the way up or at the top.
+  let lastY = scrollY, acc = 0;
+  window.addEventListener('scroll', () => { const y = scrollY, dy = y - lastY; lastY = y; acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
+    if (y < 120) document.body.classList.remove('fabmini'); else if (acc > 24) document.body.classList.add('fabmini'); else if (acc < -24) document.body.classList.remove('fabmini'); }, { passive: true });
+  window.addEventListener('hashchange', () => document.body.classList.remove('fabmini'));
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
@@ -56,7 +61,7 @@ $('#t-prev').onclick = () => { V.date = addD(V.date, -1); V.open = null; renderT
 $('#t-next').onclick = () => { V.date = addD(V.date, 1); V.open = null; renderToday(); loadCal(V.date); };
 $('#t-home').onclick = () => { V.date = zNow().date; V.open = null; renderToday(); loadCal(V.date); };
 $('#t-set').onclick = openSettings;
-$('#t-tools').onclick = () => import('./ui.js').then(({ sheet }) => { const b = sheet('Tools', `<div class="toolgrid"><button data-t="timer"><b>Timer</b><span>Temple bells, interval bells, settling time</span></button><button data-t="counter"><b>Counter</b><span>7, 21 or 108 rounds</span></button><button data-t="compass"><b>Compass</b><span>Face Ruwanwelisaya</span></button><button data-t="note"><b>New note</b><span>Pin potha</span></button></div>`); b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const k = x.dataset.t; if (k === 'timer') openTimer(null); if (k === 'counter') openCounter(null); if (k === 'compass') openCompass(null); if (k === 'note') { location.hash = 'potha'; openNote(newNote(V.pDate)); } }); });
+$('#t-tools').onclick = () => import('./ui.js').then(({ sheet }) => { const b = sheet('Tools', `<div class="toolgrid"><button data-t="timer"><b>Timer</b><span>Temple bells, interval bells, settling time</span></button><button data-t="counter"><b>Counter</b><span>7, 21 or 100 rounds</span></button><button data-t="compass"><b>Compass</b><span>Face Ruwanwelisaya</span></button><button data-t="note"><b>New note</b><span>Pin potha</span></button></div>`); b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const k = x.dataset.t; if (k === 'timer') openTimer(null); if (k === 'counter') openCounter(null); if (k === 'compass') openCompass(null); if (k === 'note') { location.hash = 'potha'; openNote(newNote(V.pDate)); } }); });
 $('#c-seg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; V.cMode = b.dataset.m; renderCal(); };
 const shift = n => { const d = new Date(V.cRef + 'T00:00:00Z'); if (V.cMode === 'week') V.cRef = addD(V.cRef, 7 * n); else if (V.cMode === 'month') { d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); V.cRef = d.toISOString().slice(0, 10); } else { V.cRef = (d.getUTCFullYear() + n) + '-01-01'; } renderCal(); };
 $('#c-prev').onclick = () => shift(-1); $('#c-next').onclick = () => shift(1);

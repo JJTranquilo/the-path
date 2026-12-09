@@ -1,6 +1,6 @@
 // The ten bases of merit (dasa puññakiriyavatthu): good deeds, the sīla log, a private rubric, and the lotuses.
 // The rubric that colours the lotuses is internal by design: it is never shown as a number anywhere.
-import { $, $$, esc, uid, addD, nice, weekStart, fmtTime, zNow } from './core.js';
+import { $, $$, esc, uid, addD, nice, weekStart, dowOf, fmtTime, zNow } from './core.js';
 import { S, day, editDay, blocksFor, isDone, visitOf, notesOn, allNotes, setTick, saveSettings, upo, preceptBlock, lapsesOf, takenOf, mendedOf, silSetOf, newNote } from './store.js';
 import { familyOf, silSet, DHUT } from './data.js';
 import { sheet, closeSheet, toast, buzz } from './ui.js';
@@ -145,6 +145,37 @@ export function weekCounts(ws) {
   return { c, days };
 }
 const intensity = (c, k) => Math.min(1, (c[k] || 0) / TARGET[k]);
+
+// ---------- the gentle nudge ----------
+// At most two a day (before and after 2 pm), only for a base that is well behind its usual pace this week,
+// worded as an invitation. Dismissing or acting on it quiets that half of the day.
+const NUDGE = {
+  dana: ['A small gift today: food, flowers or a little time.', 'Add'],
+  sila: ['One small restraint today: a word held back, a creature spared.', 'Add'],
+  bhavana: ['A short sit today. Ten quiet minutes is enough.', 'Add'],
+  apacayana: ['A moment of reverence: a bow, a flower, a lamp at the shrine.', 'Add'],
+  veyyavacca: ['Some help with one\'s own hands today, unasked.', 'Add'],
+  pattidana: ['Share the day\'s merit with all beings before sleep.', 'Add'],
+  anumodana: ['Rejoice in someone else\'s good deed today. Sādhu.', 'Add'],
+  dhammasavana: ['A sutta or a sermon today, even a short one.', 'Read'],
+  dhammadesana: ['A line of Dhamma shared with someone, at the right moment.', 'Add'],
+  ditthujukamma: ['A few minutes with kamma and its fruit: what is done is inherited.', 'Add'],
+};
+const NKEY = 'tp-nudge';
+const nudgeSlot = (d, z) => d + '|' + (z.min < 840 ? 0 : 1);
+const quieted = () => { try { return JSON.parse(localStorage.getItem(NKEY) || '[]'); } catch (_) { return []; } };
+export function quietNudge(d, z) { try { const q = quieted().filter(x => x >= addD(d, -2)); q.push(nudgeSlot(d, z)); localStorage.setItem(NKEY, JSON.stringify(q)); } catch (_) {} }
+export function nudgeFor(d, z) {
+  if (d !== today() || z.min < 300) return null; // not before 5 am
+  if (quieted().includes(nudgeSlot(d, z))) return null;
+  const ws = weekStart(d), { c, days } = weekCounts(ws), pace = days / 7;
+  const lag = ORDER.map(k => { const want = TARGET[k] * pace, have = c[k] || 0; return { k, gap: (want - have) / TARGET[k], have, want }; })
+    .filter(x => x.have < x.want * 0.5 && x.have < TARGET[x.k]).sort((a, b) => b.gap - a.gap);
+  if (!lag.length) return null;
+  const pick = lag[((dowOf(d) * 2) + (z.min < 840 ? 0 : 1)) % Math.min(2, lag.length)];
+  const [line, act] = NUDGE[pick.k], b = BASE[pick.k];
+  return { base: pick.k, label: `${b[2]} · ${b[1]}`, line, act };
+}
 
 // ---------- colour ----------
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
