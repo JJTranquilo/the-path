@@ -15,6 +15,7 @@ const ABOUT = `<div class="about prose">
     <div><dt>The Wall</dt><dd><i>coming</i> · a place to rejoice in one another's good deeds. Rejoicing is a merit of its own.</dd></div>
     <div><dt>The Library</dt><dd>is Lord Buddha's own words, unaltered, in Pāli, Sinhala and English.</dd></div>
   </dl>`)}
+  ${sec('Every kindness counts', '<p>A good deed doesn\'t need a temple. Food for a hungry dog on the street, water for a bird, a hand to someone struggling with their bags, a gentle word to a tired stranger: each one belongs in the Book of Merit. Lord Buddha said that even pouring out the rinse-water of a bowl, wishing the small creatures in the pond to be fed, is a source of merit (AN 3.57). Above all, The Path is about being a good human being.</p>')}
   ${sec('A book of merit for everyone', `<p>As the Mahāvaṃsa tells it, King Duṭugemuṇu lay dying within sight of the great stūpa he had begun building, Ruwanwelisaya, and asked for his book of merits to be read to him: every gift and every act of service, one by one, so that his mind could rest on the good he had done before he passed.</p><p>The pin potha has been part of Sri Lankan Buddhist life ever since. The Path gives one to everyone, wherever they live, built around the real rhythm of Theravāda lay practice rather than a habit tracker dressed in Buddhist imagery.</p>`)}
   ${sec('What it will never be', ul([
     'No streaks, scores or leaderboards. Nothing wilts, and a precept that slips and is retaken still counts as kept.',
@@ -62,6 +63,10 @@ const COMING = `<div class="about prose">
     'A meditations tab, mapped like the Good deed sheet, with a guide for each: ānāpānasati, mettā, buddhānussati, maraṇasati, asubha and walking.',
     'Audio and video guidance from teachers, when the time is right.',
     'With consent, data from a fitness watch to show how a sit went, and guidance shaped by real research.',
+  ]))}
+  ${sec('Become a Buddhist, today', ul([
+    'A free, guided path for anyone drawn to Lord Buddha\'s teaching, and for the children and partners of families abroad: short videos, then going for refuge and taking the five precepts, at a temple or at home.',
+    'Then a gentle guide to living it, day by day, using the app\'s own practices, the Book of Merit and the Library.',
   ]))}
   ${sec('Ask the Sangha', ul([
     'A question from the Library or a note goes to verified monastics and bhikkhunīs around the world, and any of them can take it up.',

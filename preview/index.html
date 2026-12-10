@@ -346,6 +346,36 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
 /* the plan */
 .plan{border-top:1px solid var(--line);margin-top:64px}
 .risks dt{color:var(--gold)}
+
+/* every kindness, become a Buddhist */
+.kind{margin:26px 0 0;padding:20px 22px;border-left:3px solid var(--gold2);background:var(--card);border-radius:0 18px 18px 0}
+.kind p{font:italic 400 17px/1.65 var(--serif);color:var(--ink2);margin:0 0 .8em}
+.kind p:last-child{margin:0}
+.bb-hero{height:150px;margin-top:-22px;background:center 40%/cover;position:relative;display:flex;align-items:flex-end}
+.bb-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.7))}
+.bb-hero div{position:relative;z-index:1;padding:12px}
+.bb-hero small{display:block;font-size:9.5px;color:rgba(255,255,255,.85)}
+.bb-hero b{display:block;color:#fff;font:400 20px/1.15 var(--display)}
+.bb-prog{margin:12px 12px 0;height:4px;border-radius:4px;background:#eee4d3;overflow:hidden}
+.bb-prog i{display:block;height:100%;background:#8a6420}
+.bb-pt{display:block;text-align:right;margin:3px 12px 6px;font-size:9px;color:#7a6d5c}
+.les{display:flex;align-items:center;gap:9px;margin:0 10px 6px;padding:8px 10px;border-radius:13px;background:#fff;border:1px solid #eee4d3}
+.les>i{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font:600 10.5px var(--sans);font-style:normal;background:#f6ecd6;color:#8a6420}
+.les.done>i{background:#8a6420;color:#fff}
+.les.done b{color:#7a6d5c}
+.les.now{border:1.5px solid #8a6420;background:#fbf5e6}
+.les div{flex:1}.les b{display:block;font:600 11px/1.3 var(--sans)}.les span{font-size:9.5px;color:#7a6d5c}
+.les em{font-style:normal;color:#8a6420;font-size:12px}
+.rf{padding:38px 14px 0}
+.rf small{font:500 9.5px var(--sans);color:#8a6420}
+.rf h4{margin:4px 0 12px;font:400 20px/1.15 var(--display)}
+.rf-v{padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#fff;border:1px solid #eee4d3}
+.rf-v .pali{margin:0!important;font:italic 400 12.5px/1.5 var(--serif)!important;color:#231d16}
+.rf-v .en{margin:5px 0 0!important;font-size:9.5px!important;line-height:1.4;color:#7a6d5c}
+.rf-acts{display:flex;gap:6px;margin-top:10px}
+.rf-acts button{flex:1;border:0;border-radius:99px;background:#dcb468;color:#1d1813;font:600 10.5px var(--sans);padding:9px 8px}
+.rf-acts button.ghost{background:#f6ecd6;color:#8a6420}
+.rf-n{margin:9px 2px 0!important;font-size:9.5px!important;line-height:1.45;color:#7a6d5c}
 </style>
 </head>
 <body>
@@ -382,6 +412,10 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
       <div><dt>The Wall</dt><dd>will be a place to rejoice in one another's good deeds, and rejoicing is a merit of its own.</dd></div>
       <div><dt>The Library</dt><dd>is Lord Buddha's own words, unaltered.</dd></div>
     </dl>
+    <blockquote class="kind">
+      <p>A good deed doesn't need a temple. Food for a hungry dog on the street, water for a bird, a hand to someone struggling with their bags, a gentle word to a tired stranger: each one is written into the Book of Merit, and each one is honoured on the wall.</p>
+      <p>Lord Buddha said that even pouring out the rinse-water of a bowl, wishing the small creatures in the pond to be fed, is a source of merit (AN 3.57). Above all, The Path is about being a good human being.</p>
+    </blockquote>
   </div>
 </section>
 
@@ -391,7 +425,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <p class="lede" style="margin-top:14px">Everything on this strip is built and working in the app now.</p>
   </div>
   <div class="reel" tabindex="0" aria-label="Screens from the app">
-    <figure class="shot"><div class="phone"><img src="shots/today.jpg" alt="Today: the day of practice under a photograph of Ruwanwelisaya" loading="lazy"></div><figcaption><b>The day of practice</b>Precepts, worship, meditation, dāna, listening and reading, synced with Google Calendar.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/today.jpg" alt="Today: the day of practice under a photograph of Ruwanwelisaya" loading="lazy"></div><figcaption><b>The day of practice</b>Precepts, worship, meditation, dāna, listening and reading, kept in step with Google Calendar once it's connected.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/today-list.jpg" alt="The day's practices with times and ticks" loading="lazy"></div><figcaption><b>Gentle by design</b>Tick what was kept. What wasn't simply closes at night, with no guilt carried over.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/guide.jpg" alt="A card from the guided ānāpānasati meditation" loading="lazy"></div><figcaption><b>Ānāpānasati, guided</b>Step by step, from posture to the first jhāna, in the words of a living teaching lineage.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/deed.jpg" alt="Adding a good deed under the ten bases of merit" loading="lazy"></div><figcaption><b>The ten bases of merit</b>Giving, virtue, meditation, reverence, service, sharing merit, rejoicing, listening, teaching and right view.</figcaption></figure>
@@ -425,7 +459,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <div class="tour">
       <h3>A two-minute tour</h3>
       <ol>
-        <li>On <b>Today</b>, tick Pansil, then tap the gold <b>Good deed</b> button and add a good thing done today. It files itself under the right base of merit.</li>
+        <li>On <b>Today</b>, tick the Five Precepts, then tap the gold <b>Good deed</b> button and add a good thing done today. It files itself under the right base of merit.</li>
         <li>Open <b>Ānāpānasati</b> on Today and tap <b>Guided steps</b>.</li>
         <li>Tap the small floating lotus near the top to see the week's balance across the ten bases. In the evening, <b>Close the day</b> appears for sharing the merit.</li>
         <li>Open the <b>Book of Merit</b>. Today's lotus is the first in the spiral.</li>
@@ -666,6 +700,48 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <p class="small">In conversation with monasteries in Sri Lanka, Thailand and Australia.</p>
   </div>
 
+  <!-- E. Become a Buddhist -->
+  <div class="wrap"><h3 class="ch">Become a Buddhist, today</h3></div>
+  <div class="phones">
+    <div class="ph-app" aria-label="Concept: the guided path for newcomers">
+      <div class="sb"><span>9:30</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="bb">
+        <div class="bb-hero" style="background-image:url(img/bodhi.jpg)"><div><small>Free · about an hour, at your own pace</small><b>Become a Buddhist, today</b></div></div>
+        <div class="bb-prog"><i style="width:43%"></i></div><span class="bb-pt">3 of 7</span>
+        <div class="les done"><i>✓</i><div><b>Who was Lord Buddha?</b><span>Video · 6 min</span></div></div>
+        <div class="les done"><i>✓</i><div><b>The Four Noble Truths</b><span>Video · 8 min</span></div></div>
+        <div class="les done"><i>✓</i><div><b>Kamma, and how to live with it</b><span>Video · 7 min</span></div></div>
+        <div class="les now"><i>4</i><div><b>The Triple Gem</b><span>Video · 5 min · up next</span></div><em>▶</em></div>
+        <div class="les"><i>5</i><div><b>Going for refuge and the five precepts</b><span>At a temple, or at home</span></div></div>
+        <div class="les"><i>6</i><div><b>Your first day of practice</b><span>Set up Today, together</span></div></div>
+        <div class="les"><i>7</i><div><b>Finding a temple and a teacher</b><span>Near you, wherever you live</span></div></div>
+      </div>
+    </div>
+    <div class="ph-app" aria-label="Concept: going for refuge">
+      <div class="sb"><span>9:58</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="rf">
+        <small>Lesson 5 · Going for refuge</small>
+        <h4>Recite three times, slowly</h4>
+        <div class="rf-v"><p class="pali">Namo tassa bhagavato arahato sammāsambuddhassa.</p><p class="en">Homage to the Blessed One, the worthy one, perfectly awakened.</p></div>
+        <div class="rf-v"><p class="pali">Buddhaṃ saraṇaṃ gacchāmi.<br>Dhammaṃ saraṇaṃ gacchāmi.<br>Saṅghaṃ saraṇaṃ gacchāmi.</p><p class="en">I go for refuge to the Buddha, the Dhamma and the Sangha.</p></div>
+        <div class="rf-v"><p class="pali">Pāṇātipātā veramaṇī sikkhāpadaṃ samādiyāmi…</p><p class="en">I undertake the training to refrain from taking life… and the four precepts that follow.</p></div>
+        <div class="rf-acts"><button>Find a temple near me</button><button class="ghost">Take refuge at home</button></div>
+        <p class="rf-n">It is best done before a monk. Where that isn't possible yet, before a shrine at home is a sincere beginning.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap ctext">
+    <p>Many people are drawn to Lord Buddha's teaching and never find a gentle way in: a friend who has started meditating, the spouse in a Sri Lankan family abroad, a second-generation child in London or Melbourne who grew up with the temple but never with the meaning. For them, a free, guided path, with no fee and no pressure.</p>
+    <ul>
+      <li><b>Understand.</b> Short pre-recorded videos, a few minutes each, made with monastics: who Lord Buddha was, the Four Noble Truths, kamma, and the Triple Gem.</li>
+      <li><b>Go for refuge.</b> The traditional way into lay Buddhist life is going for refuge to the Buddha, the Dhamma and the Sangha, and taking the five precepts, ideally before a monk at a temple. The app helps find one, and for anyone far from a temple, guides the recitation at home, in Pāli with its meaning.</li>
+      <li><b>Live it.</b> A guide to the days that follow, built from the app itself: the starting day of practice, the ten bases of merit, the Book of Merit, Poya days, the first discourses to read, and Ask the Sangha for every question that comes up.</li>
+      <li><b>Belong.</b> An introduction to a temple, a vihāra abroad or a daham pasala, so that no one practises alone for long.</li>
+    </ul>
+  </div>
+
   <div class="wrap">
     <h3 class="alsoh">Also on the way</h3>
     <ul class="also">
@@ -693,8 +769,8 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
       <div><dt>Today</dt><dd>A working beta, built by the founder with Claude Code: the daily practice, the Book of Merit, the guided ānāpānasati and a Library of 237 discourses, running on any phone with no account. It has been tested by a small circle, not yet launched to the public.</dd></div>
       <div><dt>First market</dt><dd>Sri Lanka, its diaspora and English-speaking newcomers: about 9–10 million people online. Sri Lanka is about 86% Android, so Google Play comes first. Thailand (67.6 million Buddhists, 94.7% online) is the larger prize, prepared carefully rather than rushed.</dd></div>
       <div><dt>To Vesak 2027</dt><dd>Google Play then the App Store; a small server for sign-in and the wall; a Sri Lankan developer from January and a community lead; a programme with 200 temples, daham pasal and diaspora vihāras; a 30-day Vesak practice ahead of Vesak Poya on 19 May; and, only with the trustees' permission, the first camera and the first offerings at Ruwanwelisaya.</dd></div>
-      <div><dt>Funding</dt><dd>The founder is funding the core of these six months, about $105,000 at a mid estimate. Partners can multiply it: distribution, introductions to temple custodians, and capital for growth.</dd></div>
-      <div><dt>Structure</dt><dd>A registered charity holds the free core and all donations. A separate trading company runs Pro and the offerings marketplace. The two are kept apart, in law and in the app.</dd></div>
+      <div><dt>Funding</dt><dd>Everything so far has been entirely self-directed and self-funded by the founder. The next six months are estimated at about $105,000 in expenses, the midpoint of the estimate. Partners can help with distribution, introductions to temple custodians, and capital for growth.</dd></div>
+      <div><dt>Structure</dt><dd>Planned as two entities: a registered charity for the free core and all donations, and a separate trading company for Pro and the offerings marketplace. The two are kept apart, in law and in the app.</dd></div>
       <div><dt>An offering, in numbers</dt><dd>The four offerings above come to Rs 2,550. The devotee pays exactly that. The seller pays a commission, likely 10–15% (estimate), which covers card fees and support. Because the offering is a physical service, it falls outside the App Store's in-app purchase rules.</dd></div>
       <div><dt>Running costs</dt><dd>Small by design. The texts are static and each person's notes live in their own Google Drive, so serving 10,000 practitioners costs tens of dollars a month. The real costs are people, trust and permissions.</dd></div>
     </dl>
