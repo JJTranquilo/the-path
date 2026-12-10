@@ -8,33 +8,26 @@ export const STUPA = { name: 'Ruwanwelisaya', lat: 8.3503, lon: 80.3961 };
 
 const B = (k, t, m, title, c, o = {}) => ({ k, t, m, title, c, ...o });
 // A complete Theravāda day, offered as a gentle starting template. Import your own from Calendar in Settings.
+// The starting rhythm for a new practitioner: worship three times a day, four meditations and walking.
+// Anyone can add, move or remove practices; a practitioner's own schedule always replaces this one.
 export const DEFAULT_SCHEDULE = [
-  B('pansil','04:30',10,'Five Precepts','5',{a:1}),
-  B('maithree1','04:40',15,'Mettā','4',{tool:'timer'}),
-  B('anapana1','05:00',20,'Ānāpānasati','7',{tool:'timer'}),
-  B('asubha','05:20',10,'Body Contemplation','10',{tool:'timer'}),
-  B('morning','06:00',20,'Morning Worship','6',{a:1,steps:'I',tool:'compass'}),
-  B('checkin1','06:20',10,'Morning Reflection','2',{a:1,ci:1}),
-  B('lookfwd','06:30',10,'The Week Ahead','2',{a:1,dow:[1],ci:1}),
-  B('jolt','06:30',10,'Midweek Renewal','2',{a:1,dow:[3],ci:1}),
+  B('pansil','05:00',10,'Five Precepts','5',{a:1}),
+  B('morning','05:15',20,'Morning Worship','6',{a:1,steps:'I',tool:'compass'}),
+  B('anapana1','05:40',20,'Ānāpānasati','7',{tool:'timer'}),
+  B('maithree1','06:05',15,'Mettā','4',{tool:'timer'}),
+  B('checkin1','06:25',10,'Morning Reflection','2',{ci:1}),
   B('sakman1','07:00',20,'Walking Meditation','10',{tool:'timer'}),
-  B('checkin2','12:30',15,'Midday Pause','2',{a:1,ci:1,tool:'timer'}),
-  B('anapana2','13:00',15,'Ānāpānasati','7',{tool:'timer'}),
-  B('sakman3','17:00',20,'Walking Meditation','10',{tool:'timer'}),
+  B('noon','12:00',10,'Midday Buddha Pūjā','6',{a:1,tool:'compass'}),
   B('reading','17:30',30,'Dhamma Reading','9'),
   B('evening','18:00',20,'Evening Worship','6',{a:1,steps:'II',tool:'compass'}),
   B('listening','18:30',30,'Dhamma Listening','9'),
   B('buddhanussati','19:15',15,'Buddhānussati · 21','6',{tool:'counter',n:21}),
-  B('anapana3','19:30',15,'Ānāpānasati','7',{tool:'timer'}),
-  B('checkin3','20:00',15,'Evening Review','2',{a:1,ci:1}),
-  B('lookback','20:15',10,'The Week in Review','2',{a:1,dow:[0],ci:1}),
   B('maranussati','21:30',10,'Maraṇasati','1',{tool:'timer'}),
-  B('vandana3','21:45',10,'Night Vandana','6',{a:1,tool:'compass'}),
-  B('maithree3','22:00',10,'Mettā before Sleep','4',{tool:'timer'}),
 ];
 
 // Calm, generic guidance for each kind of practice. Shown in place of calendar descriptions.
 const G = [
+  [/midday buddha|buddha pūjā|buddha pooja/i, 'Before noon, offer flowers, light or a meal at the shrine to Lord Buddha, then recite his qualities with a settled mind.'],
   [/karaneeya|karaṇīya/i, 'Recite the Karaṇīya Mettā Sutta slowly, letting each line become a wish for all beings. The counter keeps the rounds.'],
   [/maithree\s*iii|before sleep|bed.*mett|mett.*sleep/i, 'Fall asleep in goodwill, lying down if it helps. One who practises mettā sleeps and wakes in comfort (AN 11.15).'],
   [/maithree|mett/i, 'Rest in goodwill. Begin with yourself, then someone dear, someone neutral, someone difficult, and finally all beings without exception.'],

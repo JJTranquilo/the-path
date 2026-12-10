@@ -183,6 +183,169 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
 .weekly{margin-top:8px;text-align:center;font:500 11px var(--sans);color:var(--gold);background:var(--goldbg);border-radius:99px;padding:6px 10px}
 .alsoh{margin:54px 0 0;font-size:26px}
 .also.never li{border-color:var(--goldbg)}
+
+/* ---------- v3: app-faithful concept screens ---------- */
+.ch{font-size:clamp(26px,6vw,32px);margin:58px 0 0}
+.phones{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 22px 10px;max-width:1100px;margin:0 auto;scrollbar-width:none}
+.phones::-webkit-scrollbar{display:none}
+@media (min-width:900px){.phones{justify-content:center}}
+.phones.one{justify-content:center}
+.ph-app{position:relative;flex:0 0 min(74vw,286px);scroll-snap-align:center;aspect-ratio:393/852;border-radius:42px;border:9px solid #1d1813;background:#faf8f4;overflow:hidden;box-shadow:0 24px 50px -22px rgba(43,36,27,.55);font-family:var(--sans);color:#231d16}
+.ph-app.dark{background:#110d17;color:#f2ecf7}
+.ph-app .tag{top:30px}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:9px 22px 0;font:600 11px var(--sans);position:relative;z-index:4}
+.sb i{width:34px;height:10px;border-radius:3px;background:linear-gradient(90deg,currentColor 70%,transparent 70%);opacity:.75;border:1px solid currentColor}
+.sb.light{color:#fff}
+.ctext{margin-top:18px}
+.ctext p{font-size:16.5px}
+.startday{margin:20px 0 0;padding:16px 18px;border-radius:18px;background:var(--card);border:1px solid var(--goldbg);font:400 15px/1.6 var(--sans);color:var(--ink2)}
+.live{display:inline-flex;align-items:center;gap:5px;background:#c8342b;color:#fff;font:600 10px var(--sans);padding:3px 8px;border-radius:6px}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.live.sm{font-size:8.5px;padding:2px 6px}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
+
+/* sacred sites */
+.ss{padding:30px 12px 0}
+.ss h4{margin:6px 0 0;font:400 22px/1.1 var(--display)}
+.ss-sub{margin:2px 0 10px;font-size:11px;color:var(--mu)}
+.ss-hero{position:relative;height:168px;border-radius:18px;background:center/cover;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+.ss-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.65))}
+.ss-hero>*{position:relative;z-index:1}.ss-hero .live{align-self:flex-start}
+.ss-hero b{display:block;color:#fff;font:400 18px var(--display)}.ss-hero span{color:rgba(255,255,255,.85);font-size:10.5px}
+.ss-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.ss-grid>div{position:relative;height:88px;border-radius:14px;background:center/cover;overflow:hidden;padding:7px;display:flex;flex-direction:column;justify-content:space-between}
+.ss-grid>div::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.7))}
+.ss-grid>div>*{position:relative;z-index:1}
+.ss-grid b{color:#fff;font:500 10.5px/1.2 var(--sans)}
+.ss-grid .live{align-self:flex-start}
+.ssn{align-self:flex-start;font:600 8.5px var(--sans);color:#231d16;background:#f3d697;border-radius:6px;padding:2px 6px}
+.ss-grid .soon{background:#1d1813;align-items:flex-start}
+.ss-grid .soon::after{display:none}
+.ss-grid .soon svg{width:30px;height:30px;fill:none;stroke:#c9a35a;stroke-width:1.3;stroke-linecap:round}
+.ss-grid .soon span{font-size:9px;color:#c9a35a}
+/* player */
+.pl{padding-top:24px}
+.pl-video{position:relative;height:190px;background:center/cover;margin-top:8px}
+.pl-video .live{position:absolute;left:10px;top:10px}
+.pl-q{position:absolute;right:8px;bottom:8px;font-size:9px;background:rgba(0,0,0,.55);color:#fff;padding:3px 7px;border-radius:6px}
+.pl-body{padding:12px 14px}
+.pl-t{display:block;font:400 20px var(--display);color:#fff}
+.pl-s{font-size:11px;color:rgba(242,236,247,.7)}
+.pl-acts{display:flex;gap:7px;margin:12px 0 8px}
+.pl-acts button,.cq-go,.pf-acts button,.st-bar button{border:0;border-radius:99px;background:#dcb468;color:#1d1813;font:600 11.5px var(--sans);padding:9px 13px;cursor:default}
+.pl-acts button.ghost,.pf-acts button.ghost{background:rgba(220,180,104,.14);color:#dcb468}
+.pl-note{font-size:10px!important;line-height:1.45;color:rgba(242,236,247,.6);margin:0 0 12px}
+.pl-also small{display:block;font-size:10px;color:rgba(242,236,247,.55);margin-bottom:6px}
+.pl-also div{display:flex;gap:9px;align-items:center;margin-bottom:7px}
+.pl-also i{width:54px;height:36px;border-radius:8px;background:center/cover;flex:none}
+.pl-also span{font-size:10px;color:rgba(242,236,247,.65)}.pl-also b{display:block;font-size:11.5px;color:#fff;font-weight:500}
+/* architecture brief */
+.brief{margin:22px 0 0;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:4px 18px}
+.brief summary{cursor:pointer;padding:14px 0;font:500 16px var(--sans);color:var(--ink);list-style:none}
+.brief summary::-webkit-details-marker{display:none}
+.brief summary::after{content:"＋";float:right;color:var(--gold)}
+.brief[open] summary::after{content:"－"}
+.brief-body p{font:400 15px/1.6 var(--sans);color:var(--ink2)}
+.brief dl{margin:0 0 10px}
+.brief dl div{padding:12px 0;border-top:1px solid var(--line)}
+.brief dt{font:500 14.5px var(--sans);color:var(--gold)}
+.brief dd{margin:3px 0 0;font:400 14.5px/1.6 var(--sans);color:var(--ink2)}
+
+/* store */
+.st{display:flex;flex-direction:column;height:calc(100% - 22px)}
+.st-cover{height:120px;background:center 62%/cover;margin-top:-22px}
+.st-card{margin:-26px 10px 0;position:relative;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 6px 18px rgba(43,36,27,.14)}
+.st-card b{display:block;font:600 15px var(--sans)}
+.st-si{display:block;font:400 12px "Noto Serif Sinhala","Noto Serif",serif;color:#7a6d5c}
+.st-ad{display:block;font-size:10px;color:#7a6d5c;margin-top:2px}
+.st-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.st-chips span{font:500 8.5px var(--sans);color:#8a6420;background:#f6ecd6;border-radius:99px;padding:3px 7px}
+.st-list{flex:1;padding:10px 10px 0;display:grid;gap:7px;align-content:start}
+.it{display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #eee4d3;border-radius:14px;padding:7px}
+.it>i{width:52px;height:52px;border-radius:10px;background:center/cover;flex:none}
+.it>i.ill{background:#f6ecd6;display:grid;place-items:center}
+.it>i.ill svg{width:30px;height:30px;fill:none;stroke:#8a6420;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.it>div{flex:1;min-width:0}
+.it b{display:block;font:600 11.5px var(--sans)}
+.it span{display:block;font-size:9.5px;color:#7a6d5c;line-height:1.3}
+.it em{display:block;font:600 11px var(--sans);font-style:normal;color:#231d16;margin-top:2px}
+.it .qty{color:#fff}.qty{flex:none;width:24px;height:24px;border-radius:50%;background:#8a6420;color:#fff;display:grid!important;place-items:center;font:600 11px var(--sans)!important}
+.st-bar{display:flex;align-items:center;gap:8px;margin:8px 10px 12px;padding:9px 9px 9px 14px;border-radius:18px;background:#231d16;color:#fff}
+.st-bar div{flex:1}.st-bar small{display:block;font-size:9px;opacity:.7}.st-bar b{font:600 12px var(--sans)}
+/* compare */
+.cq{padding:34px 12px 0}
+.cq h4{margin:4px 0 0;font:400 22px/1.1 var(--display)}
+.cq-sub{margin:3px 0 12px;font-size:10.5px;color:#7a6d5c}
+.q{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eee4d3;border-radius:14px;padding:10px;margin-bottom:7px;position:relative}
+.q div{flex:1}.q b{display:block;font:600 11.5px var(--sans)}.q span{font-size:9.5px;color:#7a6d5c}
+.q em{font:600 12px var(--sans);font-style:normal}
+.q.on{border:1.5px solid #8a6420;background:#fbf5e6}
+.q i{position:absolute;top:-8px;right:10px;font:600 8.5px var(--sans);font-style:normal;background:#8a6420;color:#fff;border-radius:99px;padding:2px 7px}
+.cq-sum{margin-top:12px;background:#fff;border:1px solid #eee4d3;border-radius:14px;padding:10px 12px}
+.cq-sum div{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:#4a3f31}
+.cq-sum .tot{border-top:1px solid #eee4d3;margin-top:4px;padding-top:7px;font-weight:600;color:#231d16}
+.cq-sum p{margin:7px 0 0!important;font-size:9.5px!important;line-height:1.45;color:#7a6d5c}
+.cq-go{display:block;width:100%;margin-top:12px;padding:12px}
+/* proof */
+.pf-photo{position:relative;height:300px;background:center 60%/cover;margin-top:-22px}
+.pf-photo em{position:absolute;left:10px;right:10px;bottom:10px;font:500 9.5px/1.4 var(--sans);font-style:normal;color:#fff;background:rgba(20,15,10,.62);padding:6px 8px;border-radius:9px;backdrop-filter:blur(4px)}
+.pf-vid{position:absolute;right:10px;top:40px;font:600 9.5px var(--sans);color:#fff;background:rgba(0,0,0,.5);padding:4px 8px;border-radius:99px}
+.pf-body{padding:12px 14px}
+.pf-ok{display:inline-block;font:600 10px var(--sans);color:#2f7a4a;background:#e5f2e8;border-radius:99px;padding:3px 9px}
+.pf-body b{display:block;font:400 18px/1.2 var(--display);margin:8px 0 6px}
+.pf-body p{margin:0!important;font-size:10.5px!important;line-height:1.5;color:#4a3f31}
+.pf-acts{display:flex;gap:6px;margin-top:12px}
+.pf-acts button.ghost{background:#f6ecd6;color:#8a6420}
+
+/* the wall */
+.wl{padding:28px 0 0}
+.wl-top{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px 6px}
+.wl-top b{font:400 22px var(--display)}
+.wl-ct{font-size:9.5px;color:#7a6d5c}.wl-ct em{font-style:normal;font-weight:600;color:#8a6420}
+.stories{display:flex;gap:9px;padding:4px 12px 10px;overflow:hidden}
+.sto{display:grid;justify-items:center;gap:3px;flex:none}
+.sto i{width:46px;height:46px;border-radius:50%;background:center/cover;border:2px solid #faf8f4;box-shadow:0 0 0 2px #dcb468}
+.sto.onair i{box-shadow:0 0 0 2px #c8342b}
+.sto span{font-size:8.5px;color:#4a3f31}
+.sto.onair span::before{content:"● ";color:#c8342b}
+.post2{border-top:1px solid #eee4d3;padding-top:8px}
+.p-head{display:flex;gap:8px;align-items:center;padding:0 12px 8px}
+.p-head b{display:block;font:600 11px/1.25 var(--sans)}.p-head b em{font-style:normal;font-weight:400;color:#7a6d5c}
+.p-head span{font-size:9.5px;color:#7a6d5c}
+.av{position:relative;width:30px;height:30px;flex:none;display:flex}
+.av i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#dcb468,#8a6420);color:#fff;display:grid;place-items:center;font:600 10px var(--sans);font-style:normal;border:2px solid #faf8f4}
+.av.duo{width:44px}.av.duo i+i{margin-left:-16px;background:linear-gradient(135deg,#7d93c4,#4d6fa8)}
+.p-img{height:250px;background:center/cover}
+.p-img.land{height:170px}
+.p-acts{display:flex;align-items:center;gap:12px;padding:8px 12px 2px}
+.p-ic svg{width:20px;height:20px;fill:none;stroke:#231d16;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.p-cap{margin:4px 12px 2px!important;font-size:10.5px!important;line-height:1.45;color:#231d16}
+.p-cap b{font-weight:600;margin-right:3px}
+.p-when{display:block;margin:0 12px 8px;font-size:9px;color:#7a6d5c}
+.wl-live{display:flex;gap:9px;align-items:center;margin:8px 12px 10px;padding:10px;border-radius:14px;background:#231d16;color:#fff}
+.wl-live b{display:block;font-size:11.5px}.wl-live span:not(.live){font-size:9.5px;opacity:.75;line-height:1.3;display:block}
+/* full-screen pinkam */
+.tt{background:#000}
+.tt-bg{position:absolute;inset:0;background:center/cover}
+.tt-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
+.tt .tag{top:auto;bottom:10px}
+.tt-tabs{position:absolute;top:44px;left:0;right:0;display:flex;justify-content:center;gap:16px;z-index:3;font:500 12px var(--sans);color:rgba(255,255,255,.65)}
+.tt-tabs .on{color:#fff;border-bottom:2px solid #fff;padding-bottom:3px}
+.tt-rail{position:absolute;right:8px;bottom:120px;z-index:3;display:grid;gap:14px;justify-items:center;color:#fff}
+.tt-rail .av i{border-color:#fff}
+.tt-s{flex-direction:column;background:none!important;border:0!important;color:#fff!important;padding:0!important;gap:2px!important}
+.tt-s svg{width:30px!important;height:30px!important;fill:rgba(255,255,255,.15)!important}
+.tt-s.done svg{fill:#dcb468!important;stroke:#dcb468!important}
+.tt-s span{font-size:10px}
+.tt-i{display:grid;justify-items:center;gap:2px}.tt-i svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.tt-i small{font-size:9px}
+.tt-cap{position:absolute;left:12px;right:56px;bottom:40px;z-index:3;color:#fff}
+.tt-cap b{font:600 11.5px var(--sans)}.tt-cap b em{font-style:normal;font-weight:400;opacity:.8}
+.tt-cap p{margin:4px 0 6px!important;font-size:11px!important;line-height:1.45}
+.tt-pl{font-size:9.5px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:99px}
+/* the plan */
+.plan{border-top:1px solid var(--line);margin-top:64px}
+.risks dt{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -241,6 +404,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
   </div>
   <div class="wrap">
     <p class="small reelnote">The screens show a sample year of entries. Swipe for more.</p>
+    <p class="startday">A new practitioner starts with a calm, complete day of twelve practices: the precepts; worship morning, noon and evening; ānāpānasati with its guide, mettā, buddhānussati and maraṇasati; walking meditation; a morning reflection; and Dhamma reading and listening. Anyone can add their own practices, or bring in their own from Google Calendar.</p>
     <div class="facts">
       <div><b>237</b><span>of Lord Buddha's discourses, in Pāli, Sinhala and English</span></div>
       <div><b>10</b><span>bases of merit, not minutes of meditation</span></div>
@@ -268,7 +432,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
         <li>Open the <b>Library</b> and try AN 4.55, on how a couple can stay together in this life and the next, or DN 31, Lord Buddha's advice for family, friends, teachers and employers.</li>
         <li>On Today, tap the clock for <b>Tools</b>, then the compass, and turn to face Ruwanwelisaya from wherever you are.</li>
       </ol>
-      <p class="small" style="margin:4px 0 12px">How to use it, and everything that's coming, are also inside the app, under Settings.</p>
+      <p class="small" style="margin:4px 0 12px">The app opens with a short welcome. How to use it, and everything that's coming, are also inside the app, under Settings.</p>
     </div>
   </div>
 </section>
@@ -277,109 +441,235 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
   <div class="wrap">
     <h2>Where it goes next</h2>
     <p class="lede" style="margin-top:14px">Today it's personal practice. Next, it's the Theravāda world practising together.</p>
-    <p class="small">These are designs for what comes next, shown with sample content. None of it is live yet.</p>
+    <p class="small">These are designs for what comes next, shown with sample content and real photographs. None of it is live yet.</p>
+  </div>
 
-    <div class="concept">
-      <div class="cphone live" aria-label="Concept: a view of Ruwanwelisaya">
-        <div class="img"></div>
-        <span class="tag">Concept preview</span>
-        <div class="top"><b>Ruwanwelisaya</b><span id="lk-time">Anuradhapura</span></div>
-        <div class="views"><span class="on">The dome</span><span>The terrace</span><span>The west</span></div>
-        <div class="bar"><div><b>Evening worship</b>Worship alongside the devotees at the stūpa</div><i>Offer a lamp</i></div>
-      </div>
-      <div class="ctext">
-        <h3>The sacred sites, from anywhere</h3>
-        <p>Quiet, continuous views of Ruwanwelisaya and other sacred sites such as Sri Maha Bodhi, the Dalada Maligawa and the Solosmasthāna, offered with the trustees' blessing. For the grandmother in Toronto, the student in Melbourne, the devotee in Bangkok who has only read about the relics enshrined at Anuradhapura, and the family abroad who haven't seen the dome in years.</p>
-        <ul>
-          <li>Live views and the evening worship, as a Pro upgrade: something people would otherwise travel for.</li>
-          <li>Site histories: how the stūpa was built and what it holds.</li>
-          <li>Always pointing people towards going in person, never replacing it.</li>
-        </ul>
+  <!-- A. Sacred sites, live -->
+  <div class="wrap"><h3 class="ch" id="live">The sacred sites, from anywhere</h3></div>
+  <div class="phones">
+    <div class="ph-app" aria-label="Concept: the sacred sites">
+      <div class="sb"><span>6:42</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="ss">
+        <h4>Sacred sites</h4><p class="ss-sub">Quiet views, day and night</p>
+        <div class="ss-hero" style="background-image:url(../img/sky/golden.jpg)"><span class="live">Live</span><div><b>Ruwanwelisaya</b><span>Anuradhapura · evening pūjā</span></div></div>
+        <div class="ss-grid">
+          <div style="background-image:url(img/bodhi.jpg)"><span class="live sm">Live</span><b>Sri Maha Bodhi</b></div>
+          <div style="background-image:url(img/dalada.jpg)"><span class="live sm">Live</span><b>Sri Dalada Maligawa</b></div>
+          <div style="background-image:url(img/sripada.jpg);background-position:center 20%"><span class="ssn">Season</span><b>Sri Pada</b></div>
+          <div style="background-image:url(img/somawathiya.jpg);background-position:center 30%"><span class="live sm">Live</span><b>Somawathiya</b></div>
+          <div style="background-image:url(img/kirivehera.jpg);background-position:center 35%"><span class="live sm">Live</span><b>Kiri Vehera</b></div>
+          <div class="soon"><svg viewBox="0 0 40 40"><path d="M20 6l1.6 6h-3.2zM16 14h8v3h-8zM9 31c0-7 5-12 11-12s11 5 11 12M6 31h28M8 34h24"/></svg><b>Abhayagiriya</b><span>Coming</span></div>
+        </div>
       </div>
     </div>
-
-    <div class="concept flip">
-      <div class="cphone" aria-label="Concept: making an offering at Ruwanwelisaya">
-        <span class="tag">Concept preview · sample</span>
-        <div class="off">
-          <h4>Offer at Ruwanwelisaya</h4>
-          <div class="sub">Placed by a vetted seller at the stūpa</div>
-          <div class="seller"><i>✦</i><div><b>A flower stall at the outer terrace</b>Vetted seller · sample</div></div>
-          <div class="items">
-            <div class="item on"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/><path d="M12 14V7"/></svg><span>Lotus flowers</span><small>Market rate</small></div>
-            <div class="item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.4"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.5 6.5l2 2M15.5 15.5l2 2M6.5 17.5l2-2M15.5 8.5l2-2"/></svg><span>Jasmine (pichcha mal)</span><small>Market rate</small></div>
-            <div class="item"><svg viewBox="0 0 24 24"><path d="M12 4c1.6 2 2.2 3.6 0 5.4C9.8 7.6 10.4 6 12 4z"/><path d="M6 14h12l-2 4H8z"/></svg><span>Oil lamps</span><small>Market rate</small></div>
-            <div class="item"><svg viewBox="0 0 24 24"><path d="M9 20V9M15 20V9M12 20V6"/><path d="M9 9c0-1.5 1-2 0-3M15 9c0-1.5 1-2 0-3M12 6c0-1.5 1-2 0-3"/></svg><span>Incense</span><small>Market rate</small></div>
+    <div class="ph-app dark" aria-label="Concept: watching the evening tēvāva">
+      <div class="sb"><span>6:42</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="pl">
+        <div class="pl-video" style="background-image:url(img/dalada-altar.jpg)"><span class="live">Live</span><span class="pl-q">HD · audio-only available</span></div>
+        <div class="pl-body">
+          <b class="pl-t">Sri Dalada Maligawa</b><span class="pl-s">Kandy · the evening tēvāva</span>
+          <div class="pl-acts"><button>Offer a lamp</button><button class="ghost">Share the merit</button></div>
+          <p class="pl-note">Shown with the custodians' blessing. No adverts or overlays on worship.</p>
+          <div class="pl-also"><small>Also now</small>
+            <div><i style="background-image:url(img/bodhi.jpg)"></i><span><b>Sri Maha Bodhi</b>Anuradhapura</span></div>
+            <div><i style="background-image:url(../img/sky/golden.jpg)"></i><span><b>Ruwanwelisaya</b>Anuradhapura</span></div>
           </div>
-          <div class="proof"><div class="ph"><em>Offered for Nimal and family · tag RW 0381 · 10 Dec, 6:12 pm</em></div><p><b>Your offering, placed.</b> A photo and a short video, each showing your name and a one-time tag.</p></div>
         </div>
       </div>
-      <div class="ctext">
-        <h3>Offerings, with proof</h3>
-        <p>A devotee anywhere orders flowers, lamps or incense at a sacred site. A vetted local seller accepts, places the offering, and sends back a photo and video labelled with the devotee's name.</p>
-        <ul>
-          <li>Each offering carries a one-time tag, so the same flowers can't be collected and sold again, a real problem at Ruwanwelisaya today.</li>
-          <li>Devotees pay the seller's market rate. Rated, vetted sellers, on the PickMe model.</li>
-          <li>Extends naturally to dāna for the Sangha, pilgrim stays, transport and guides, in both directions: Sri Lanka to Bodh Gayā and Thailand, and back.</li>
-        </ul>
+    </div>
+  </div>
+  <div class="wrap ctext">
+    <p>Quiet, continuous views of Ruwanwelisaya and other sacred sites such as Sri Maha Bodhi, the Dalada Maligawa, Somawathiya, Kiri Vehera, Sri Pada and the Solosmasthāna, offered with the trustees' blessing. For the grandmother in Toronto, the student in Melbourne, the devotee in Bangkok who has only read about the relics enshrined at Anuradhapura, and the family abroad who haven't seen the dome in years.</p>
+    <ul>
+      <li>Live views and the daily pūjā, as a Pro upgrade: something people would otherwise travel for.</li>
+      <li>Site histories: how the stūpa was built and what it holds.</li>
+      <li>Always pointing people towards going in person, never replacing it.</li>
+    </ul>
+    <details class="brief" open>
+      <summary>How the live views would work: a proposed architecture</summary>
+      <div class="brief-body">
+        <p>The aim is a calm, dependable view that is simply there whenever someone opens it, in a place where power cuts, monsoon weather and patchy coverage are facts of life. Every part is chosen for uptime first.</p>
+        <dl>
+          <div><dt>Cameras</dt><dd>Two or three weather-sealed (IP66 or better) low-light IP cameras per site, in fixed, respectful positions agreed with the custodians: the dome, the terrace, the shrine. Wide views only, never close on a worshipper's face. Powered over Ethernet from one protected cabinet.</dd></div>
+          <div><dt>On site</dt><dd>A small hardware encoder sends each stream over SRT, a protocol built to survive unreliable links, and keeps a local recording as a buffer. A UPS with batteries, and solar where possible, rides through power cuts.</dd></div>
+          <div><dt>Uplinks</dt><dd>Two independent paths at every site, with automatic failover: fibre where it reaches, and Starlink Business (TRCSL-approved: LKR 127,000 a month for 2 TB, kit LKR 911,000) or 4G/5G bonded across two carriers. One 1080p stream needs about 4–6 Mbps, or 1.3–2 TB a month around the clock.</dd></div>
+          <div><dt>Streaming</dt><dd>Ingest and adaptive playback through Cloudflare Stream (no ingest charge, $1 per 1,000 minutes watched) or Mux, delivered at 1080p, 720p and 480p, plus an audio-only stream of the chanting for weak connections.</dd></div>
+          <div><dt>Uptime</dt><dd>Health checks on every camera and link, with alerts to a local caretaker. If a site does drop, the app shows the last recorded pūjā, clearly marked, rather than a black screen. The year-one target is 99.5% per site.</dd></div>
+          <div><dt>Permission</dt><dd>Nothing is installed without the custodians' blessing and, at the UNESCO-listed sites of Anuradhapura, the agreement of the Department of Archaeology or the Central Cultural Fund. Where a temple already broadcasts its ceremonies, we partner rather than duplicate.</dd></div>
+          <div><dt>Order</dt><dd>One pilot site first, Ruwanwelisaya, at roughly $5–11K for equipment, connectivity and three months' running (estimate). Sri Pada comes later and seasonally, given summit power and weather and the pilgrim season from Unduvap to Vesak.</dd></div>
+        </dl>
+      </div>
+    </details>
+  </div>
+
+  <!-- B. Offerings -->
+  <div class="wrap"><h3 class="ch">Offerings, with proof</h3></div>
+  <div class="phones">
+    <div class="ph-app" aria-label="Concept: a flower stall's page">
+      <div class="sb"><span>6:12</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="st">
+        <div class="st-cover" style="background-image:url(img/offering.jpg)"></div>
+        <div class="st-card">
+          <b>Wasantha Mal Kade</b><span class="st-si" lang="si">වසන්ත මල් කඩේ</span>
+          <span class="st-ad">Shop No. 08, Ruwanwelisaya Road, Anuradhapura</span>
+          <div class="st-chips"><span>✓ Vetted seller</span><span>Photo + video proof</span><span>Placed at the evening pūjā</span></div>
+        </div>
+        <div class="st-list">
+          <div class="it"><i style="background-image:url(img/p-lotus.jpg)"></i><div><b>21 white lotuses</b><span>An arrangement for the stūpa terrace</span><em>Rs 1,200</em></div><span class="qty">1</span></div>
+          <div class="it"><i style="background-image:url(img/p-jasmine.jpg)"></i><div><b>Jasmine</b><span>A big bowl, freshly picked</span><em>Rs 1,000</em></div><span class="qty">1</span></div>
+          <div class="it"><i class="ill"><svg viewBox="0 0 40 40"><path d="M14 34V14M20 34V9M26 34V14"/><path d="M14 14c0-3 2-4 0-7M20 9c0-3 2-4 0-7M26 14c0-3 2-4 0-7" opacity=".55"/><path d="M10 34h20"/></svg></i><div><b>Incense</b><span>A bundle of sticks</span><em>Rs 150</em></div><span class="qty">1</span></div>
+          <div class="it"><i class="ill"><svg viewBox="0 0 40 40"><path d="M20 8c3 4 3.5 7 0 10-3.5-3-3-6 0-10z"/><path d="M8 24h24l-3 7H11z"/><path d="M20 18v6" opacity=".55"/></svg></i><div><b>Oil lamps for ten</b><span>250 ml coconut oil and wicks</span><em>Rs 200</em></div><span class="qty">1</span></div>
+        </div>
+        <div class="st-bar"><div><small>In the name of Nimal and family</small><b>4 offerings · Rs 2,550</b></div><button>Offer</button></div>
       </div>
     </div>
-
-    <div class="concept">
-      <div class="cphone" aria-label="Concept: the wall of good deeds">
-        <span class="tag">Concept preview · example posts</span>
-        <div class="wall">
-          <div class="count"><b id="sadhu-total">1,240</b><span>Sādhus today, around the world</span></div>
-          <div class="post"><div class="pimg" style="background-image:url(../img/sky/bodhi.jpg)"></div><div class="pb"><b class="who">Sanduni and Kasun</b><p>Offered lamps at Sri Maha Bodhi on the full moon.</p><div class="meta"><span>Anuradhapura</span><button class="sadhu" type="button" data-n="214"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 214</span></button></div></div></div>
-          <div class="post"><div class="pb"><b class="who">The Gunasekara family</b><p>Gave dāna at a village temple in memory of our grandmother.</p><div class="meta"><span>Matara</span><button class="sadhu" type="button" data-n="96"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 96</span></button></div></div></div>
-          <div class="post"><div class="pb"><b class="who">A devotee</b><p>Kept the eight precepts for the uposatha.</p><div class="meta"><span>Bangkok</span><button class="sadhu" type="button" data-n="57"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 57</span></button></div></div></div>
-          <div class="post"><div class="pb"><b class="who">Nadeesha</b><p>Read the Maṅgala Sutta with the children before school.</p><div class="meta"><span>Toronto</span><button class="sadhu" type="button" data-n="41"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 41</span></button></div></div></div>
+    <div class="ph-app" aria-label="Concept: comparing quotes">
+      <div class="sb"><span>6:13</span><i></i></div>
+      <span class="tag">Concept preview · sample quotes</span>
+      <div class="cq">
+        <h4>Compare quotes</h4>
+        <p class="cq-sub">The same four offerings at Ruwanwelisaya tonight</p>
+        <div class="q on"><div><b>Wasantha Mal Kade</b><span>Shop No. 08 · evening pūjā</span></div><em>Rs 2,550</em><i>Chosen</i></div>
+        <div class="q"><div><b>A vetted stall, outer terrace</b><span>Sample · evening pūjā</span></div><em>Rs 2,700</em></div>
+        <div class="q"><div><b>A vetted stall near Sri Maha Bodhi</b><span>Sample · placed at dawn</span></div><em>Rs 2,480</em></div>
+        <div class="cq-sum">
+          <div><span>Offerings</span><b>Rs 2,550</b></div>
+          <div><span>Platform fee to you</span><b>Rs 0</b></div>
+          <div class="tot"><span>You pay</span><b>Rs 2,550</b></div>
+          <p>Every seller shows the market rate. The seller, not the devotee, pays the platform's commission.</p>
+        </div>
+        <button class="cq-go">Offer with Wasantha Mal Kade</button>
+      </div>
+    </div>
+    <div class="ph-app" aria-label="Concept: proof of the offering">
+      <div class="sb"><span>6:31</span><i></i></div>
+      <span class="tag">Concept preview</span>
+      <div class="pf">
+        <div class="pf-photo" style="background-image:url(img/offering.jpg)"><span class="pf-vid">▶ 0:14</span><em>Offered for Nimal and family · tag RW-0381 · 10 Dec, 6:24 pm</em></div>
+        <div class="pf-body">
+          <span class="pf-ok">✓ Placed</span>
+          <b>Your offering is on the terrace</b>
+          <p>Placed by Wasantha Mal Kade at the evening pūjā, Ruwanwelisaya. The photo and video show your name and a one-time tag, so this offering can't be collected and sold again.</p>
+          <div class="pf-acts"><button>Share the merit</button><button class="ghost">Add to my Book of Merit</button></div>
         </div>
       </div>
-      <div class="ctext">
-        <h3>A wall of good deeds</h3>
-        <p>The wall is built as the opposite of the attention economy: a feed meant to quiet the mind, not capture it. No outrage, no comparison, no traps for attention. Just a calm place to rejoice in one another's good deeds.</p>
-        <p>Anumodanā, rejoicing in another's goodness, is itself one of the ten bases of merit. People share a deed by name, as a family, or simply as "a devotee", and others answer with a Sādhu. Friends and families can share one deed together, and it appears in each of their books of merit.</p>
-        <h4 class="guard">Guarding the tone, from the first day</h4>
-        <ul>
-          <li>Deeds are shared through simple prompts (what was done, where, with whom), so posts stay about the deed rather than the doer.</li>
-          <li>Dedicating merit to someone who is ill or has passed away has its own proper place, so the wall never becomes a board of requests.</li>
-          <li>No amounts, no personal totals, no rankings, no follower counts, no links and no fundraising.</li>
-          <li>Light human moderation and community reporting. Temples and monasteries are verified before they post.</li>
-        </ul>
-        <p class="small">Try the Sādhu buttons. They work on this page.</p>
-      </div>
     </div>
+  </div>
+  <div class="wrap ctext">
+    <p>A devotee anywhere chooses a vetted local seller, sees every item at its market price, compares quotes, and pays. The seller places the offering at the next pūjā and sends back a photo and short video labelled with the devotee's name. The offering is added to their Book of Merit automatically.</p>
+    <ul>
+      <li>Real prices from our first partner seller, Wasantha Mal Kade (වසන්ත මල් කඩේ), Shop No. 08, Ruwanwelisaya Road: 21 white lotuses Rs 1,200, a big bowl of jasmine Rs 1,000, incense Rs 150, and coconut oil with wicks for about ten lamps Rs 200.</li>
+      <li>Each offering carries a one-time tag, so the same flowers can't be collected and sold again, a real problem at Ruwanwelisaya today.</li>
+      <li>Rated, vetted sellers, on the PickMe model, with quotes side by side so prices stay fair. The devotee pays the market rate; the seller pays a commission.</li>
+      <li>The proof is also the business's protection: a photographed, tagged offering settles any payment dispute.</li>
+      <li>Extends naturally to dāna for the Sangha, pilgrim stays, transport and guides, in both directions: Sri Lanka to Bodh Gayā and Thailand, and back.</li>
+    </ul>
+  </div>
 
-    <div class="concept flip">
-      <div class="cphone" aria-label="Concept: Ask the Sangha">
-        <span class="tag">Concept preview · sample</span>
-        <div class="ask">
-          <h4>Ask the Sangha</h4>
-          <div class="qcard"><small>From AN 4.55 · Nakula's parents</small><p>If only one of a couple is a Buddhist, how can they share the same faith and the same path?</p></div>
-          <div class="taken">Taken up by teachers in three countries</div>
-          <div class="ans"><b>A bhikkhu · Sri Lanka</b><span>Sri Lankan forest tradition</span><p>Lord Buddha's answer to the couple was four things held in common…</p></div>
-          <div class="ans"><b>A bhikkhunī · Australia</b><span>Western Theravāda</span><p>Begin with what is shared: generosity and virtue need no labels…</p></div>
-          <div class="ans dim"><b>A bhikkhu · Thailand</b><span>Thai Forest tradition</span><p>Answering…</p></div>
-          <div class="weekly">Chosen for this week's Dhamma talk</div>
+  <!-- C. The wall -->
+  <div class="wrap"><h3 class="ch">A wall of good deeds</h3></div>
+  <div class="phones">
+    <div class="ph-app" aria-label="Concept: the wall feed">
+      <div class="sb"><span>8:05</span><i></i></div>
+      <span class="tag">Concept preview · example posts</span>
+      <div class="wl">
+        <div class="wl-top"><b>The Wall</b><span class="wl-ct">Sādhu today · <em id="sadhu-total">1,240</em></span></div>
+        <div class="stories">
+          <div class="sto onair"><i style="background-image:url(../img/sky/golden.jpg)"></i><span>Ruwanweli</span></div>
+          <div class="sto onair"><i style="background-image:url(img/dalada.jpg)"></i><span>Dalada</span></div>
+          <div class="sto"><i style="background-image:url(img/kirivehera.jpg)"></i><span>Kiri Vehera</span></div>
+          <div class="sto"><i style="background-image:url(img/sripada.jpg)"></i><span>Sri Pada</span></div>
+          <div class="sto"><i style="background-image:url(img/bodhi.jpg)"></i><span>Bodhi</span></div>
+        </div>
+        <div class="post2">
+          <div class="p-head"><span class="av duo"><i>DP</i><i>RJ</i></span><div><b>Dilini Perera <em>and</em> Ravindu Jayasinghe</b><span>Ruwanwelisaya, Anuradhapura</span></div></div>
+          <div class="p-img" style="background-image:url(img/offering.jpg)"></div>
+          <div class="p-acts"><button class="sadhu" type="button" data-n="1248"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 1,248</span></button><span class="p-ic" title="Share the merit"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5"/></svg></span><span class="p-ic" title="Keep"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg></span></div>
+          <p class="p-cap"><b>Dilini and Ravindu</b> Flowers and lamps on the terrace for Il Poya. May all beings share in this merit.</p>
+          <span class="p-when">Il Poya · 23 November</span>
         </div>
       </div>
-      <div class="ctext">
-        <h3>Ask the Sangha</h3>
-        <p>A question noted while reading, or after a sermon, goes out through a teachers' edition of the app to verified monastics around the world, and any of them can take it up. The asker sees several answers side by side, each with its teacher's tradition, so different emphases read as perspectives rather than contradictions. The questions that matter most are taken up in a weekly Dhamma talk that settles them for everyone.</p>
-        <ul>
-          <li>Ordained monastics only, bhikkhus and bhikkhunīs, each verified through their monastery.</li>
-          <li>No voting on teachers and no rankings. The asker can say "this helped me" and offer a Sādhu.</li>
-          <li>Simple factual questions can be answered first from the texts, with citations. Anything personal, any meditation difficulty and anything to do with the Vinaya goes straight to the Sangha.</li>
-          <li>Support goes as dāna to the monastery, never as payment for an answer.</li>
-        </ul>
-        <p class="small">In conversation with monasteries in Sri Lanka, Thailand and Australia.</p>
+    </div>
+    <div class="ph-app tt" aria-label="Concept: daily pinkam, full screen">
+      <div class="tt-bg" style="background-image:url(img/kirivehera.jpg)"></div>
+      <div class="sb light"><span>9:12</span><i></i></div>
+      <span class="tag">Concept preview · example post</span>
+      <div class="tt-tabs"><span class="on">Pinkam</span><span>Dhamma</span><span>Live</span></div>
+      <div class="tt-rail">
+        <span class="av"><i>KW</i></span>
+        <button class="sadhu tt-s" type="button" data-n="3206"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>3,206</span></button>
+        <span class="tt-i"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5"/></svg><small>Share</small></span>
+        <span class="tt-i"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg><small>Keep</small></span>
+      </div>
+      <div class="tt-cap"><b>Kasun Wijeratne <em>with</em> Nadeesha Wijeratne</b><p>Poya night at Kiri Vehera. The whole dāgaba in light.</p><span class="tt-pl">Kataragama · lamp pūjā</span></div>
+    </div>
+    <div class="ph-app" aria-label="Concept: live Dhamma and posts from abroad">
+      <div class="sb"><span>7:40</span><i></i></div>
+      <span class="tag">Concept preview · example posts</span>
+      <div class="wl">
+        <div class="wl-live"><span class="live">Live</span><div><b>Sunday Dhamma talk</b><span>Answering this week's questions from Ask the Sangha</span></div></div>
+        <div class="post2">
+          <div class="p-head"><span class="av"><i>SC</i></span><div><b>Somchai Chaiyaporn</b><span>Thailand</span></div></div>
+          <div class="p-img land" style="background-image:url(img/thai-hall.jpg);height:150px"></div>
+          <div class="p-acts"><button class="sadhu" type="button" data-n="412"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 412</span></button><span class="p-ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5"/></svg></span></div>
+          <p class="p-cap"><b>Somchai</b> Evening chanting with our community. Sādhu to everyone who came.</p>
+        </div>
+        <div class="post2">
+          <div class="p-head"><span class="av"><i>GF</i></span><div><b>The Gunasekara family</b><span>Dāna at the vihāra</span></div></div>
+          <div class="p-img" style="background-image:url(img/shrine.jpg);height:150px;background-position:center 33%"></div>
+        </div>
       </div>
     </div>
+  </div>
+  <div class="wrap ctext">
+    <p>The wall is built as the opposite of the attention economy: a feed meant to quiet the mind, not capture it. No outrage, no comparison, no traps for attention. Just a calm place to rejoice in one another's good deeds.</p>
+    <p>Anumodanā, rejoicing in another's goodness, is itself one of the ten bases of merit. People share a deed by name, as a family, or simply as "a devotee", and others answer with a Sādhu. Accounts can collaborate on a deed, the way creators share a post: each person tags the others, each accepts, and the deed appears in every one of their Books of Merit.</p>
+    <p>It is also where the Theravāda world gathers: daily pinkam from temples around the world, live Dhamma talks, and the week's best discourses, shared for everyone to rejoice in.</p>
+    <h4 class="guard">Guarding the tone, from the first day</h4>
+    <ul>
+      <li>Deeds are shared through simple prompts (what was done, where, with whom), so posts stay about the deed rather than the doer.</li>
+      <li>Dedicating merit to someone who is ill or has passed away has its own proper place, so the wall never becomes a board of requests.</li>
+      <li>No amounts, no personal totals, no rankings, no follower counts, no links and no fundraising. No messages or comments from strangers.</li>
+      <li>Light human moderation and community reporting. Temples and monasteries are verified before they post.</li>
+    </ul>
+    <p class="small">Try the Sādhu buttons. They work on this page.</p>
+  </div>
 
+  <!-- D. Ask the Sangha -->
+  <div class="wrap"><h3 class="ch">Ask the Sangha</h3></div>
+  <div class="phones one">
+    <div class="ph-app" aria-label="Concept: Ask the Sangha">
+      <div class="sb"><span>10:20</span><i></i></div>
+      <span class="tag">Concept preview · sample</span>
+      <div class="ask">
+        <h4>Ask the Sangha</h4>
+        <div class="qcard"><small>From AN 4.55 · Nakula's parents</small><p>If only one of a couple is a Buddhist, how can they share the same faith and the same path?</p></div>
+        <div class="taken">Taken up by teachers in three countries</div>
+        <div class="ans"><b>A bhikkhu · Sri Lanka</b><span>Sri Lankan forest tradition</span><p>Lord Buddha's answer to the couple was four things held in common…</p></div>
+        <div class="ans"><b>A bhikkhunī · Australia</b><span>Western Theravāda</span><p>Begin with what is shared: generosity and virtue need no labels…</p></div>
+        <div class="ans dim"><b>A bhikkhu · Thailand</b><span>Thai Forest tradition</span><p>Answering…</p></div>
+        <div class="weekly">Chosen for this week's Dhamma talk</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap ctext">
+    <p>A question noted while reading, or after a sermon, goes out through a teachers' edition of the app to verified monastics around the world, and any of them can take it up. The asker sees several answers side by side, each with its teacher's tradition, so different emphases read as perspectives rather than contradictions. The questions that matter most are taken up in a weekly Dhamma talk on the wall that settles them for everyone.</p>
+    <ul>
+      <li>Ordained monastics only, bhikkhus and bhikkhunīs, each verified through their monastery.</li>
+      <li>No voting on teachers and no rankings. The asker can say "this helped me" and offer a Sādhu.</li>
+      <li>Simple factual questions can be answered first from the texts, with citations. Anything personal, any meditation difficulty and anything to do with the Vinaya goes straight to the Sangha.</li>
+      <li>Support goes as dāna to the monastery, never as payment for an answer.</li>
+    </ul>
+    <p class="small">In conversation with monasteries in Sri Lanka, Thailand and Australia.</p>
+  </div>
+
+  <div class="wrap">
     <h3 class="alsoh">Also on the way</h3>
     <ul class="also">
-      <li><b>A meditations tab.</b> Every meditation mapped like the Good deed sheet, each with a step-by-step guide like the one for ānāpānasati: mettā, buddhānussati, maraṇasati, asubha and walking. Audio and video guidance when the time is right, and, with consent, data from a fitness watch to show how a sit went, with guidance shaped by real research.</li>
+      <li><b>Guided meditations under the auspices of Nā Uyana Aranya.</b> A meditations tab, mapped like the Good deed sheet, with a step-by-step guide for each meditation like the one already live for ānāpānasati: mettā, buddhānussati, maraṇasati, asubha and walking. Audio and video guidance when the time is right, and, with consent, data from a fitness watch to show how a sit went, with guidance shaped by real research.</li>
       <li><b>A recorder</b> for reflections, recitations and bana, saved straight into the Book of Merit.</li>
       <li><b>Notes and questions from the Library,</b> kept with their passages and sent to Ask the Sangha.</li>
       <li><b>Live and recorded Dhamma.</b> Livestreamed sermons with live translation. Meditation guidance by booked video call, and guidance on the Dhamma by in-app message. Recorded talks, each linked to the passages of the canon they explain.</li>
@@ -395,6 +685,31 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
   </div>
 </section>
 
+<section class="plan">
+  <div class="wrap">
+    <h2>Where things stand, and the next six months</h2>
+    <p class="lede" style="margin-top:14px">An honest picture, for anyone weighing a partnership.</p>
+    <dl class="rows">
+      <div><dt>Today</dt><dd>A working beta, built by the founder with Claude Code: the daily practice, the Book of Merit, the guided ānāpānasati and a Library of 237 discourses, running on any phone with no account. It has been tested by a small circle, not yet launched to the public.</dd></div>
+      <div><dt>First market</dt><dd>Sri Lanka, its diaspora and English-speaking newcomers: about 9–10 million people online. Sri Lanka is about 86% Android, so Google Play comes first. Thailand (67.6 million Buddhists, 94.7% online) is the larger prize, prepared carefully rather than rushed.</dd></div>
+      <div><dt>To Vesak 2027</dt><dd>Google Play then the App Store; a small server for sign-in and the wall; a Sri Lankan developer from January and a community lead; a programme with 200 temples, daham pasal and diaspora vihāras; a 30-day Vesak practice ahead of Vesak Poya on 19 May; and, only with the trustees' permission, the first camera and the first offerings at Ruwanwelisaya.</dd></div>
+      <div><dt>Funding</dt><dd>The founder is funding the core of these six months, about $105,000 at a mid estimate. Partners can multiply it: distribution, introductions to temple custodians, and capital for growth.</dd></div>
+      <div><dt>Structure</dt><dd>A registered charity holds the free core and all donations. A separate trading company runs Pro and the offerings marketplace. The two are kept apart, in law and in the app.</dd></div>
+      <div><dt>An offering, in numbers</dt><dd>The four offerings above come to Rs 2,550. The devotee pays exactly that. The seller pays a commission, likely 10–15% (estimate), which covers card fees and support. Because the offering is a physical service, it falls outside the App Store's in-app purchase rules.</dd></div>
+      <div><dt>Running costs</dt><dd>Small by design. The texts are static and each person's notes live in their own Google Drive, so serving 10,000 practitioners costs tens of dollars a month. The real costs are people, trust and permissions.</dd></div>
+    </dl>
+    <h3 class="alsoh">Risks we've thought about</h3>
+    <dl class="rows risks">
+      <div><dt>Permissions</dt><dd>Cameras and offerings move only with each site's custodians, and the archaeological authorities where they apply. The app is useful without either.</dd></div>
+      <div><dt>The texts</dt><dd>The Buddha Jayanti Tipiṭaka is reproduced unaltered, as its licence requires. New languages are translated from the open-licence Pāli and Sujato's English, and translation of the Buddha Jayanti texts waits for written permission.</dd></div>
+      <div><dt>Tone and misuse</dt><dd>The wall's rules above, light moderation, and verified temples and monastics. No monk is ever a seller, an endorser or a payee, and no commerce appears on live worship or Dhamma.</dd></div>
+      <div><dt>Money</dt><dd>Temple donations pass through in full, accounted for separately from everything else. Seller payouts go through a local payment partner, and photo proof settles disputes.</dd></div>
+      <div><dt>Privacy</dt><dd>Little data is held centrally, and none of it is sold. Sri Lanka's data protection law takes effect on 1 January 2027, and the server is designed for it from the start.</dd></div>
+      <div><dt>Name</dt><dd>"The Path" is a working name. A distinctive, registrable name will be chosen and cleared before launch.</dd></div>
+    </dl>
+  </div>
+</section>
+
 <section class="model">
   <div class="wrap">
     <h2>How it sustains itself</h2>
@@ -407,12 +722,16 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
       <div><dt>Foundation donations</dt><dd>Separate from temple donations, clearly labelled, and opt-in only.</dd></div>
       <div><dt>Who it's for</dt><dd>Roughly 150 million Theravāda Buddhists in Sri Lanka, Thailand, Myanmar, Cambodia and Laos and across the diaspora, and anyone drawn to the tradition. Global from the first day.</dd></div>
     </dl>
-    <h3 class="alsoh">What it will never be</h3>
+    <h3 class="alsoh" id="never">What it will never be</h3>
     <ul class="also never">
-      <li>No astrology, yantras, charms or amulets. The Path holds to the Dhamma as found in the Tipiṭaka.</li>
-      <li>No streaks, scores or leaderboards, and no merit for sale.</li>
-      <li>No adverts, and no cut from what is given to temples.</li>
-      <li>Never a substitute for going to the temple in person.</li>
+      <li><b>No astrology, yantras, mantra charms or amulets.</b> The Path holds to the Dhamma as found in the Tipiṭaka, here and in Ask the Sangha.</li>
+      <li><b>No merit for sale.</b> No streaks, scores, leaderboards or personal totals, and no rankings of people or teachers.</li>
+      <li><b>No paywall on the practice.</b> The Library, the Book of Merit, the scheduler and the calendar are free forever.</li>
+      <li><b>No cut from temple donations,</b> and donations to the foundation are always separate, labelled and opt-in.</li>
+      <li><b>No adverts, and no selling of data.</b> Notes and photos stay in each person's own Google Drive.</li>
+      <li><b>No monk as a seller, endorser or payee,</b> no payment for answers, and no commerce on live worship or Dhamma.</li>
+      <li><b>No Buddha images used as decoration</b> or cropped for effect.</li>
+      <li><b>Never a substitute for the temple.</b> Everything points people towards going in person.</li>
     </ul>
   </div>
 </section>
@@ -446,7 +765,7 @@ try {
 let total = 1240;
 document.querySelectorAll('.sadhu').forEach(b => b.addEventListener('click', () => {
   if (b.classList.contains('done')) return;
-  b.classList.add('done'); b.querySelector('span').textContent = 'Sādhu ' + (+b.dataset.n + 1);
+  b.classList.add('done'); const n = (+b.dataset.n + 1).toLocaleString('en-GB'); b.querySelector('span').textContent = b.classList.contains('tt-s') ? n : 'Sādhu ' + n;
   total += 1; document.getElementById('sadhu-total').textContent = total.toLocaleString('en-GB');
   if (navigator.vibrate) navigator.vibrate(12);
 }));

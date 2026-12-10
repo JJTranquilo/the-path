@@ -100,7 +100,7 @@ function rowHtml(s, b, isToday, z) {
   if (familyOf(b) === 'dhamma') tl.push(`<button class="btn sm ghost" data-sermon="${b.k}">Take notes</button>`);
   if (tl.length) more += `<div class="tools-row">${tl.join('')}</div>`;
   if (linked.length) more += `<div class="linked">${linked.map(n => `<button class="lnote" data-note="${esc(n.id)}">${ICON.note}<span>${esc(n.title || 'Note')}</span></button>`).join('')}</div>`;
-  return `<div class="row ${dn ? 'done' : ''} ${mended ? 'mended' : ''} ${b.a ? 'anch' : ''} ${isNow ? 'now' : ''} ${V.open === b.k ? 'open' : ''}" data-k="${b.k}">
+  return `<div class="row ${dn ? 'done' : ''} ${mended ? 'mended' : ''} ${b.a ? 'anch' : ''} ${isNow ? 'isnow' : ''} ${V.open === b.k ? 'open' : ''}" data-k="${b.k}">
     <div class="tm">${b.t}</div><div class="stripe" style="--c:${GCOL[b.c] || '#888'}"></div>
     <div class="body" data-tog="${b.k}"><div class="nm">${esc(b.name)}${linked.length ? `<span class="hasnote">${ICON.note}</span>` : ''}</div><div class="sub">${esc(sub)}</div>${wor && dn ? worshipChips(s, b) : ''}<div class="more">${more}</div></div>
     <div class="ck"><button class="tick" data-tick="${b.k}" aria-label="Mark ${esc(b.name)} done">${CHECK}</button></div></div>`;
