@@ -376,6 +376,27 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
 .rf-acts button{flex:1;border:0;border-radius:99px;background:#dcb468;color:#1d1813;font:600 10.5px var(--sans);padding:9px 8px}
 .rf-acts button.ghost{background:#f6ecd6;color:#8a6420}
 .rf-n{margin:9px 2px 0!important;font-size:9.5px!important;line-height:1.45;color:#7a6d5c}
+
+/* how it works */
+.how{border-top:1px solid var(--line);margin-top:64px}
+.roles{display:grid;gap:14px;max-width:1000px;margin:26px auto 0;padding:0 22px}
+@media (min-width:820px){.roles{grid-template-columns:repeat(3,1fr)}}
+.role{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 20px 18px}
+.role svg{width:40px;height:40px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.role h3{font-size:22px;margin:10px 0 6px}
+.role p{font:400 15px/1.6 var(--sans);color:var(--ink2);margin:0}
+.trust{margin:18px 0 0;padding:22px 22px 10px;border-radius:22px;background:#231d16;color:#f6f1e7}
+.trust h3{font-size:22px;color:#f3d697}
+.trust p{font:400 15px/1.6 var(--sans);color:rgba(246,241,231,.85);margin:8px 0 10px}
+.trust ul{margin:0;padding:0;list-style:none}
+.trust li{padding:10px 0;border-top:1px solid rgba(246,241,231,.14);font:400 14.5px/1.55 var(--sans);color:rgba(246,241,231,.85)}
+.trust li b{color:#fff;font-weight:500}
+.flow{margin:18px 0 0;padding:0;list-style:none;counter-reset:f}
+.flow li{position:relative;padding:0 0 18px 46px;font:400 15.5px/1.55 var(--sans);color:var(--ink2)}
+.flow li::before{counter-increment:f;content:counter(f);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--goldbg);color:var(--gold);font:500 14px/30px var(--sans);text-align:center}
+.flow li::after{content:"";position:absolute;left:14.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow b{color:var(--ink);font-weight:500}
 </style>
 </head>
 <body>
@@ -709,7 +730,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
       <div class="bb">
         <div class="bb-hero" style="background-image:url(img/bodhi.jpg)"><div><small>Free · about an hour, at your own pace</small><b>Become a Buddhist, today</b></div></div>
         <div class="bb-prog"><i style="width:43%"></i></div><span class="bb-pt">3 of 7</span>
-        <div class="les done"><i>✓</i><div><b>Who was Lord Buddha?</b><span>Video · 6 min</span></div></div>
+        <div class="les done"><i>✓</i><div><b>Who is Lord Buddha?</b><span>Video · 6 min</span></div></div>
         <div class="les done"><i>✓</i><div><b>The Four Noble Truths</b><span>Video · 8 min</span></div></div>
         <div class="les done"><i>✓</i><div><b>Kamma, and how to live with it</b><span>Video · 7 min</span></div></div>
         <div class="les now"><i>4</i><div><b>The Triple Gem</b><span>Video · 5 min · up next</span></div><em>▶</em></div>
@@ -735,7 +756,7 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
   <div class="wrap ctext">
     <p>Many people are drawn to Lord Buddha's teaching and never find a gentle way in: a friend who has started meditating, the spouse in a Sri Lankan family abroad, a second-generation child in London or Melbourne who grew up with the temple but never with the meaning. For them, a free, guided path, with no fee and no pressure.</p>
     <ul>
-      <li><b>Understand.</b> Short pre-recorded videos, a few minutes each, made with monastics: who Lord Buddha was, the Four Noble Truths, kamma, and the Triple Gem.</li>
+      <li><b>Understand.</b> Short pre-recorded videos, a few minutes each, made with monastics: who Lord Buddha is, the Four Noble Truths, kamma, and the Triple Gem.</li>
       <li><b>Go for refuge.</b> The traditional way into lay Buddhist life is going for refuge to the Buddha, the Dhamma and the Sangha, and taking the five precepts, ideally before a monk at a temple. The app helps find one, and for anyone far from a temple, guides the recitation at home, in Pāli with its meaning.</li>
       <li><b>Live it.</b> A guide to the days that follow, built from the app itself: the starting day of practice, the ten bases of merit, the Book of Merit, Poya days, the first discourses to read, and Ask the Sangha for every question that comes up.</li>
       <li><b>Belong.</b> An introduction to a temple, a vihāra abroad or a daham pasala, so that no one practises alone for long.</li>
@@ -758,6 +779,52 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
       <li><b>Pilgrimage.</b> Stays, transport and guides, in both directions.</li>
       <li><b>The App Store and Google Play,</b> with the same data.</li>
     </ul>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <h2>How The Path works</h2>
+    <p class="lede" style="margin-top:14px">One app, with three kinds of people in it. Everyone begins as a practitioner. A monastery, a teacher or a seller applies inside the same app for a verified role, and each person chooses what they take part in.</p>
+    <p class="small">Practitioners use the app today. The monastery, teacher and seller roles open with the features above.</p>
+  </div>
+  <div class="roles">
+    <article class="role">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="12" r="5"/><path d="M9 33c0-7 5-12 11-12s11 5 11 12"/></svg>
+      <h3>Practitioners</h3>
+      <p>Keep the day's practice, the Book of Merit and the Library, free forever. When they choose, they make offerings, ask questions, watch the sacred sites and rejoice in others' good deeds.</p>
+    </article>
+    <article class="role">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l1.8 6h-3.6zM15 13h10v4H15zM8 33c0-8 5-14 12-14s12 6 12 14M5 33h30"/></svg>
+      <h3>Monasteries and teachers</h3>
+      <p>Verified monastics answer questions, give Dhamma talks and share the day's pinkam. Temples keep their own page, with Poya programmes and their offering sites. Dāna goes straight to the monastery's registered account.</p>
+    </article>
+    <article class="role">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 30c-6-3-9-7-9-13 3 0 6 1.5 9 4.5 3-3 6-4.5 9-4.5 0 6-3 10-9 13z"/><path d="M8 34h24"/></svg>
+      <h3>Sellers and services</h3>
+      <p>Vetted flower stalls, dāna-goods shops, pilgrim stays, transport and guides. They receive orders, place offerings at the pūjā, upload the tagged photo and video, and are paid at their own market rate.</p>
+    </article>
+  </div>
+  <div class="wrap">
+    <div class="trust">
+      <h3>The trust layer underneath</h3>
+      <p>Every monastery, teacher and seller is vetted by The Path before they can take part, and kept to the same standard afterwards.</p>
+      <ul>
+        <li><b>Monastics</b> are verified through their monastery and their ordination, and bhikkhunīs through theirs.</li>
+        <li><b>Temples</b> are confirmed with their custodians, along with the registered account that receives their dāna.</li>
+        <li><b>Sellers and services</b> are checked in person, with identity, location and references, and start with a trial period.</li>
+        <li><b>Every order</b> carries a one-time tag, and the seller is paid once the photo and video proof is in.</li>
+        <li><b>Ratings, reports and audits</b> keep everyone honest. Anyone who breaks the rules is removed.</li>
+      </ul>
+    </div>
+    <h3 class="alsoh">One offering, end to end</h3>
+    <ol class="flow">
+      <li><b>Nimal, in Toronto,</b> chooses 21 white lotuses at Ruwanwelisaya and compares quotes.</li>
+      <li><b>Wasantha Mal Kade,</b> a vetted seller Nimal could see before paying, accepts the order.</li>
+      <li><b>At the evening pūjā,</b> the lotuses are placed on the terrace with a one-time tag.</li>
+      <li><b>A photo and short video</b> arrive in Nimal's app, showing his family's name and the tag.</li>
+      <li><b>The offering is written into his Book of Merit,</b> the seller is paid, and Nimal can share the merit, or the deed, on the wall.</li>
+    </ol>
   </div>
 </section>
 
