@@ -755,4 +755,4 @@ body.fabmini .fab .fl{max-width:0;opacity:0}
 .ne-tb{overflow-x:auto;scrollbar-width:none}.ne-tb::-webkit-scrollbar{display:none}
 @media (max-width:380px){.ne-tb .ib2{width:30px}}
 /* the nav reads cleanly over busy content */
-nav.tabs{background:light-dark(rgba(255,255,255,.84),rgba(28,22,38,.8))}
+nav.tabs{background:light-dark(rgba(255,255,255,.92),rgba(28,22,38,.86))}
