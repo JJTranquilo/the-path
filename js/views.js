@@ -5,6 +5,7 @@ import { GCOL, GNAME, WSTEPS, FAMILIES, familyOf, displayName, silSet, DHUT, RUB
 import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
+import { openGuide, hasGuide } from './guide.js';
 import { CONFIG } from '../config.js';
 import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
 
@@ -61,6 +62,7 @@ export function renderToday() {
   $('#t-prog').style.setProperty('--p', bl.length ? done / bl.length : 0);
   $('#t-visits').innerHTML = visitRow(s);
   $('#t-list').innerHTML = bl.map(b => rowHtml(s, b, isToday, z)).join('');
+  linkRefs($('#t-list')); linkRefs($('#w-dos'));
 }
 function visitRow(s) {
   const v = visitOf(s), st = ruwanStreak(s);
@@ -88,6 +90,7 @@ function rowHtml(s, b, isToday, z) {
   if (b.steps) more += `<div class="steps">${WSTEPS.map((w, i) => `<button class="step ${st[i] ? 'on' : ''}" data-step="${b.k}:${i}"><i>${st[i] ? '✓' : ''}</i><span>${esc(w)} ${w === 'Mora Piritha' ? (b.steps === 'I' ? '· dawn verse' : '· dusk verse') : '· ' + b.steps}</span></button>`).join('')}</div>`;
   const tl = [];
   if (long) tl.push(`<button class="btn sm" data-read="${b.k}">Read</button>`);
+  if (hasGuide(familyOf(b))) tl.push(`<button class="btn sm guidebtn" data-guide="${b.k}">Guided steps</button>`);
   if (b.tool === 'timer') tl.push(`<button class="btn sm" data-timer="${b.k}">Begin</button>`);
   if (b.tool === 'counter') tl.push(`<button class="btn sm" data-counter="${b.k}">Count</button>`);
   if (wor) tl.push(`<button class="btn sm" data-compass="${b.k}">Face Ruwanwelisaya</button>`);
@@ -104,7 +107,7 @@ function rowHtml(s, b, isToday, z) {
 }
 function renderDayPotha(s) {
   const ns = notesOn(s); const photos = ns.flatMap(n => (n.photos || []).map((p, i) => ({ p, n, i })));
-  $('#t-potha').innerHTML = `<div class="sec sm"><h2>Pin potha</h2><span class="acts"><button class="chip" data-daynote="1">${ICON.note} Note</button><button class="chip" data-dayphoto="1">${ICON.cam} Photo</button></span></div>
+  $('#t-potha').innerHTML = `<div class="sec sm"><h2>Book of Merit</h2><span class="acts"><button class="chip" data-daynote="1">${ICON.note} Note</button><button class="chip" data-dayphoto="1">${ICON.cam} Photo</button></span></div>
     ${photos.length ? `<div class="mosaic n${Math.min(photos.length, 4)}">${photos.slice(0, 7).map((x, j) => `<img alt="" data-pid="${esc(x.p.id)}" data-ph="${esc(x.n.id)}|${x.i}" class="${j === 0 && photos.length > 2 ? 'big' : ''}">`).join('')}${photos.length > 7 ? `<span class="more-ph">+${photos.length - 7}</span>` : ''}</div>` : ''}
     ${ns.length ? `<div class="dnotes">${ns.map(n => `<button class="dnote" data-note="${esc(n.id)}"><span class="tg">${esc(TAGN[n.tag] || 'Note')} · ${fmtTime(n.ts)}</span><b>${esc(n.title || 'Untitled')}</b>${plain(n.html) ? `<span class="pv">${esc(plain(n.html).slice(0, 120))}</span>` : ''}</button>`).join('')}</div>` : `<p class="mini pad">Nothing written for this day yet.</p>`}`;
   hydrateImgs($('#t-potha'));
@@ -143,9 +146,10 @@ const DOS_FULL = [
   ], ['Notice which way each thought leans, and let the unwholesome one go (MN 19)', 'Replace, don\'t wrestle: put a good thought in its place (MN 20)', 'Reflect daily: I am the owner and heir of my deeds (AN 5.57)', 'Recollect your own generosity and virtue, and be glad (AN 6.10)']],
 ];
 export function openDos() {
-  const b = sheet('Practice of virtue', `<div class="prose dosfull"><p class="mini">The ten wholesome courses of action, as the Buddha taught them to the householders of Sālā (MN 41), with a few everyday practices for each door.</p>
+  const b = sheet('Practice of virtue', `<div class="prose dosfull"><p class="mini">The ten wholesome courses of action, as Lord Buddha taught them to the householders of Sālā (MN 41), with a few everyday practices for each door.</p>
   ${DOS_FULL.map(([h, si, ten, daily]) => `<h3>${h} <span class="si">${si}</span></h3><ul class="ten">${ten.map(([t, p, x]) => `<li><b>${esc(t)}</b> <span class="pali">${esc(p)}</span><span>${esc(x)}</span></li>`).join('')}</ul><ul class="daily">${daily.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
-  <p class="row-actions"><a class="btn sm" href="#library/mn41">Read MN 41</a><a class="btn sm ghost" href="#rubric">Open the Rubric</a></p></div>`);
+  <p class="row-actions"><a class="btn sm" href="#library/mn41">Read MN 41</a><a class="btn sm ghost" href="#rubric">Open Practice</a></p></div>`);
+  linkRefs(b);
   b.querySelectorAll('a').forEach(a => a.addEventListener('click', () => closeSheet()));
 }
 const LIB = { date: '', i: 0, until: 0 };
@@ -200,6 +204,7 @@ function otherTemple(s) {
 }
 export function todayClick(e) {
   const t = e.target, s = V.date;
+  if (t.closest('a.reflink')) return true;
   if (t.closest('#t-lotus')) { openWeek(weekStart(s)); return true; }
   const wc = t.closest('[data-wchip]'); if (wc) { wchipClick(s, wc.dataset.wchip); return true; }
   if (t.closest('.sila') && silaClick(e, s)) return true;
@@ -226,6 +231,7 @@ export function todayClick(e) {
   const rd = t.closest('[data-read]'); if (rd) { const b = blockByKey(rd.dataset.read); openReader(b, s, { text: descText(b.d) || guidance(b), onWrite: b.ci ? () => { const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); } : null }); return true; }
   const cp = t.closest('[data-compass]'); if (cp) { openCompass(blockByKey(cp.dataset.compass), s); return true; }
   const ci = t.closest('[data-ci]'); if (ci) { const b = blockByKey(ci.dataset.ci); const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); return true; }
+  const gd = t.closest('[data-guide]'); if (gd) { const b = blockByKey(gd.dataset.guide); openGuide(familyOf(b), { onBegin: () => openTimer(b, s) }); return true; }
   const ks = t.closest('[data-kas]'); if (ks) { const b = blockByKey(ks.dataset.kas); openNote(notesForBlock(s, b.k)[0] || newNote(s, 'kasina', { title: b.name, block: b.k })); return true; }
   const sm = t.closest('[data-sermon]'); if (sm) { openNote(newNote(s, 'sermon', { block: sm.dataset.sermon })); return true; }
   return false;
@@ -320,7 +326,7 @@ const tagPill = tag => `<span class="tagp t-${esc(tag || 'free')}">${PI[tag] || 
 // ---------- sutta references in notes → the Library ----------
 const PFX = { dn: 'dn', mn: 'mn', sn: 'sn', an: 'an', snp: 'snp', khp: 'kp', kp: 'kp', dhp: 'dhp', ud: 'ud', iti: 'iti', thig: 'thig', thag: 'thag' };
 let LIBIX = null, LIBIX_P = null;
-const libIx = () => LIBIX || (LIBIX_P || (LIBIX_P = libraryIndex().then(ix => { LIBIX = ix; renderPotha(); return ix; }).catch(() => null)), null);
+const libIx = () => LIBIX || (LIBIX_P || (LIBIX_P = libraryIndex().then(ix => { LIBIX = ix; renderPotha(); try { renderToday(); renderRubric(); } catch (_) {} return ix; }).catch(() => null)), null);
 function refsOf(text) {
   const ix = libIx(); if (!ix || !text) return [];
   const ids = Object.keys(ix.suttas), out = new Map();
@@ -330,6 +336,31 @@ function refsOf(text) {
     if (id && ix.suttas[id] && !out.has(id)) out.set(id, `${m[1].toUpperCase() === 'KHP' ? 'Khp' : m[1]} ${n}`);
   }
   return [...out].map(([id, label]) => ({ id, label, title: ix.suttas[id].title }));
+}
+// Every sutta reference in running text becomes a link: into the Library when the text is there,
+// otherwise to SuttaCentral, marked as coming to the Library.
+const REF_RE = /\b(DN|MN|SN|AN|Snp|Khp|Kp|Dhp|Ud|Iti|Thig|Thag)\s?(\d+(?:\.\d+){0,2})\b/g;
+function refTarget(code, n) {
+  const ix = libIx(); if (!ix) return null;
+  const c = PFX[code.toLowerCase()]; let id = c + n;
+  if (c === 'dhp') { const v = parseInt(n, 10); id = Object.keys(ix.suttas).find(x => { const r = x.match(/^dhp(\d+)-(\d+)$/); return r && v >= +r[1] && v <= +r[2]; }) || id; }
+  return ix.suttas[id] ? { href: '#library/' + id, title: ix.suttas[id].title, inLib: true } : { href: 'https://suttacentral.net/' + id + '/en/sujato', title: 'Opens on SuttaCentral. Coming to the Library.', inLib: false };
+}
+export function linkRefs(root) {
+  if (!root || !libIx()) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('a, button, input, textarea, [contenteditable], .no-refs') ? NodeFilter.FILTER_REJECT : (REF_RE.lastIndex = 0, REF_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    const txt = node.nodeValue, frag = document.createDocumentFragment(); let last = 0; REF_RE.lastIndex = 0; let m;
+    while ((m = REF_RE.exec(txt))) {
+      const t = refTarget(m[1], m[2]); if (!t) continue;
+      frag.append(txt.slice(last, m.index));
+      const a = document.createElement('a'); a.className = 'reflink' + (t.inLib ? '' : ' ext'); a.href = t.href; a.title = t.title; a.textContent = m[0];
+      if (!t.inLib) { a.target = '_blank'; a.rel = 'noopener'; }
+      frag.append(a); last = m.index + m[0].length;
+    }
+    frag.append(txt.slice(last)); node.replaceWith(frag);
+  }
 }
 const refChips = (text, cls = '') => { const r = refsOf(text); return r.length ? `<div class="refs ${cls}">${r.map(x => `<a class="refchip" href="#library/${x.id}" title="${esc(x.title)}"><svg viewBox="0 0 24 24" class="ico" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg><span>${esc(x.label)}</span><small>${esc(x.title)}</small></a>`).join('')}</div>` : ''; };
 function noteCard(n) {
@@ -433,7 +464,7 @@ function openMeritBook() {
 async function buildBook(yr) {
   const list = wallDays('').filter(x => x.d.startsWith(yr)), asc = [...list].reverse();
   const merits = x => { const a = []; if (x.ticks) a.push(`${x.ticks} ${x.ticks === 1 ? 'practice' : 'practices'} kept`); const ss = silaState(x.d); if (ss !== 'none') a.push(ss === 'kept' ? 'sīla kept' : 'sīla mended (' + silaLine(x.d).split(' · ').slice(2).join(', ') + ')'); if (x.visit.ruwan) a.push('Ruwanwelisaya'); for (const t of (x.visit.temples || [])) a.push(t); if (x.pros) a.push(`${x.pros} prostrations`); if (x.u) a.push(x.u.label); for (const z of deedsOf(x.d)) a.push(z.title); return a; };
-  let h = `<section class="pb-cover"><p class="pb-kicker">Pin Potha</p><h1>${yr}</h1><div class="pb-lotus">${mandala(list)}</div><p class="pb-tot">${wallTotals(list)}</p><p class="pb-colo">Made by the founder with Claude, an AI model by Anthropic, using Claude Code. May all beings share in whatever good it does.</p></section>`;
+  let h = `<section class="pb-cover"><p class="pb-kicker">Book of Merit</p><h1>${yr}</h1><div class="pb-lotus">${mandala(list)}</div><p class="pb-tot">${wallTotals(list)}</p><p class="pb-colo">Made by the founder with Claude, an AI model by Anthropic, using Claude Code. May all beings share in whatever good it does.</p></section>`;
   let mon = '';
   for (const x of asc) {
     const k = x.d.slice(0, 7);
@@ -631,16 +662,18 @@ export function pothaClick(e) {
 const tier = t => t === 's' ? '<span class="tier s">Sutta</span>' : t === 'c' ? '<span class="tier c">Commentary</span>' : '';
 export function renderRubric() {
   const mine = S.cards.length ? `<div class="sec"><h2>Your skills</h2><span>${S.cards.length}</span></div><div class="rub">${S.cards.map(c => `<button class="rcard" data-card="${esc(c.id)}"><small>${esc(c.door || 'Skill')}</small><b>${esc(c.t)}</b><span>${esc(c.s || '')}</span></button>`).join('')}</div>` : '';
-  $('#r-body').innerHTML = RUBRIC.map(x => `<div class="sec"><h2>${esc(x.title)}</h2><span>${x.cards.length}</span></div><div class="rub">${x.cards.map(c => `<button class="rcard" data-card="${esc(c.id)}"><small>${esc(c.k)} ${tier(c.tier)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></button>`).join('')}</div>`).join('') + mine;
+  $('#r-body').innerHTML = RUBRIC.map(x => `<div class="sec"><h2>${esc(x.title)}</h2><span>${x.cards.length}</span></div><div class="rub">${x.cards.map(c => `<div class="rcard" role="button" tabindex="0" data-card="${esc(c.id)}"><small>${esc(c.k)} ${tier(c.tier)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join('')}</div>`).join('') + mine;
+  linkRefs($('#r-body'));
 }
 export const findCard = id => { for (const x of RUBRIC) { const c = x.cards.find(c => c.id === id); if (c) return c; } return S.cards.find(c => c.id === id); };
 export function openCard(c) {
   const li = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; const own = S.cards.includes(c);
-  sheet(c.t, `<div class="prose">${c.k && c.k !== c.t ? `<p class="pali big">${esc(c.k)}</p>` : ''}${c.def ? `<p>${esc(c.def)}</p>` : ''}${c.dont?.length ? `<h4>Don't</h4>${li(c.dont)}` : ''}${c.do?.length ? `<h4>Do</h4>${li(c.do)}` : ''}${c.best?.length ? `<h4>Best practice</h4>${li(c.best)}` : ''}${c.anis ? `<h4>Anisansa</h4><p>${esc(c.anis)}</p>` : ''}${c.mine ? `<h4>Your notes</h4><p style="white-space:pre-line">${esc(c.mine)}</p>` : ''}<p class="src">Source: ${esc(c.s || '')} ${tier(c.tier)}</p>${own ? `<button class="btn sm ghost danger" data-delcard="${esc(c.id)}">Remove this skill</button>` : ''}</div>`);
+  const sb = sheet(c.t, `<div class="prose">${c.k && c.k !== c.t ? `<p class="pali big">${esc(c.k)}</p>` : ''}${c.def ? `<p>${esc(c.def)}</p>` : ''}${c.dont?.length ? `<h4>Don't</h4>${li(c.dont)}` : ''}${c.do?.length ? `<h4>Do</h4>${li(c.do)}` : ''}${c.best?.length ? `<h4>Best practice</h4>${li(c.best)}` : ''}${c.anis ? `<h4>Anisansa</h4><p>${esc(c.anis)}</p>` : ''}${c.mine ? `<h4>Your notes</h4><p style="white-space:pre-line">${esc(c.mine)}</p>` : ''}<p class="src">Source: ${esc(c.s || '')} ${tier(c.tier)}</p>${own ? `<button class="btn sm ghost danger" data-delcard="${esc(c.id)}">Remove this skill</button>` : ''}</div>`);;
+  linkRefs(sb); sb.querySelectorAll('a.reflink').forEach(a => a.addEventListener('click', () => { if (!a.classList.contains('ext')) closeSheet(); }))
 }
 export function addSkill() {
   const b = sheet('Add a skill', `<label class="f">Name<input type="text" id="sk-t" placeholder="e.g. Patience in traffic"></label><label class="f">Door<select id="sk-d"><option>Body</option><option>Speech</option><option>Mind</option><option>Giving</option><option>Meditation</option><option>Household</option></select></label><label class="f">Do (one per line)<textarea id="sk-do" rows="3"></textarea></label><label class="f">Don't (one per line)<textarea id="sk-dont" rows="3"></textarea></label><label class="f">Source<input type="text" id="sk-s" placeholder="e.g. MN 21, or a teacher's talk"></label><label class="f">Anisansa<textarea id="sk-a" rows="2"></textarea></label><label class="f">Your notes<textarea id="sk-m" rows="3"></textarea></label><button class="btn" id="sk-save">Save skill</button>`);
-  b.querySelector('#sk-save').onclick = () => { const t = $('#sk-t').value.trim(); if (!t) return toast('Give the skill a name'); const L = v => v.split('\n').map(x => x.trim()).filter(Boolean); saveCards([...S.cards, { id: uid('c'), t, k: t, door: $('#sk-d').value, do: L($('#sk-do').value), dont: L($('#sk-dont').value), s: $('#sk-s').value.trim(), anis: $('#sk-a').value.trim(), mine: $('#sk-m').value.trim() }]); closeSheet(); renderRubric(); toast('Skill added to the Rubric'); };
+  b.querySelector('#sk-save').onclick = () => { const t = $('#sk-t').value.trim(); if (!t) return toast('Give the skill a name'); const L = v => v.split('\n').map(x => x.trim()).filter(Boolean); saveCards([...S.cards, { id: uid('c'), t, k: t, door: $('#sk-d').value, do: L($('#sk-do').value), dont: L($('#sk-dont').value), s: $('#sk-s').value.trim(), anis: $('#sk-a').value.trim(), mine: $('#sk-m').value.trim() }]); closeSheet(); renderRubric(); toast('Skill added to Practice'); };
 }
 
 // ======================= SETTINGS =======================
@@ -648,6 +681,7 @@ export function openSettings() {
   const sy = S.sync; const st = { local: 'This device only', paused: 'Resting · resumes on your next tap', auth: 'Disconnected', syncing: 'Syncing…', ok: 'Synced', error: 'Sync error' }[sy.state] || sy.state;
   const tzs = ['Asia/Colombo', 'Europe/London', 'Asia/Dubai', 'Asia/Singapore', 'America/New_York'];
   const b = sheet('Settings', `
+    <section class="set abt"><div class="ab-rows"><button data-about="about"><b>About The Path</b><span>Giving, virtue and meditation, and what it will never be</span></button><button data-about="how"><b>How to use it</b><span>Every part of the app, step by step</span></button><button data-about="coming"><b>What's coming</b><span>The meditations tab, Ask the Sangha, the Wall and more</span></button></div></section>
     <section class="set"><h3>Google</h3>
       <p class="kv"><span>Status</span><b>${esc(st)}${sy.at ? ' · ' + fmtStamp(sy.at) : ''}</b></p>${sy.msg && sy.state !== 'ok' ? `<p class="mini">${esc(sy.msg)}</p>` : ''}
       <div class="row-actions">${google_ready() ? `<button class="btn sm" data-act="sync">Sync now</button><button class="btn sm ghost" data-act="resync">Resync Calendar</button><button class="btn sm ghost" data-act="signout">Sign out</button>` : `<button class="btn sm" data-act="connect" ${clientId() ? '' : 'disabled'}>Connect Google</button>`}</div>
@@ -673,6 +707,7 @@ export function openSettings() {
       <div class="colo"><img src="icons/icon-192.png" alt="" width="72" height="72"><p class="colo-t">This merit book was made by the founder with Claude, an AI model by Anthropic, using Claude Code.<span>Anuradhapura, 2026.</span><span class="colo-w">May all beings share in whatever good it does.</span></p></div>
       <p class="mini">The Path · ${esc(CONFIG.version)}. Built with Claude Code. Made with care for lay practitioners of the Theravāda.</p>
       <p class="mini">Texts: Buddha Jayanti Tipiṭaka (tipitaka.lk, CC BY-ND 4.0, reproduced unaltered), pitaka.lk modern Sinhala, Bhikkhu Sujato's translations and the Mahāsaṅgīti Pali (SuttaCentral, CC0).</p></section>`);
+  b.querySelectorAll('[data-about]').forEach(x => x.onclick = () => import('./about.js').then(m => m.openAbout(x.dataset.about)));
   b.querySelector('#st-cid').onchange = e => saveSettings({ clientId: e.target.value.trim() });
   b.querySelector('#st-cal').onchange = e => saveSettings({ calId: e.target.value.trim() });
   b.querySelector('#st-tz').onchange = e => { saveSettings({ tz: e.target.value }); V.date = today(); render(); };

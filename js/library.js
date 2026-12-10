@@ -31,7 +31,7 @@ function home(el) {
   const bm = S.settings.bookmarks || []; const last = JSON.parse(localStorage.getItem('tp.last') || 'null');
   const E = IDX.essays;
   el.innerHTML = `
-  <header class="lib-hero"><h1>Library</h1><p class="si">ගිහි විනය · The Buddha's teaching for lay life, and the way of meditation</p></header>
+  <header class="lib-hero"><h1>Library</h1><p class="si">ගිහි විනය · Lord Buddha's teaching for lay life, and the way of meditation</p></header>
   <div class="pad"><input type="search" id="l-q" class="search" placeholder="Search: debt, marriage, grief, kasiṇa, kings…"></div>
   <div id="l-res"></div>
   <div id="l-main">

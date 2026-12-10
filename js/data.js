@@ -54,7 +54,7 @@ const G = [
   [/anapana|ānāpāna/i, 'Know the breath as it is: long or short, coming in, going out. When the mind wanders, return gently. Let one session run long when the day allows.'],
   [/reading/i, 'Read slowly. Afterwards, pause for a few minutes: how does this apply to today? The Library is a good place to begin.'],
   [/listening|bana/i, 'Listen to a Dhamma talk with full attention. The pin potha is ready for notes.'],
-  [/buddhanussati|buddhānussati|arahang/i, 'Recollect the qualities of the Buddha: Itipi so bhagavā arahaṃ sammāsambuddho… The counter keeps the rounds.'],
+  [/buddhanussati|buddhānussati|arahang/i, 'Recollect the qualities of Lord Buddha: Itipi so bhagavā arahaṃ sammāsambuddho… The counter keeps the rounds.'],
   [/maranussati|maraṇasati|death/i, 'Reflect that death may come tonight (AN 6.20). Is there an unwholesome quality not yet abandoned? Turn to it with urgency, as one would to a fire.'],
 ];
 export const guidance = b => { const t = b.title || ''; const hit = G.find(([re]) => re.test(t)); return hit ? hit[1] : (b.d || ''); };
@@ -67,7 +67,7 @@ export const FAMILIES = {
 export function familyOf(b) {
   const t = (b.title || '').toLowerCase();
   if (/pansil|precept|sil\b/.test(t)) return 'precepts';
-  if (/worship|vandana|buddhanussati|pooja|pūjā/.test(t)) return 'worship';
+  if (/worship|vandana|buddh[aā]nussati|pooja|pūjā/.test(t)) return 'worship';
   if (/maithree|mett|karaneeya|karaṇīya/.test(t)) return 'metta';
   if (/anapana|ānāpāna/.test(t)) return 'anapana';
   if (/kasina/.test(t)) return 'kasina';

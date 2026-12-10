@@ -756,3 +756,112 @@ body.fabmini .fab .fl{max-width:0;opacity:0}
 @media (max-width:380px){.ne-tb .ib2{width:30px}}
 /* the nav reads cleanly over busy content */
 nav.tabs{background:light-dark(rgba(255,255,255,.92),rgba(28,22,38,.86))}
+
+/* ---------- v2.7: guided meditation ---------- */
+.sheet .pn.guidesheet{max-height:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column}
+.sheet .pn.guidesheet #s-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.guide{flex:1;display:flex;flex-direction:column;max-width:520px;width:100%;margin:0 auto}
+.g-parts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 6px}
+.g-parts button{border:0;background:none;padding:6px 0 0;cursor:pointer;color:var(--mu);font:500 11.5px Inter,system-ui,sans-serif;text-align:left;display:flex;flex-direction:column;gap:6px;min-width:0}
+.g-parts button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-parts button.on{color:var(--gold)}
+.g-parts i{display:block;height:3px;border-radius:3px;background:var(--ln);position:relative;overflow:hidden}
+.g-parts i::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;transform:scaleX(var(--f,0));transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.g-parts button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.g-stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 2px 16px;border-radius:26px;transition:background .5s}
+.g-stage.in .g-vis,.g-stage.in .g-text{animation:gin .55s cubic-bezier(.2,.7,.2,1) both}
+.g-stage.in .g-text{animation-delay:.06s}
+.g-stage.bwd.in .g-vis,.g-stage.bwd.in .g-text{animation-name:gback}
+@keyframes gin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes gback{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.g-vis{width:min(52vw,210px);aspect-ratio:1;margin:8px 0 4px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,var(--goldbg) 0%,transparent 68%)}
+.g-vis svg{width:100%;height:100%;overflow:visible}
+.g-stage.dark{background:radial-gradient(ellipse at 50% 22%,#2a2236 0%,#16111d 62%);color:#f2ecf7}
+.g-stage.dark .g-vis{background:none}
+.g-stage.dark .g-text p,.g-stage.dark .g-text small{color:rgba(242,236,247,.78)}
+.g-stage.dark .g-text h3{color:#fff}.g-stage.dark .g-pali{color:#f3d697}
+.g-stage.dark .g-resolve{background:rgba(243,214,151,.1);border-color:rgba(243,214,151,.3);color:#fff}
+.g-stage.dark .g-resolve span,.g-stage.dark .g-resolve small{color:rgba(243,214,151,.85)}
+.g-line{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.g-text{width:100%;padding:0 10px;text-align:center}
+.g-text small{display:block;font:500 12px Inter,system-ui,sans-serif;color:var(--mu);margin-bottom:6px}
+.g-text h3{font:300 30px/1.15 "Noto Serif Display","Noto Serif",Georgia,serif;margin:0;color:var(--ink)}
+.g-pali{display:block;font:italic 400 16px "Noto Serif",Georgia,serif;color:var(--gold);margin-top:4px}
+.g-text p{font:400 16.5px/1.6 "Noto Serif",Georgia,serif;color:var(--ink2);margin:12px auto 0;max-width:34ch}
+.g-aside{font-size:14.5px!important;font-style:italic;color:var(--mu)!important;border-top:1px solid var(--ln);padding-top:12px}
+.g-resolve{margin:16px auto 0;max-width:32ch;padding:14px 16px;border-radius:18px;border:1px solid var(--goldbg);background:light-dark(#fbf5e6,rgba(243,214,151,.08));font:italic 400 16.5px/1.5 "Noto Serif",Georgia,serif;color:var(--ink)}
+.g-resolve span{display:block;font:500 11.5px Inter,system-ui,sans-serif;font-style:normal;color:var(--gold);margin-bottom:6px}
+.g-resolve small{display:block;font:400 12.5px Inter,system-ui,sans-serif;font-style:normal;color:var(--mu);margin-top:6px}
+.g-key{font:500 14px/1.5 Inter,system-ui,sans-serif!important;color:var(--gold)!important}
+.g-credit{font:400 12.5px/1.5 Inter,system-ui,sans-serif!important;color:var(--mu)!important;margin-top:22px!important}
+.g-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,var(--bg) 26%)}
+.g-foot .btn{flex:1 1 0;min-height:52px;font-size:15.5px}
+.g-foot .btn.ghost:disabled{opacity:.35}
+.btn.sm.guidebtn{background:var(--goldbg);color:var(--gold)}
+/* motion inside the drawings */
+.g-breathe{transform-origin:100px 100px;animation:gbr 10s ease-in-out infinite}
+@keyframes gbr{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+.g-ring{transform-origin:100px 100px;animation:gbr 10s ease-in-out infinite}
+.g-pulse{animation:gpl 3s ease-in-out infinite}
+@keyframes gpl{0%,100%{opacity:.2}50%{opacity:1}}
+.g-glow{fill:var(--gold);stroke:none;animation:gpl 3s ease-in-out infinite}
+.g-alt{fill:var(--gold);stroke:none;opacity:.2}
+.g-alt.a{animation:galt 8s ease-in-out infinite}.g-alt.b{animation:galt 8s ease-in-out 4s infinite}
+.g-flow{opacity:.15}.g-flow.a{animation:galt 8s ease-in-out infinite}.g-flow.b{animation:galt 8s ease-in-out 4s infinite}
+@keyframes galt{0%,100%{opacity:.18}25%{opacity:1}50%{opacity:.18}}
+.g-draw{stroke-dasharray:200;stroke-dashoffset:200;animation:gdraw 6s ease-in-out infinite}
+.g-draw.s{animation-delay:3s}
+@keyframes gdraw{0%{stroke-dashoffset:200}40%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-200}}
+.g-seq{fill:var(--gold);stroke:none;opacity:.2;animation:gseq 6s ease-in-out infinite}
+.g-seq.s2{animation-delay:1s}.g-seq.s3{animation-delay:2s}
+@keyframes gseq{0%,100%{opacity:.2}15%,45%{opacity:1}}
+.g-cap{font:400 11px Inter,system-ui,sans-serif;fill:var(--mu);stroke:none;text-anchor:middle}
+.g-cap.j{font:italic 400 12px "Noto Serif",Georgia,serif;fill:#f3d697}
+.g-cloud{transform-origin:100px 100px;animation:gcl 12s ease-in-out infinite}
+@keyframes gcl{0%,100%{transform:scale(.92) rotate(0)}50%{transform:scale(1.04) rotate(8deg)}}
+.g-count{display:grid;gap:8px;justify-items:center;font:300 30px/1 "Noto Serif Display",Georgia,serif;color:var(--gold)}
+.g-count .row{display:flex;gap:16px}
+.g-count span{opacity:.2;animation:gseq 9s ease-in-out infinite}
+.g-count .in span:nth-child(2){animation-delay:.6s}.g-count .in span:nth-child(3){animation-delay:1.2s}
+.g-count .out span:nth-child(1){animation-delay:2.4s}.g-count .out span:nth-child(2){animation-delay:3s}.g-count .out span:nth-child(3){animation-delay:3.6s}
+.g-count .next span:nth-child(1){animation-delay:4.8s}.g-count .next span:nth-child(2){animation-delay:5.4s}.g-count .next span:nth-child(3){animation-delay:6s}
+.g-count small{font:400 12px Inter,system-ui,sans-serif;color:var(--mu)}
+.g-words{display:grid;place-items:center;font:italic 300 34px "Noto Serif Display",Georgia,serif;color:var(--gold)}
+.g-words span{grid-area:1/1;opacity:0;animation:gwd 10s ease-in-out infinite}
+.g-words .w2{animation-delay:5s}
+@keyframes gwd{0%,100%{opacity:0;transform:translateY(6px)}12%,38%{opacity:1;transform:none}50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.g-stage.in .g-vis,.g-stage.in .g-text,.g-breathe,.g-ring,.g-pulse,.g-glow,.g-alt,.g-flow,.g-draw,.g-seq,.g-cloud,.g-count span,.g-words span{animation:none!important;opacity:1;stroke-dashoffset:0}.g-words .w2{display:none}}
+/* Book of Merit heading with its Sinhala name */
+.si-sub{display:block;font:400 15px "Noto Serif Sinhala","Noto Serif",serif;color:var(--mu);margin-top:4px;letter-spacing:0}
+/* references in running text: a quiet gold link; outside the Library, a small arrow */
+a.reflink{color:var(--gold);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap;position:relative;z-index:1}
+a.reflink.ext::after{content:"↗";font-size:.8em;margin-left:1px;opacity:.7}
+.libq .src{display:inline-block;margin-top:2px;color:var(--gold)}
+div.rcard{cursor:pointer;text-align:left}
+div.rcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav.tabs a span{white-space:nowrap}
+@media (max-width:380px){nav.tabs a{font-size:9.8px}}
+/* About, How to use, What's coming */
+.ab-rows{display:grid;gap:8px}
+.ab-rows button{display:grid;gap:2px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--goldbg);background:light-dark(#fbf5e6,rgba(243,214,151,.07));cursor:pointer;font:inherit;color:var(--ink)}
+.ab-rows button b{font:500 15px Inter,system-ui,sans-serif}
+.ab-rows button span{font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:var(--mu)}
+.ab-rows button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.about .ab-lede{font:300 22px/1.35 "Noto Serif Display","Noto Serif",Georgia,serif;color:var(--ink);margin:4px 0 6px}
+.ab-sec{padding:18px 0 4px;border-top:1px solid var(--ln);margin-top:14px}
+.ab-sec h3{font:400 20px/1.2 "Noto Serif Display","Noto Serif",Georgia,serif;margin:0 0 8px}
+.ab-sec ul{margin:0;padding-left:1.1em}.ab-sec li{margin:0 0 8px;line-height:1.55}
+.ab-map{margin:12px 0 0}.ab-map div{padding:10px 0;border-bottom:1px solid var(--ln)}.ab-map div:last-child{border:0}
+.ab-map dt{font:500 14.5px Inter,system-ui,sans-serif;color:var(--gold)}.ab-map dd{margin:2px 0 0;line-height:1.55}
+.ab-map i{font-style:normal;font:500 11px Inter,system-ui,sans-serif;color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:1px 7px}
+/* first-run welcome */
+.sheet .pn.welcomesheet{max-height:100%;height:100%;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.sheet .pn.welcomesheet #s-body{flex:1;display:flex}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:0 8px 40px;max-width:440px;margin:0 auto}
+.wl-mark{width:132px;height:132px}
+.wl-card{min-height:170px}
+.wl-card.in{animation:gin .55s cubic-bezier(.2,.7,.2,1) both}
+.wl-card h3{font:300 32px/1.15 "Noto Serif Display","Noto Serif",Georgia,serif;margin:0 0 12px}
+.wl-card p{font:400 17px/1.6 "Noto Serif",Georgia,serif;color:var(--ink2);margin:0 auto;max-width:30ch}
+.wl-dots{display:flex;gap:7px}.wl-dots i{width:7px;height:7px;border-radius:99px;background:var(--ln);transition:width .3s,background .3s}.wl-dots i.on{width:22px;background:var(--gold)}
+.welcome .btn{min-width:200px;min-height:52px;font-size:15.5px}

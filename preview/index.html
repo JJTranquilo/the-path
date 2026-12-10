@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Path: a preview for partners</title>
-<meta name="description" content="A free Theravāda practice app, made in Anuradhapura. A merit book, a day of practice and the Buddha's teachings to householders, in Pāli, Sinhala and English.">
+<meta name="description" content="A free Theravāda practice app. A book of merit, a day of practice and Lord Buddha's teachings to householders, in Pāli, Sinhala and English.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Path: a preview for partners">
-<meta property="og:description" content="The Buddha's advice for everyday life, and a quiet place to live it. Live in beta, and where it goes next.">
+<meta property="og:description" content="Lord Buddha's advice for everyday life, and a quiet place to live it. Live in beta, and where it goes next.">
 <meta property="og:image" content="https://jjtranquilo.github.io/the-path/preview/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -161,6 +161,28 @@ section{padding:72px 0 8px}
 .close h2{font-size:clamp(30px,8vw,44px)}
 .close p{max-width:36ch;margin:14px auto 26px;color:var(--ink2)}
 footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center}
+
+/* v2: the three foundations, the wall's names, Ask the Sangha, the never list */
+.map{margin:22px 0 0;border-top:1px solid var(--line)}
+.map div{padding:14px 0;border-bottom:1px solid var(--line)}
+.map dt{font:500 15px var(--sans);color:var(--gold)}
+.map dd{margin:3px 0 0;font:400 16px/1.6 var(--serif);color:var(--ink2)}
+.post .who{display:block;font:500 11.5px var(--sans);color:var(--gold);margin-bottom:3px}
+.guard{font:500 16px var(--sans);margin:18px 0 8px;color:var(--ink)}
+.ask{padding:44px 12px 0;background:var(--paper)}
+.ask h4{margin:0 0 10px;font:400 20px/1.2 var(--display);color:var(--ink)}
+.qcard{background:var(--card);border:1px solid var(--gold2);border-radius:16px;padding:10px 12px}
+.qcard small{display:block;font:500 10.5px var(--sans);color:var(--gold);margin-bottom:4px}
+.qcard p{margin:0;font:400 13px/1.45 var(--serif);color:var(--ink)}
+.taken{font:400 10.5px var(--sans);color:var(--mu);text-align:center;margin:8px 0}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 11px;margin-bottom:7px}
+.ans b{display:block;font:500 11.5px var(--sans);color:var(--ink)}
+.ans span{display:block;font:400 10px var(--sans);color:var(--mu);margin-bottom:4px}
+.ans p{margin:0;font:400 12px/1.4 var(--serif);color:var(--ink2)}
+.ans.dim{opacity:.55}
+.weekly{margin-top:8px;text-align:center;font:500 11px var(--sans);color:var(--gold);background:var(--goldbg);border-radius:99px;padding:6px 10px}
+.alsoh{margin:54px 0 0;font-size:26px}
+.also.never li{border-color:var(--goldbg)}
 </style>
 </head>
 <body>
@@ -168,21 +190,35 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
 <header class="open">
   <div class="mark" aria-hidden="true" id="mark"></div>
   <h1>The Path</h1>
-  <p class="lede">The Buddha's advice for everyday life, and a quiet place to live it.</p>
+  <p class="lede">Lord Buddha's advice for everyday life, and a quiet place to live it.</p>
   <div class="btns">
     <a class="btn gold" href="../">Open the app</a>
     <a class="btn line" href="#try">How to try it</a>
   </div>
-  <p class="status">A free Theravāda practice app, made in Anuradhapura. Live in beta on the web; iPhone and Android store versions are in preparation.</p>
+  <p class="status">A free Theravāda practice app. Live in beta on the web; App Store and Google Play versions coming soon.</p>
 </header>
 
 <section class="story">
   <div class="wrap">
-    <h2>A merit book for everyone</h2>
-    <p style="margin-top:22px">As the Mahāvaṃsa tells it, King Duṭugemuṇu lay dying within sight of the great stūpa he had begun, Ruwanwelisaya, and asked for his book of merits to be read to him: every gift and every act of service, one by one, so that his mind could rest on the good he had done.</p>
-    <p>The pin potha has been part of Sri Lankan Buddhist life ever since. The Path gives one to everyone, wherever they live.</p>
-    <p>Each day it holds a person's practice: the precepts, worship, meditation and reading. Through the day they add good deeds, each filed under one of the ten bases of merit the Buddha taught lay people. At night they share the merit with all beings, and the day becomes a lotus. Beside it sit the Buddha's own words to householders and kings, in Pāli, Sinhala and English.</p>
+    <h2>A book of merit for everyone</h2>
+    <p style="margin-top:22px">As the Mahāvaṃsa tells it, King Duṭugemuṇu lay dying within sight of the great stūpa he had begun building, Ruwanwelisaya, and asked for his book of merits to be read to him: every gift and every act of service, one by one, so that his mind could rest on the good he had done before he passed.</p>
+    <p>The pin potha has been part of Sri Lankan Buddhist life ever since. The Path gives one to everyone, wherever they live. It is built around the real rhythm of Theravāda lay practice, rather than a generic habit tracker dressed in Buddhist imagery.</p>
+    <p>Each day it holds a person's practice: the precepts, worship, meditation and reading. Through the day they add good deeds, each filed under one of the ten bases of merit Lord Buddha taught lay people. At night they share the merit with all beings, and the day becomes a lotus. Beside it sit Lord Buddha's own words to householders and kings, in Pāli, Sinhala and English.</p>
     <p>There are no streaks, scores or leaderboards. A precept that slips and is retaken still counts as kept. Nothing ever wilts.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Giving, virtue and meditation</h2>
+    <p class="lede" style="margin-top:14px">Lord Buddha taught lay people three grounds for making merit: dāna, sīla and bhāvanā. The Path maps them cleanly, and each part of it has one task.</p>
+    <dl class="map">
+      <div><dt>Today</dt><dd>holds the day's practice: the precepts kept, the worship, the sit, the reading, the good deeds.</dd></div>
+      <div><dt>The Book of Merit</dt><dd>remembers all of it, across the ten bases of merit, so the mind can always return to the good that has been done.</dd></div>
+      <div><dt>The Calendar</dt><dd>shows what is coming: Poya and uposatha days, and the week's practices.</dd></div>
+      <div><dt>The Wall</dt><dd>will be a place to rejoice in one another's good deeds, and rejoicing is a merit of its own.</dd></div>
+      <div><dt>The Library</dt><dd>is Lord Buddha's own words, unaltered.</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -192,21 +228,23 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <p class="lede" style="margin-top:14px">Everything on this strip is built and working in the app now.</p>
   </div>
   <div class="reel" tabindex="0" aria-label="Screens from the app">
-    <figure class="shot"><div class="phone"><img src="shots/today.jpg" alt="Today: the day of practice under a photograph of Ruwanwelisaya" loading="lazy"></div><figcaption><b>The day of practice</b>Precepts, worship, meditation and reading, synced with Google Calendar.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/today.jpg" alt="Today: the day of practice under a photograph of Ruwanwelisaya" loading="lazy"></div><figcaption><b>The day of practice</b>Precepts, worship, meditation, dāna, listening and reading, synced with Google Calendar.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/today-list.jpg" alt="The day's practices with times and ticks" loading="lazy"></div><figcaption><b>Gentle by design</b>Tick what was kept. What wasn't simply closes at night, with no guilt carried over.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/guide.jpg" alt="A card from the guided ānāpānasati meditation" loading="lazy"></div><figcaption><b>Ānāpānasati, guided</b>Step by step, from posture to the first jhāna, in the words of a living teaching lineage.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/deed.jpg" alt="Adding a good deed under the ten bases of merit" loading="lazy"></div><figcaption><b>The ten bases of merit</b>Giving, virtue, meditation, reverence, service, sharing merit, rejoicing, listening, teaching and right view.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/close.jpg" alt="Closing the day by sharing merit, with the Pāli verses" loading="lazy"></div><figcaption><b>Close the day</b>Each night, the merit is shared with all beings, with the traditional Pāli verses.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="shots/wall.jpg" alt="The pin potha: a spiral of lotuses, one for each day" loading="lazy"></div><figcaption><b>The pin potha</b>Every day becomes a lotus: white for a day at Ruwanwelisaya, blue for another temple. A year can be printed as a book.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/wall.jpg" alt="The Book of Merit: a spiral of lotuses, one for each day" loading="lazy"></div><figcaption><b>The Book of Merit</b>Every day becomes a lotus: white for a day at Ruwanwelisaya, blue for another temple. A year can be printed as a book.</figcaption></figure>
     <figure class="shot"><div class="phone"><img src="shots/week.jpg" alt="The week's balance lotus across the ten bases" loading="lazy"></div><figcaption><b>A balance, not a score</b>The week as a lotus. Quiet petals stay pale; nothing ever turns red.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="shots/library.jpg" alt="The Library of the Buddha's teachings for lay life" loading="lazy"></div><figcaption><b>The Library</b>237 discourses on money, work, family, grief and leadership, with the Dhammapada and the meditation texts.</figcaption></figure>
-    <figure class="shot"><div class="phone"><img src="shots/sutta.jpg" alt="A discourse with study notes" loading="lazy"></div><figcaption><b>The source, unaltered</b>The Buddha Jayanti Tipiṭaka in Pāli and Sinhala, Bhikkhu Sujato's English beside it, and short study notes.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/practice.jpg" alt="Practice: body, speech and mind, with links into the discourses" loading="lazy"></div><figcaption><b>Practice</b>A quick guide to body, speech and mind. Every reference opens the discourse behind it.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/library.jpg" alt="The Library of Lord Buddha's teachings for lay life" loading="lazy"></div><figcaption><b>The Library</b>237 discourses on money, work, family, grief and leadership, with the Dhammapada and the meditation texts.</figcaption></figure>
+    <figure class="shot"><div class="phone"><img src="shots/sutta.jpg" alt="A discourse with study notes" loading="lazy"></div><figcaption><b>The source, unaltered</b>The Buddha Jayanti Tipiṭaka in Pāli and Sinhala, Bhikkhu Sujato's English beside it, and short study notes, including where a well-known story comes from the commentaries rather than the discourses.</figcaption></figure>
   </div>
   <div class="wrap">
     <p class="small reelnote">The screens show a sample year of entries. Swipe for more.</p>
     <div class="facts">
-      <div><b>237</b><span>of the Buddha's discourses, in Pāli, Sinhala and English</span></div>
+      <div><b>237</b><span>of Lord Buddha's discourses, in Pāli, Sinhala and English</span></div>
       <div><b>10</b><span>bases of merit, not minutes of meditation</span></div>
-      <div><b>Free</b><span>forever: the Library, the merit book, the scheduler and the calendar</span></div>
+      <div><b>Free</b><span>forever: the Library, the Book of Merit, the scheduler and the calendar</span></div>
       <div><b>Private</b><span>notes and photos stay in each person's own Google Drive</span></div>
     </div>
   </div>
@@ -223,32 +261,35 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <div class="tour">
       <h3>A two-minute tour</h3>
       <ol>
-        <li>On <b>Today</b>, tick Pansil, then tap the gold <b>Good deed</b> button and add a gift. It files itself under Giving.</li>
+        <li>On <b>Today</b>, tick Pansil, then tap the gold <b>Good deed</b> button and add a good thing done today. It files itself under the right base of merit.</li>
+        <li>Open <b>Ānāpānasati</b> on Today and tap <b>Guided steps</b>.</li>
         <li>Tap the small floating lotus near the top to see the week's balance across the ten bases. In the evening, <b>Close the day</b> appears for sharing the merit.</li>
-        <li>Open <b>Pin Potha</b>. Today's lotus is the first in the spiral.</li>
-        <li>Open the <b>Library</b> and try AN 4.55, on how a couple can stay together in this life and the next, or DN 31, the Buddha's advice for family, friends, teachers and employers.</li>
+        <li>Open the <b>Book of Merit</b>. Today's lotus is the first in the spiral.</li>
+        <li>Open the <b>Library</b> and try AN 4.55, on how a couple can stay together in this life and the next, or DN 31, Lord Buddha's advice for family, friends, teachers and employers.</li>
         <li>On Today, tap the clock for <b>Tools</b>, then the compass, and turn to face Ruwanwelisaya from wherever you are.</li>
       </ol>
+      <p class="small" style="margin:4px 0 12px">How to use it, and everything that's coming, are also inside the app, under Settings.</p>
     </div>
   </div>
 </section>
 
-<section class="next">
+<section class="next" id="next">
   <div class="wrap">
     <h2>Where it goes next</h2>
-    <p class="lede" style="margin-top:14px">Today it's personal practice. Next, it's the Theravāda world practising together. These are designs for what comes next, shown with sample content. None of it is live yet.</p>
+    <p class="lede" style="margin-top:14px">Today it's personal practice. Next, it's the Theravāda world practising together.</p>
+    <p class="small">These are designs for what comes next, shown with sample content. None of it is live yet.</p>
 
     <div class="concept">
       <div class="cphone live" aria-label="Concept: a view of Ruwanwelisaya">
         <div class="img"></div>
         <span class="tag">Concept preview</span>
         <div class="top"><b>Ruwanwelisaya</b><span id="lk-time">Anuradhapura</span></div>
-        <div class="views"><span class="on">The dome</span><span>The terrace</span><span>The Bodhi</span></div>
+        <div class="views"><span class="on">The dome</span><span>The terrace</span><span>The west</span></div>
         <div class="bar"><div><b>Evening worship</b>Worship alongside the devotees at the stūpa</div><i>Offer a lamp</i></div>
       </div>
       <div class="ctext">
         <h3>The sacred sites, from anywhere</h3>
-        <p>Quiet, continuous views of Ruwanwelisaya and other sacred sites, offered only with the trustees' blessing. For the grandmother in Toronto, the student in Melbourne, the devotee in Bangkok who has read about the relics enshrined at Anuradhapura and never seen the dome.</p>
+        <p>Quiet, continuous views of Ruwanwelisaya and other sacred sites such as Sri Maha Bodhi, the Dalada Maligawa and the Solosmasthāna, offered with the trustees' blessing. For the grandmother in Toronto, the student in Melbourne, the devotee in Bangkok who has only read about the relics enshrined at Anuradhapura, and the family abroad who haven't seen the dome in years.</p>
         <ul>
           <li>Live views and the evening worship, as a Pro upgrade: something people would otherwise travel for.</li>
           <li>Site histories: how the stūpa was built and what it holds.</li>
@@ -285,33 +326,71 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     </div>
 
     <div class="concept">
-      <div class="cphone" aria-label="Concept: the Sādhu wall of good deeds">
+      <div class="cphone" aria-label="Concept: the wall of good deeds">
         <span class="tag">Concept preview · example posts</span>
         <div class="wall">
-          <div class="count"><b id="sadhu-total">1,240</b><span>Sādhu said today, around the world</span></div>
-          <div class="post"><div class="pimg" style="background-image:url(../img/sky/bodhi.jpg)"></div><div class="pb"><p>Offered lamps at Sri Maha Bodhi on the full moon.</p><div class="meta"><span>Anuradhapura</span><button class="sadhu" type="button" data-n="214"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 214</span></button></div></div></div>
-          <div class="post"><div class="pb"><p>Gave dāna at a village temple in memory of our grandmother.</p><div class="meta"><span>Matara</span><button class="sadhu" type="button" data-n="96"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 96</span></button></div></div></div>
-          <div class="post"><div class="pb"><p>Kept the eight precepts for the uposatha.</p><div class="meta"><span>Bangkok</span><button class="sadhu" type="button" data-n="57"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 57</span></button></div></div></div>
-          <div class="post"><div class="pb"><p>Read the Maṅgala Sutta with the children before school.</p><div class="meta"><span>Toronto</span><button class="sadhu" type="button" data-n="41"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 41</span></button></div></div></div>
+          <div class="count"><b id="sadhu-total">1,240</b><span>Sādhus today, around the world</span></div>
+          <div class="post"><div class="pimg" style="background-image:url(../img/sky/bodhi.jpg)"></div><div class="pb"><b class="who">Sanduni and Kasun</b><p>Offered lamps at Sri Maha Bodhi on the full moon.</p><div class="meta"><span>Anuradhapura</span><button class="sadhu" type="button" data-n="214"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 214</span></button></div></div></div>
+          <div class="post"><div class="pb"><b class="who">The Gunasekara family</b><p>Gave dāna at a village temple in memory of our grandmother.</p><div class="meta"><span>Matara</span><button class="sadhu" type="button" data-n="96"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 96</span></button></div></div></div>
+          <div class="post"><div class="pb"><b class="who">A devotee</b><p>Kept the eight precepts for the uposatha.</p><div class="meta"><span>Bangkok</span><button class="sadhu" type="button" data-n="57"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 57</span></button></div></div></div>
+          <div class="post"><div class="pb"><b class="who">Nadeesha</b><p>Read the Maṅgala Sutta with the children before school.</p><div class="meta"><span>Toronto</span><button class="sadhu" type="button" data-n="41"><svg viewBox="0 0 24 24"><path d="M12 20c-4-2-6-5-6-9 2 0 4 1 6 3 2-2 4-3 6-3 0 4-2 7-6 9z"/></svg><span>Sādhu 41</span></button></div></div></div>
         </div>
       </div>
       <div class="ctext">
         <h3>A wall of good deeds</h3>
-        <p>Anumodanā, rejoicing in another's goodness, is itself one of the ten bases of merit. The wall lets the Theravāda world do it together: people share a deed if they wish, and others answer with a Sādhu.</p>
+        <p>The wall is built as the opposite of the attention economy: a feed meant to quiet the mind, not capture it. No outrage, no comparison, no traps for attention. Just a calm place to rejoice in one another's good deeds.</p>
+        <p>Anumodanā, rejoicing in another's goodness, is itself one of the ten bases of merit. People share a deed by name, as a family, or simply as "a devotee", and others answer with a Sādhu. Friends and families can share one deed together, and it appears in each of their books of merit.</p>
+        <h4 class="guard">Guarding the tone, from the first day</h4>
         <ul>
-          <li>Only collective counts, never personal scores or rankings.</li>
-          <li>Sharing is always a choice; the merit book stays private.</li>
-          <li>Images from sacred sites around the world, and monasteries added by the community and independently verified.</li>
+          <li>Deeds are shared through simple prompts (what was done, where, with whom), so posts stay about the deed rather than the doer.</li>
+          <li>Dedicating merit to someone who is ill or has passed away has its own proper place, so the wall never becomes a board of requests.</li>
+          <li>No amounts, no personal totals, no rankings, no follower counts, no links and no fundraising.</li>
+          <li>Light human moderation and community reporting. Temples and monasteries are verified before they post.</li>
         </ul>
         <p class="small">Try the Sādhu buttons. They work on this page.</p>
       </div>
     </div>
 
+    <div class="concept flip">
+      <div class="cphone" aria-label="Concept: Ask the Sangha">
+        <span class="tag">Concept preview · sample</span>
+        <div class="ask">
+          <h4>Ask the Sangha</h4>
+          <div class="qcard"><small>From AN 4.55 · Nakula's parents</small><p>If only one of a couple is a Buddhist, how can they share the same faith and the same path?</p></div>
+          <div class="taken">Taken up by teachers in three countries</div>
+          <div class="ans"><b>A bhikkhu · Sri Lanka</b><span>Sri Lankan forest tradition</span><p>Lord Buddha's answer to the couple was four things held in common…</p></div>
+          <div class="ans"><b>A bhikkhunī · Australia</b><span>Western Theravāda</span><p>Begin with what is shared: generosity and virtue need no labels…</p></div>
+          <div class="ans dim"><b>A bhikkhu · Thailand</b><span>Thai Forest tradition</span><p>Answering…</p></div>
+          <div class="weekly">Chosen for this week's Dhamma talk</div>
+        </div>
+      </div>
+      <div class="ctext">
+        <h3>Ask the Sangha</h3>
+        <p>A question noted while reading, or after a sermon, goes out through a teachers' edition of the app to verified monastics around the world, and any of them can take it up. The asker sees several answers side by side, each with its teacher's tradition, so different emphases read as perspectives rather than contradictions. The questions that matter most are taken up in a weekly Dhamma talk that settles them for everyone.</p>
+        <ul>
+          <li>Ordained monastics only, bhikkhus and bhikkhunīs, each verified through their monastery.</li>
+          <li>No voting on teachers and no rankings. The asker can say "this helped me" and offer a Sādhu.</li>
+          <li>Simple factual questions can be answered first from the texts, with citations. Anything personal, any meditation difficulty and anything to do with the Vinaya goes straight to the Sangha.</li>
+          <li>Support goes as dāna to the monastery, never as payment for an answer.</li>
+        </ul>
+        <p class="small">In conversation with monasteries in Sri Lanka, Thailand and Australia.</p>
+      </div>
+    </div>
+
+    <h3 class="alsoh">Also on the way</h3>
     <ul class="also">
+      <li><b>A meditations tab.</b> Every meditation mapped like the Good deed sheet, each with a step-by-step guide like the one for ānāpānasati: mettā, buddhānussati, maraṇasati, asubha and walking. Audio and video guidance when the time is right, and, with consent, data from a fitness watch to show how a sit went, with guidance shaped by real research.</li>
+      <li><b>A recorder</b> for reflections, recitations and bana, saved straight into the Book of Merit.</li>
+      <li><b>Notes and questions from the Library,</b> kept with their passages and sent to Ask the Sangha.</li>
+      <li><b>Live and recorded Dhamma.</b> Livestreamed sermons with live translation. Meditation guidance by booked video call, and guidance on the Dhamma by in-app message. Recorded talks, each linked to the passages of the canon they explain.</li>
       <li><b>The whole Tipiṭaka, mapped.</b> Any sermon or note can link to its exact place in the canon.</li>
-      <li><b>Translations</b> into Thai and other Theravāda languages, from the open-licence Pāli and English.</li>
-      <li><b>Collective offerings</b> for Vesak and Kathina: a thousand people worldwide joining one flower or lamp pūjā.</li>
-      <li><b>iPhone and Android apps</b> in the stores, with the same data.</li>
+      <li><b>Languages, chosen at install.</b> English, Sinhala and Tamil first, then Thai and the other Theravāda languages, translated from the open-licence Pāli and English.</li>
+      <li><b>Collective offerings</b> for Vesak and Kathina: thousands of people worldwide joining one flower or lamp pūjā at a chosen place.</li>
+      <li><b>"Read my book of merit to me".</b> Good deeds read back aloud, for an elder, someone unwell, or the end of a day, as King Duṭugemuṇu asked. Recollecting one's own generosity and virtue are meditations Lord Buddha taught lay people.</li>
+      <li><b>Remembrance.</b> Reminders for the seven-day, three-month and yearly mataka dāna.</li>
+      <li><b>For families.</b> Jātaka stories and daham pasala lessons for children; large text and reading aloud for elders.</li>
+      <li><b>Pilgrimage.</b> Stays, transport and guides, in both directions.</li>
+      <li><b>The App Store and Google Play,</b> with the same data.</li>
     </ul>
   </div>
 </section>
@@ -321,25 +400,33 @@ footer{border-top:1px solid var(--line);padding:22px 22px 40px;text-align:center
     <h2>How it sustains itself</h2>
     <p class="lede" style="margin-top:14px">The Path is offered as a dhamma-dāna. It's built to last on services people already pay for in real life, never on the practice itself.</p>
     <dl class="rows">
-      <div><dt>Free forever</dt><dd>The Library, the merit book, the scheduler and the calendar never sit behind a paywall.</dd></div>
+      <div><dt>Free forever</dt><dd>The Library, the Book of Merit, the scheduler and the calendar never sit behind a paywall.</dd></div>
       <div><dt>Temple donations</dt><dd>Passed on in full and accounted for meticulously. The platform takes no cut.</dd></div>
       <div><dt>Pro</dt><dd>Views of the sacred sites and similar services that replace a real-world cost.</dd></div>
       <div><dt>Offerings and pilgrimage</dt><dd>A commission from vetted sellers and service providers. Devotees pay the market rate.</dd></div>
       <div><dt>Foundation donations</dt><dd>Separate from temple donations, clearly labelled, and opt-in only.</dd></div>
       <div><dt>Who it's for</dt><dd>Roughly 150 million Theravāda Buddhists in Sri Lanka, Thailand, Myanmar, Cambodia and Laos and across the diaspora, and anyone drawn to the tradition. Global from the first day.</dd></div>
     </dl>
+    <h3 class="alsoh">What it will never be</h3>
+    <ul class="also never">
+      <li>No astrology, yantras, charms or amulets. The Path holds to the Dhamma as found in the Tipiṭaka.</li>
+      <li>No streaks, scores or leaderboards, and no merit for sale.</li>
+      <li>No adverts, and no cut from what is given to temples.</li>
+      <li>Never a substitute for going to the temple in person.</li>
+    </ul>
   </div>
 </section>
 
 <section class="close">
   <img class="m" src="mark.svg" alt="">
   <h2>Practise. Remember. Rejoice.</h2>
-  <p>The Path is in beta and growing quickly. Thank you for taking the time to look.</p>
+  <p>The Path is in beta and is growing quickly. Thank you for taking the time to look.</p>
   <div class="btns"><a class="btn gold" href="../">Open the app</a></div>
 </section>
 
 <footer>
-  <p class="small">Made in Anuradhapura, 2026, with Claude Code. Concept screens show planned features with sample content. Texts: Buddha Jayanti Tipiṭaka (CC BY-ND), SuttaCentral Pāli and Bhikkhu Sujato's English (CC0).</p>
+  <p class="small">Inaugurated in 2026, with Claude Code. Concept screens show planned features with sample content.</p>
+  <p class="small">Texts: Buddha Jayanti Tipiṭaka (CC BY-ND), SuttaCentral Pāli and Bhikkhu Sujato's English (CC0).</p>
 </footer>
 
 <script>

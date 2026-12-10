@@ -18,7 +18,7 @@ export const BASES = [
   ['sila', 'Virtue', 'Sīla', 'Restraint of body and speech: the precepts, kept and mended.', sv('<path d="M12 3l7 3v5.2c0 4.6-3 7.8-7 9.8-4-2-7-5.2-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>'), [
     ['Held back a harsh word', ''], ['Told the truth when it cost something', ''], ['Honest in work and trade', ''], ['Guarded the senses', ''], ['Declined an intoxicant', ''], ['Spared a living being', 'Rescued, or let an insect or animal go.']], []],
   ['bhavana', 'Meditation', 'Bhāvanā', 'Developing the mind: calm, insight and the protective meditations.', sv('<circle cx="12" cy="6.5" r="2.4"/><path d="M12 9.5v4.5M8.5 12.5l3.5 1.5 3.5-1.5M4.5 19.5c1.8-3.4 13.2-3.4 15 0"/>'), [
-    ['An extra sit', ''], ['A long sit (30 minutes or more)', ''], ['Walking meditation', ''], ['Mettā for a difficult person', ''], ['Recollection of the Buddha', ''], ['A day of retreat', '']], []],
+    ['An extra sit', ''], ['A long sit (30 minutes or more)', ''], ['Walking meditation', ''], ['Mettā for a difficult person', ''], ['Recollection of Lord Buddha', ''], ['A day of retreat', '']], []],
   ['apacayana', 'Reverence', 'Apacāyana', 'Honouring what deserves honour: the Triple Gem, parents, teachers and elders.', sv('<path d="M12 2.8v2.4M10.6 5.2h2.8l.8 3.3H9.8zM5 19a7 7 0 0 1 14 0zM3 19.5h18M8.6 8.5h6.8"/>'), [
     ['Worshipped at a stupa', ''], ['Worshipped at the Bodhi tree', ''], ['Bowed to parents or elders', ''], ['Paid respects to a monk', ''], ['Offered pūjā at home', ''], ['Walked around a stupa', 'Keeping it on the right.']], []],
   ['veyyavacca', 'Service', 'Veyyāvacca', 'Helping with one\'s own hands, unasked.', sv('<path d="M15 3.5l-4.2 9.3M7.2 12.5h7.3l2.5 8H4.6zM8.5 16.5l-.6 4M12 16.5v4M15.4 16.5l.6 4"/>'), [

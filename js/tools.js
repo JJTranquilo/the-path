@@ -151,6 +151,7 @@ export function openReader(b, date, { text, onWrite } = {}) {
     <div class="rd-foot"><div class="rd-rounds" id="rd-rounds"></div><div class="rd-actions">${onWrite ? '<button type="button" class="btn ghost" id="rd-write">Write</button>' : ''}<button type="button" class="btn" id="rd-next"></button></div><button type="button" class="linkbtn" id="rd-undo" hidden>Undo</button></div>
   </div>`, { cls: 'readsheet', onClose: () => { wake(false); scroller.removeEventListener('scroll', prog); } });
   wake(true);
+  import('./views.js').then(v => { v.linkRefs($('#rd-text')); document.querySelectorAll('#rd-text a.reflink').forEach(a => a.addEventListener('click', () => { if (!a.classList.contains('ext')) closeSheet(); })); });
   const draw = () => {
     const n = done(), multi = rounds > 1;
     // One reading: a single quiet Done. Several: dots, then Next reading / Complete.
