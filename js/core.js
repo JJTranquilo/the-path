@@ -129,6 +129,10 @@ export const calendar = {
     const q = new URLSearchParams({ timeMin: `${startDate}T00:00:00${off}`, timeMax: `${addD(startDate, days)}T00:00:00${tzOffset(addD(startDate, days), tz)}`, singleEvents: 'true', orderBy: 'startTime', maxResults: '2500', timeZone: tz });
     const r = await google.fetch(`${CAL}/calendars/${encodeURIComponent(calId)}/events?${q}`); return (await r.json()).items || [];
   },
+  async insert(calId, body) {
+    const r = await google.fetch(`${CAL}/calendars/${encodeURIComponent(calId)}/events?sendUpdates=none`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json();
+  },
+  async remove(calId, eventId) { await google.fetch(`${CAL}/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(eventId)}?sendUpdates=none`, { method: 'DELETE' }); },
   async patch(calId, eventId, body) {
     const r = await google.fetch(`${CAL}/calendars/${encodeURIComponent(calId)}/events/${encodeURIComponent(eventId)}?sendUpdates=none`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return r.json();
   },

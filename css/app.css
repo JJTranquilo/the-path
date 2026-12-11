@@ -1039,3 +1039,27 @@ body.fabaway .fab{transform:translateY(calc(100% + var(--nav) + 30px));opacity:0
 .rcard.carry-c{border-color:var(--goldln)}
 .cd-carry{display:grid;justify-items:center;gap:4px;margin:6px auto 14px;padding:12px 16px;border-radius:16px;border:1px solid var(--goldln);max-width:340px;text-align:center}
 .cd-carry small{font-size:11.5px;color:var(--mu)}.cd-carry b{font-weight:500;font-size:14.5px;line-height:1.35}.cd-carry span{font-size:12.5px;color:var(--gold)}.cd-carry .btn{margin-top:4px}
+/* v2.12 events */
+.w-evt{cursor:pointer}
+.w-evt.empty .w-big span{font-size:12.5px;color:var(--mu);line-height:1.45;display:block;margin-top:3px}
+.ev-ic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold)}.ev-ic .ico{width:22px;height:22px}
+.ev-c{display:flex;gap:14px;align-items:center;margin-top:8px}
+.ev-n{width:66px;height:66px;flex:none;border-radius:18px;border:1px solid var(--goldln);background:var(--goldbg);display:grid;place-content:center;justify-items:center;color:var(--gold)}
+.ev-n b{font:500 26px/1 'Playfair Display',serif}.ev-n b.w{font:500 14px/1.1 Inter,sans-serif;text-align:center;padding:0 4px}.ev-n i{font-style:normal;font-size:10.5px;margin-top:2px}
+.ev-c>div{display:grid;gap:3px;min-width:0}.ev-c>div b{font-weight:500;font-size:16px;line-height:1.3}.ev-c>div span{font-size:12px;color:var(--mu)}
+.ev-prog{height:4px;border-radius:4px;background:var(--sf2);overflow:hidden;margin-top:auto}.ev-prog i{display:block;height:100%;width:calc(var(--r)*100%);background:var(--gold);border-radius:4px}
+.w-evt .w-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--mu)}
+.ev-strip{display:grid;gap:8px;margin:22px 16px 0}
+.ev-row{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:18px;border:1px solid var(--goldln);background:var(--goldbg);cursor:pointer}
+.ev-row>div{flex:1;min-width:0;display:grid;gap:2px}.ev-row b{font-weight:500;font-size:14.5px}.ev-row>div span{font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev-row .ev-ic{width:38px;height:38px;border-radius:12px;background:var(--sf)}
+.ev-row.done b{text-decoration:line-through;color:var(--done)}
+.ev-types{gap:6px;margin-bottom:10px}
+.ev-h{margin:16px 2px 4px;font-size:13px;font-weight:500;color:var(--mu)}
+.ev-pi{cursor:default;padding-right:0}.ev-pi>span{flex:1;min-width:0}
+.ev-ck{border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center}
+.ev-pi.on .ev-ck i{border-color:var(--goldln);background:var(--goldbg)}.ev-pi.on>span{color:var(--done);text-decoration:line-through}
+.ev-acts{flex-wrap:wrap}
+.ev-list{gap:6px}.ev-list .litem{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.ev-plan{justify-self:start;margin-top:4px}
+.mo .evm{position:absolute;bottom:4px;left:6px;font-size:8px;color:var(--gold)}

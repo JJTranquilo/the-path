@@ -6,6 +6,7 @@ import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
 import { openGuide, hasGuide } from './guide.js';
+import { eventCard, eventStrip, openEvent, toggleDone, upcoming, eventsOn, EVTYPES } from './events.js';
 import { carried, skillOfDay, areaName, skillById, openAddSkill, openSkill, isCarried, toggleCarry } from './skills.js';
 import { CONFIG } from '../config.js';
 import { hooks, BASE, BASES, openDeeds, deedsOf, addDeed, removeDeed, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
@@ -62,6 +63,7 @@ export function renderToday() {
   $('#t-banners').innerHTML = bn;
   renderWidgets(s);
   $('#t-upo').innerHTML = u ? `<section class="card upo"><div class="card-h"><h3>Uposatha precepts</h3><span class="mini">${esc(u.label)}</span></div>${silaPanel(s, { list: true })}</section>` : '';
+  $('#t-evt').innerHTML = eventStrip(s);
   renderDayPotha(s);
   renderMerit(s, isToday, z);
   $('#t-lotus').innerHTML = balanceSvg(weekStart(s), 'float');
@@ -238,6 +240,8 @@ function renderWidgets(s) {
     week: () => `<article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<button type="button" class="${x.t ? 't' : ''}${x.d === s ? ' sel' : ''}" data-gday="${x.d}" aria-label="Open ${nice(x.d)}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span>${upo(x.d) ? '<em class="bm"></em>' : visitOf(x.d).ruwan ? '<em class="bc"></em>' : ''}</button>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`,
     virtue: () => carryCard(s) || T.dos(),
     memories: () => memCard(s),
+    // Shown by default only once something is planned; added on purpose, it also invites planning.
+    event: () => upcoming(today(), 90).length || (S.settings.tiles || []).some(t => t.k === 'event') ? eventCard() : '',
     read: t => `<article class="w w-read"><small>Read next</small><a class="rd" href="#library/${esc(t.id)}"><b>${esc(t.t || '')}</b><span>${esc(t.ref || '')}</span>${t.q ? `<p class="q">${esc(t.q)}</p>` : ''}</a><div class="w-foot"><a class="link" href="#library/${esc(t.id)}">Open ↗</a></div></article>`,
     words: t => `<article class="w w-words"><small>${esc(t.t || 'Your own words')}</small><p class="q">${esc(t.x || '')}</p></article>`,
   };
@@ -247,9 +251,9 @@ function renderWidgets(s) {
   libTicker(s);
 }
 // ---------- the cards row: chosen, ordered, and added to by the person ----------
-const TILE_DEF = [['lib', 'From the Library', 'A teaching each day, four to swipe through'], ['otd', 'On this day', 'What you wrote or did on this date before'], ['virtue', 'Practice of virtue', 'Your skill to carry today, or the ten wholesome ways'], ['memories', 'Memories', 'Photos from your Book of Merit, one after another'], ['visit', 'Pilgrimage', 'Ruwanwelisaya and temple days'], ['pros', 'Vandana', "Today's prostrations at worship"], ['upo', 'Uposatha', 'The next Poya, and how far away'], ['week', 'This week', 'Seven days at a glance; tap one to open it']];
+const TILE_DEF = [['lib', 'From the Library', 'A teaching each day, four to swipe through'], ['event', 'Upcoming', 'Your next dāna, pinkama or temple trip, counted down'], ['otd', 'On this day', 'What you wrote or did on this date before'], ['virtue', 'Practice of virtue', 'Your skill to carry today, or the ten wholesome ways'], ['memories', 'Memories', 'Photos from your Book of Merit, one after another'], ['visit', 'Pilgrimage', 'Ruwanwelisaya and temple days'], ['pros', 'Vandana', "Today's prostrations at worship"], ['upo', 'Uposatha', 'The next Poya, and how far away'], ['week', 'This week', 'Seven days at a glance; tap one to open it']];
 const TILE_NAME = Object.fromEntries(TILE_DEF.map(x => [x[0], x[1]]));
-const DEFAULT_TILES = ['lib', 'otd', 'virtue', 'memories', 'visit', 'pros', 'upo', 'week'].map(k => ({ k }));
+const DEFAULT_TILES = ['lib', 'event', 'otd', 'virtue', 'memories', 'visit', 'pros', 'upo', 'week'].map(k => ({ k }));
 const tiles = () => (Array.isArray(S.settings.tiles) && S.settings.tiles.length ? S.settings.tiles : DEFAULT_TILES).map(t => t.k === 'dos' ? { ...t, k: 'virtue' } : t);
 const tileLabel = t => t.k === 'read' ? `Read next: ${t.t}` : t.k === 'words' ? (t.t || 'Your own words') : TILE_NAME[t.k] || t.k;
 function openTiles() {
@@ -356,6 +360,9 @@ export function todayClick(e) {
   if (t.closest('[data-nudgex]')) { quietNudge(s, zNow()); const el = $('#t-now'); el.classList.add('going'); setTimeout(renderToday, 260); return true; }
   if (t.closest('[data-closeday]')) { openClose(s); return true; }
   if (t.closest('[data-tiles]')) { openTiles(); return true; }
+  const evd = t.closest('[data-evdone]'); if (evd) { toggleDone(evd.dataset.evdone); renderToday(); return true; }
+  const evo = t.closest('[data-ev]'); if (evo) { openEvent(evo.dataset.ev, { onChange: render }); return true; }
+  if (t.closest('[data-evnew]')) { openEvent(null, { date: V.date, onChange: render }); return true; }
   const cr = t.closest('[data-carried]'); if (cr) { const k = skillById(cr.dataset.carried), src = 'carry:' + k.id, ex = deedsOf(s).find(x => x.src === src); if (ex) removeDeed(s, ex.id); else { addDeed(s, { base: k.base, title: k.t, src }); buzz(12); toast('Carried · Sādhu'); } renderToday(); return true; }
   if (t.closest('[data-skills]')) { location.hash = 'rubric'; return true; }
   const mh = t.closest('[data-memhide]'); if (mh) { const f = document.querySelector('.w-mem figure.on img'); if (f) { saveSettings({ memHide: [...(S.settings.memHide || []), f.dataset.pid] }); toast('That photo won\'t come back as a memory'); renderToday(); } return true; }
@@ -415,7 +422,7 @@ export function renderCal() {
     for (const s of days) for (const b of blocksFor(s)) if (!rows.has(b.k)) rows.set(b.k, b);
     const list = [...rows.values()].sort((x, y) => mins(x.t) - mins(y.t));
     let kept = 0, tot = 0; const per = days.map(s => { const bl = blocksFor(s); const dn = bl.filter(b => isDone(s, b)).length; if (s <= td) { kept += dn; tot += bl.length; } return [dn, bl.length]; });
-    const head = days.map(s => { const u = upo(s); return `<button class="wh ${s === td ? 'td' : ''}" data-day="${s}"><span>${DOW[dowOf(s)].slice(0, 2)}</span><b>${new Date(s + 'T00:00:00Z').getUTCDate()}</b><i class="moon">${u ? MOON[u.kind] : ''}</i></button>`; }).join('');
+    const head = days.map(s => { const u = upo(s); return `<button class="wh ${s === td ? 'td' : ''}" data-day="${s}"><span>${DOW[dowOf(s)].slice(0, 2)}</span><b>${new Date(s + 'T00:00:00Z').getUTCDate()}</b><i class="moon">${u ? MOON[u.kind] : eventsOn(s).length ? '◆' : ''}</i></button>`; }).join('');
     const vis = days.map(s => { const vv = visitOf(s); return `<span class="wv ${s === td ? 'td' : ''}">${vv.ruwan ? `<i class="gold">${ICON.crown}</i>` : ''}${(vv.temples || []).length ? `<i class="blue" title="${esc(vv.temples.join(', '))}">${ICON.wheel}</i>` : ''}</span>`; }).join('');
     const anyVisit = days.some(s => { const vv = visitOf(s); return vv.ruwan || (vv.temples || []).length; });
     const body = list.map(b => `<div class="wl" style="--c:${GCOL[b.c]}"><span class="wt">${esc(b.t)}</span><span class="wn">${esc(b.name)}</span></div>` + days.map(s => {
@@ -432,7 +439,7 @@ export function renderCal() {
     h = `<div class="mo">` + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div class="dh">${x}</div>`).join('');
     const wks = [];
     for (let i = 0; i < 42; i++) { const s = addD(start, i); const dd = new Date(s + 'T00:00:00Z'); if (i >= 35 && dd.getUTCMonth() !== mo) break; if (i % 7 === 0) wks.push(s); const u = upo(s); const f = famsDone(s);
-      h += `<button class="c ${dd.getUTCMonth() !== mo ? 'out' : ''} ${s === td ? 'td' : ''}" data-day="${s}" style="--p:${s <= td ? frac(s) : 0}"><b>${dd.getUTCDate()}</b>${u ? `<span class="mn">${MOON[u.kind]}</span>` : ''}${(() => { const vv = visitOf(s); return vv.ruwan || (vv.temples || []).length ? `<span class="mv">${vv.ruwan ? `<i class="gold">${ICON.crown}</i>` : ''}${(vv.temples || []).length ? `<i class="blue">${ICON.wheel}</i>` : ''}</span>` : ''; })()}<span class="dots">${f.map(x => `<i style="background:${FAMILIES[x][1]}"></i>`).join('')}</span>${notesOn(s).length ? '<span class="nt"></span>' : ''}</button>`; }
+      h += `<button class="c ${dd.getUTCMonth() !== mo ? 'out' : ''} ${s === td ? 'td' : ''}" data-day="${s}" style="--p:${s <= td ? frac(s) : 0}"><b>${dd.getUTCDate()}</b>${u ? `<span class="mn">${MOON[u.kind]}</span>` : ''}${(() => { const vv = visitOf(s); return vv.ruwan || (vv.temples || []).length ? `<span class="mv">${vv.ruwan ? `<i class="gold">${ICON.crown}</i>` : ''}${(vv.temples || []).length ? `<i class="blue">${ICON.wheel}</i>` : ''}</span>` : ''; })()}<span class="dots">${f.map(x => `<i style="background:${FAMILIES[x][1]}"></i>`).join('')}</span>${notesOn(s).length ? '<span class="nt"></span>' : ''}${eventsOn(s).length ? '<span class="evm" title="Event">◆</span>' : ''}</button>`; }
     h += `</div>`;
     const cols = wks.map(w0 => ({ lab: `${new Date(w0 + 'T00:00:00Z').getUTCDate()}`, from: w0 < first ? first : w0, to: (() => { const e = addD(w0, 6), last = addD(`${mo === 11 ? y + 1 : y}-${pad2(mo === 11 ? 1 : mo + 2)}-01`, -1); return e > last ? last : e; })(), cur: td >= w0 && td <= addD(w0, 6) }));
     h += `<div class="sec sm cal-sub"><h2>By practice</h2><span>week by week</span></div>${famGrid(cols, 'Wk of')}<p class="pad mini">Each line is one kind of practice, each column a week of the month. The deeper the colour, the more of it was kept. The dates above are when each week begins.</p>`;
@@ -444,10 +451,17 @@ export function renderCal() {
     h += `<div class="sec sm cal-sub"><h2>By day</h2><span>tap a month</span></div><div class="yrm">${cols.map(c => miniMonth(c.month, td)).join('')}</div>`;
     h += `<div class="sec sm cal-sub"><h2>The year</h2></div>${monthNumbers(`${y}-01-01`, `${y}-12-31`)}`;
   }
+  if (m !== 'year') h += upcomingHtml();
   const nowIn = m === 'week' ? weekStart(td) === weekStart(ref) : m === 'month' ? td.slice(0, 7) === ref.slice(0, 7) : td.slice(0, 4) === ref.slice(0, 4);
   $('#c-now').hidden = nowIn;
   const cb = $('#c-body'); cb.innerHTML = h;
   if (V.cSlide) { cb.classList.remove('sl-l', 'sl-r'); void cb.offsetWidth; cb.classList.add(V.cSlide > 0 ? 'sl-l' : 'sl-r'); V.cSlide = 0; }
+}
+// Upcoming events, below the week or the month: each with its countdown, and a way to plan the next.
+function upcomingHtml() {
+  const L = upcoming(today(), 365), TY = Object.fromEntries(EVTYPES.map(t => [t[0], t[1]]));
+  const n = d => { const k = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : `In ${k} days`; };
+  return `<div class="sec sm cal-sub"><h2>Upcoming</h2><span>${L.length || ''}</span></div><div class="slist pad ev-list">${L.map(e => `<button type="button" class="litem" data-ev="${esc(e.id)}"><span class="ref">${esc(n(e.date))}</span><span class="n"><b>${esc(e.t)}</b><small>${esc(TY[e.type] || '')} · ${esc(nice(e.date))}${e.time ? ' · ' + e.time : ''}${e.place ? ' · ' + esc(e.place) : ''}</small></span></button>`).join('')}<button type="button" class="btn ghost ev-plan" data-evnew="1">+ Plan an event</button></div>`;
 }
 // The first day with any record: before it there is nothing to show, so those cells stay faint rather than empty.
 const firstDay = () => Object.keys(S.days).sort()[0] || today();
@@ -489,6 +503,8 @@ export function calClick(e) {
   const t = e.target;
   const wk = t.closest('[data-wk]'); if (wk) { const [s, k] = wk.dataset.wk.split('|'); const b = blockByKey(k); setTick(s, b, !isDone(s, b)); return true; }
   const dy = t.closest('[data-day]'); if (dy && (V.cMode !== 'week' || t.closest('.wh'))) { V.date = dy.dataset.day; V.pDate = dy.dataset.day; location.hash = 'today'; loadCal(V.date); return true; }
+  const evo = t.closest('[data-ev]'); if (evo) { openEvent(evo.dataset.ev, { onChange: render }); return true; }
+  if (t.closest('[data-evnew]')) { openEvent(null, { date: V.cRef, onChange: render }); return true; }
   const mn = t.closest('[data-mon]'); if (mn) { V.cMode = 'month'; V.cRef = mn.dataset.mon; renderCal(); scrollTo({ top: 0, behavior: 'smooth' }); return true; }
   return false;
 }
