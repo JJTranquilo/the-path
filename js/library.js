@@ -125,6 +125,11 @@ const SYN = [
   ['body contemplation', 'asubha', 'kayagatasati', 'foulness'],
   ['triple gem', 'tisarana', 'refuge', 'three refuges', 'තිසරණ'],
   ['sermon', 'bana', 'dhamma talk', 'බණ'],
+  ['dhammacakka', 'first sermon', 'first discourse', 'first teaching', 'wheel of dhamma', 'dhammacakkappavattana', 'esala'],
+  ['anatta', 'not-self', 'not self', 'non-self', 'anattalakkhana'],
+  ['four noble truths', 'noble truths', 'catu ariya sacca', 'චතුරාර්ය සත්‍ය'],
+  ['two arrows', 'second arrow', 'salla', 'dart'],
+  ['fire sermon', 'aditta', 'adittapariyaya', 'burning'],
 ].map(g => g.map(fold));
 const REFS = { dn: 'dn', mn: 'mn', sn: 'sn', an: 'an', snp: 'snp', kp: 'kp', khp: 'kp', dhp: 'dhp', iti: 'iti', ud: 'ud', thig: 'thig', thag: 'thag', ja: 'ja' };
 function refJump(q) {
@@ -154,7 +159,7 @@ async function search(q0) {
   const q = (q0 || '').trim(), res = $('#l-res'), main = $('#l-main'); SR.last = q; SR.jump = false;
   if (!q) { res.innerHTML = ''; main.hidden = false; return; }
   main.hidden = true;
-  const jump = refJump(q); let words = fold(q).split(/[^a-z0-9඀-෿]+/).filter(w => w.length > 1 && !['the', 'and', 'of', 'to', 'a', 'in', 'on', 'for', 'how', 'what', 'my'].includes(w));
+  const jump = refJump(q), whole = fold(q).replace(/\s+/g, ' ').trim(); let words = whole.includes(' ') && SYN.some(g => g.includes(whole)) ? [whole] : fold(q).split(/[^a-z0-9඀-෿]+/).filter(w => w.length > 1 && !['the', 'and', 'of', 'to', 'a', 'in', 'on', 'for', 'how', 'what', 'my'].includes(w));
   if (!words.length && !jump) { res.innerHTML = ''; return; }
   const run = ws => { const groups = ws.map(alts); const out = []; for (const [id, x] of Object.entries(IDX.suttas)) { const r = scoreText(x, groups); if (r) out.push({ id, ...r }); } return { groups, out: out.sort((a, b) => b.total - a.total) }; };
   let { groups, out } = run(words), fixed = null;

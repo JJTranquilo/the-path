@@ -20,23 +20,28 @@ PARTS = [
  ('m-metta', 'Meditation: Loving-kindness and the Divine Abodes', 'මෛත්\u200dරී භාවනාව', 'Mettā, compassion, gladness and equanimity: the texts, the benefits, the method.',
   ['snp1.8', 'an11.15', 'an8.1', 'sn20.3', 'iti27', 'an4.125', 'mn7', 'dn13']),
  ('m-breath', 'Meditation: Mindfulness of Breathing', 'ආනාපානසති', 'The sixteen steps, and the breath as a path to complete awakening.',
-  ['mn118', 'sn54.1', 'sn54.13', 'mn62', 'an10.60']),
+  ['mn118', 'sn54.1', 'sn54.13', 'sn54.9', 'mn62', 'an10.60']),
  ('m-body', 'Meditation: Mindfulness and the Body', 'සතිපට්ඨානය · කායගතාසති', 'The four establishments of mindfulness, the parts of the body, and its foulness.',
   ['mn10', 'mn119', 'snp1.11', 'sn47.19', 'sn47.20']),
  ('m-recollect', 'Meditation: The Recollections', 'අනුස්සති', 'The Buddha, Dhamma and Saṅgha, virtue, generosity, the devas, and death.',
   ['an6.10', 'an11.11', 'an11.12', 'sn11.3', 'an6.19', 'an6.20', 'an8.73', 'an8.74']),
  ('m-samadhi', 'Meditation: Concentration, Kasiṇa and Walking', 'සමාධිය · කසිණ', 'The kasiṇas, the jhāna similes, walking meditation, and handling thoughts and drowsiness.',
-  ['an10.25', 'an10.26', 'mn77', 'an5.28', 'an5.29', 'mn20', 'mn19', 'sn46.55', 'an7.61', 'mn36']),
+  ['ud4.1', 'an10.25', 'an10.26', 'mn77', 'an5.28', 'an5.29', 'mn20', 'mn19', 'sn46.55', 'an7.61', 'mn36']),
  ('m-paritta', 'Protection Discourses', 'පිරිත', 'The pirith chanted for blessing, safety and healing.',
   ['kp6', 'an4.67', 'sn46.14', 'sn46.16', 'snp1.7', 'mn116', 'dn32']),
  ('m-vism', 'The Path of Purification: Meditation Chapters', 'විසුද්ධි මාර්ගය', "Buddhaghosa's classical meditation manual, written at the Mahāvihāra in Anurādhapura. Pali and Sinhala.",
   ['vm3', 'vm4', 'vm5', 'vm6', 'vm7', 'vm8a', 'vm8b', 'vm8d', 'vm9']),
+ ('heart-first', 'The First Teachings', 'පළමු දේශනා', 'The first discourse, the second, the Fire Sermon, and the story of the search that led to them.',
+  ['sn56.11', 'sn22.59', 'sn35.28', 'mn26']),
+ ('heart-path', 'The Path Explained', 'මාර්ගය', 'The eightfold path defined, right view leading, the gradual training, and the work of the present.',
+  ['sn45.8', 'mn117', 'mn27', 'mn2', 'mn131', 'an4.77', 'sn36.6']),
  ('fortune', 'Good Fortune and Leadership', 'සෞභාග්‍යය', 'The four wheels of fortune, the four ways of holding people together, and the good person who benefits many.',
   ['an4.31', 'an4.32', 'an8.38']),
  ('dhammapada', 'The Dhammapada', 'ධම්මපදය', 'The twenty-six chapters of verses, the most loved book of the Buddha\'s words.',
   ['dhp1-20', 'dhp21-32', 'dhp33-43', 'dhp44-59', 'dhp60-75', 'dhp76-89', 'dhp90-99', 'dhp100-115', 'dhp116-128', 'dhp129-145', 'dhp146-156', 'dhp157-166', 'dhp167-178', 'dhp179-196', 'dhp197-208', 'dhp209-220', 'dhp221-234', 'dhp235-255', 'dhp256-272', 'dhp273-289', 'dhp290-305', 'dhp306-319', 'dhp320-333', 'dhp334-359', 'dhp360-382', 'dhp383-423']),
 ]
 BJT = {
+ 'sn56.11': 'sn-5-12-2-1', 'sn22.59': 'sn-3-1-2-1-7', 'sn35.28': 'sn-4-1-3-6', 'mn26': 'mn-1-3-6', 'sn45.8': 'sn-5-1-1-8', 'mn117': 'mn-3-2-7', 'mn27': 'mn-1-3-7', 'mn2': 'mn-1-1-2', 'mn131': 'mn-3-4-1', 'an4.77': 'an-4-2-3-7', 'sn36.6': 'sn-4-2-1-6', 'sn54.9': 'sn-5-10-1-9', 'ud4.1': 'kn-ud-4-1',
  'snp1.7': 'kn-snp-1-7',
  'mn116': 'mn-3-2-6',
  'dn32': 'dn-3-9',
@@ -267,13 +272,17 @@ BJT = {
  'sn46.16': 'sn-5-2-2-6',
 }
 GROUPS = [('Lay life', ['household', 'wealth', 'giving', 'conduct', 'faith', 'fortune', 'work', 'elders', 'state']),
-          ('The Dhammapada', ['dhammapada']),
+          ('The Heart of the Teaching', ['heart-first', 'heart-path']), ('The Dhammapada', ['dhammapada']),
           ('Meditation', ['m-metta', 'm-breath', 'm-body', 'm-recollect', 'm-samadhi', 'm-paritta', 'm-vism'])]
 SPECIAL = {'ja534', 'dn16x'}
 def all_sc_ids():
     return [i for p in PARTS for i in p[4] if not i.startswith('vm') and i != 'ja534']
 # Extra "I need guidance on…" topics for the expanded library (appended after the original ones).
 GUIDE_EXTRA = [
+ ['Grief and loss', [['sn36.6', 'The second arrow need not land']]],
+ ["Illness, ours or another's", [['sn36.6', 'One pain, not two']]],
+ ['Starting to meditate', [['ud4.1', 'Five things that ripen the mind'], ['sn54.9', 'Why the breath, and why a teacher']]],
+ ['Faith, not superstition', [['an4.77', 'Why kamma is not for fortune-telling'], ['mn27', 'Faith that follows the footprints']]],
  ['Anger and difficult people', [['an5.161', 'Five ways to remove resentment'], ['mn21', 'Patience even under the saw'], ['sn7.2', 'Abuse not accepted stays with the giver'], ['an7.64', 'What anger does to the angry']]],
  ['Grief and loss', [['an5.48', 'Five things no one can have'], ['snp3.8', 'Pull out the arrow'], ['an5.49', 'A king loses his queen'], ['ud8.8', 'A hundred loves, a hundred sorrows'], ['kp7', 'Giving for the departed']]],
  ['Illness, ours or another\'s', [['sn55.54', 'How to sit with the very ill'], ['an10.60', 'The ten perceptions for the sick'], ['sn22.1', 'A sick body, a healthy mind'], ['an6.16', 'A wife\'s six reassurances'], ['sn46.14', 'The awakening factors as healing']]],

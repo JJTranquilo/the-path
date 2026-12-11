@@ -13,9 +13,9 @@ def load_mod(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(CONTENT, name + '.py'))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 fam = load_mod('family'); wea = load_mod('wealth'); rest = load_mod('rest'); ess = load_mod('essays')
-sys.path.insert(0, CONTENT); lay2 = load_mod('lay2'); med = load_mod('meditation'); lay3 = load_mod('lay3')
+sys.path.insert(0, CONTENT); lay2 = load_mod('lay2'); med = load_mod('meditation'); lay3 = load_mod('lay3'); heart = load_mod('heart')
 NOTES = {}
-for d in (fam.FAMILY, wea.WEALTH, rest.GIVING, rest.CONDUCT, rest.STATE, lay2.LAY2, med.MED, lay3.LAY3, lay3.DHP): NOTES.update(d)
+for d in (fam.FAMILY, wea.WEALTH, rest.GIVING, rest.CONDUCT, rest.STATE, lay2.LAY2, med.MED, lay3.LAY3, lay3.DHP, heart.HEART): NOTES.update(d)
 # ONLY=id,id,... builds just those texts (into OUT), for adding texts without touching the rest.
 ONLY = set(x for x in os.environ.get('ONLY', '').split(',') if x)
 for k, (key, n) in med.VM.items(): NOTES[k] = n; BJT[k] = key
