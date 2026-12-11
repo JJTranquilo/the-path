@@ -188,8 +188,10 @@ export function moonPhases(fromDate, toDate, tz = TZ) {
 }
 
 // A Calendar description as plain text: HTML from Google becomes lines.
+const DT = new Map();
 export function descText(h) {
   if (!h) return ''; if (!/<[a-z]/i.test(h)) return String(h).trim();
+  if (DT.has(h)) return DT.get(h); if (DT.size > 400) DT.clear();
   const doc = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n'), 'text/html');
-  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  const out = (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim(); DT.set(h, out); return out;
 }

@@ -218,7 +218,16 @@ export function balanceSvg(ws, cls = '') {
   const petals = ORDER.map(k => { const t = intensity(c, k), col = t ? petal(0.15 + t * 0.85) : '#f3ead6'; return `<use href="#lpb" transform="rotate(${rot(k)})" fill="${col}" class="bp${t ? '' : ' quiet'}" data-bp="${k}"><title>${BASE[k][1]}</title></use>`; }).join('');
   const inner = ORDER.map(k => { const t = intensity(c, k); return `<use href="#lp" transform="rotate(${rot(k) + 18}) scale(.56)" fill="${mix(t ? petal(0.15 + t * 0.85) : '#f3ead6', '#fffaf0', .5)}" class="bpi"/>`; }).join('');
   const veins = ORDER.map(k => `<use href="#lpv" transform="rotate(${rot(k)})" class="bv"/>`).join('');
-  return `<svg viewBox="-1.25 -1.25 2.5 2.5" class="balance ${cls}" role="img" aria-label="This week's ten bases of merit">${LOTUS_DEFS}${petals}${veins}${inner}<circle r=".19" class="pod"/>${ring(7, a => `<circle cx="0" cy="-.095" r=".022" class="seed" transform="rotate(${a})"/>`)}<circle r=".022" class="seed"/></svg>`;
+  const seeds = `${ring(7, a => `<circle cx="0" cy="-.095" r=".022" class="seed" transform="rotate(${a})"/>`)}<circle r=".022" class="seed"/>`;
+  if (!/float/.test(cls)) return `<svg viewBox="-1.25 -1.25 2.5 2.5" class="balance ${cls}" role="img" aria-label="This week's ten bases of merit">${LOTUS_DEFS}${petals}${veins}${inner}<circle r=".19" class="pod"/>${seeds}</svg>`;
+  // On Today the lotus is drawn in full: a ring of sepals behind, a sheen down each petal, three veins,
+  // a crown of stamens round the seed pod, and its reflection on the water beneath.
+  const sepals = ring(10, a => `<use href="#lpb" transform="rotate(${a + 18}) scale(1.1 1.04)" class="sep"/>`);
+  const sheen = ORDER.map(k => `<use href="#lpb" transform="rotate(${rot(k)})" fill="url(#lsheen)" class="sh"/>`).join('');
+  const side = ORDER.map(k => `<use href="#lpv2" transform="rotate(${rot(k)})" class="bv s"/><use href="#lpv2" transform="rotate(${rot(k)}) scale(-1 1)" class="bv s"/>`).join('');
+  const innerSheen = ORDER.map(k => `<use href="#lp" transform="rotate(${rot(k) + 18}) scale(.56)" fill="url(#lsheen)" class="sh"/>`).join('');
+  const stamens = ring(24, a => `<g transform="rotate(${a})"><line y1="-.17" y2="-.29" class="stm"/><circle cy="-.3" r=".018" class="anth"/></g>`);
+  return `<svg viewBox="-1.25 -1.25 2.5 2.5" class="balance rich ${cls}" role="img" aria-label="This week's ten bases of merit">${LOTUS_DEFS}<defs><linearGradient id="lsheen" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff8e6" stop-opacity=".18"/><stop offset="1" stop-color="#fffdf4" stop-opacity=".55"/></linearGradient><path id="lpv2" d="M.02-.18C.1-.36.13-.55.1-.76" vector-effect="non-scaling-stroke"/></defs><circle r="1.18" fill="url(#lhalo)" class="halo"/>${sepals}${petals}${sheen}${veins}${side}${inner}${innerSheen}${stamens}<circle r=".19" class="pod"/><circle r=".15" class="podring"/>${seeds}</svg>`;
 }
 
 // ---------- worship: sharing and rejoicing chips ----------

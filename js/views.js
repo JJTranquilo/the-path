@@ -36,6 +36,7 @@ export function renderToday() {
   if (skyNow !== sky[1]) { skyNow = sky[1]; const h = $('.hero'); h.style.setProperty('--img', `url(${new URL('img/sky/' + sky[1] + '.jpg', location.href).href})`); h.style.setProperty('--fx', sky[2] + '%'); h.style.setProperty('--fy', sky[3] + '%'); }
   $('#t-greet').textContent = isToday ? greet(z.min) : (s < today() ? 'Looking back' : 'Looking ahead');
   $('#t-date').textContent = nice(s);
+  $('#t-back').hidden = isToday;
   $('#t-sub').textContent = deviceTZ() !== getTZ() ? `Times in ${getTZ().split('/').pop().replace('_', ' ')}` : '';
   const vis = visitOf(s);
   $('#t-badge').innerHTML = (u ? `<span class="badge">${MOON[u.kind] || '◌'} ${esc(u.label)}</span>` : '') + (vis.ruwan ? `<span class="badge gold">${ICON.crown} Ruwanwelisaya</span>` : '') + ((vis.temples || []).length ? `<span class="badge blue">${ICON.wheel} ${esc(vis.temples.join(', '))}</span>` : '');
@@ -233,7 +234,7 @@ function renderWidgets(s) {
   <article class="w w-visit"><small>Pilgrimage</small><div class="w-big">${ICON.crown}<div><b>${st ? `${st} day${st > 1 ? 's' : ''} in a row` : 'Ruwanwelisaya'}</b><span>${monthR} visit${monthR === 1 ? '' : 's'} this month${monthT ? ` · ${monthT} other temple day${monthT === 1 ? '' : 's'}` : ''}</span>${(() => { if (v.ruwan) return ''; const dr = daysSince(s, x => x.ruwan), dt = daysSince(s, x => x.ruwan || (x.temples || []).length); const f = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; return dr != null ? `<span class="since">Last visit ${f(dr)}${dt != null && dt < dr ? ` · a temple ${f(dt)}` : ''}</span>` : dt != null ? `<span class="since">Last temple visit ${f(dt)}</span>` : ''; })()}</div></div><div class="w-foot"><button class="chip ${v.ruwan ? 'on' : ''}" data-visit="ruwan">${v.ruwan ? 'Visited today ✓' : 'I visited today'}</button><button class="chip" data-visit="other">Another temple</button></div></article>
   ${goal ? `<article class="w w-pros"><small>Vandana</small><div class="w-big"><svg viewBox="0 0 60 60" class="mring"><circle cx="30" cy="30" r="26" class="trk"/><circle cx="30" cy="30" r="26" class="arc" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pt / goal)).toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35">${pt}</text></svg><div><b>${pt} of ${goal} prostrations</b><span>Seven at each worship, facing Ruwanwelisaya</span></div></div><div class="w-foot"><button class="chip" data-compass="${(wb.find(b => prosOf(s, b.k) < 7) || wb[0]).k}">Face Ruwanwelisaya</button></div></article>` : ''}
   ${nu ? `<article class="w w-upo"><small>Uposatha</small><div class="w-big"><span class="moonbig">${MOON[nu.kind] || '◌'}</span><div><b>${nu.i === 0 ? 'Today' : nu.i === 1 ? 'Tomorrow' : `In ${nu.i} days`}</b><span>${esc(nu.label)} · ${nice(nu.d)}</span></div></div><div class="w-foot"><a class="link" href="#library/an3.70">The noble uposatha →</a></div></article>` : ''}
-  <article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<div class="${x.t ? 't' : ''}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span></div>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`;
+  <article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<button type="button" class="${x.t ? 't' : ''}${x.d === s ? ' sel' : ''}" data-gday="${x.d}" aria-label="Open ${nice(x.d)}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span>${upo(x.d) ? '<em class="bm"></em>' : visitOf(x.d).ruwan ? '<em class="bc"></em>' : ''}</button>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`;
   $('#t-wdots').innerHTML = [...el.children].map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
   libTicker(s);
 }
@@ -278,6 +279,7 @@ export function todayClick(e) {
   const ng = t.closest('[data-nudge]'); if (ng) { quietNudge(s, zNow()); const k = ng.dataset.nudge; renderToday(); if (k === 'dhammasavana') location.hash = 'library'; else openDeeds(s, { base: k }); return true; }
   if (t.closest('[data-nudgex]')) { quietNudge(s, zNow()); const el = $('#t-now'); el.classList.add('going'); setTimeout(renderToday, 260); return true; }
   if (t.closest('[data-closeday]')) { openClose(s); return true; }
+  const gd0 = t.closest('[data-gday]'); if (gd0) { V.date = gd0.dataset.gday; V.open = null; renderToday(); loadCal(V.date); document.querySelector('.hero')?.scrollIntoView({ behavior: 'smooth' }); return true; }
   const wo = t.closest('[data-wopen]'); if (wo && !t.closest('a,button')) { if (wo.dataset.wopen === 'dos') openDos(); else openWeek(weekStart(s)); return true; }
   const vs = t.closest('[data-visit]'); if (vs) { if (vs.dataset.visit === 'ruwan') { toggleRuwan(s); buzz(20); if (visitOf(s).ruwan) toast(`Ruwanwelisaya · ${ruwanStreak(s)} day${ruwanStreak(s) > 1 ? 's' : ''} in a row. Sādhu.`); } else otherTemple(s); return true; }
   const ut = t.closest('[data-untemple]'); if (ut) { setTemples(s, (visitOf(s).temples || []).filter(x => x !== ut.dataset.untemple)); return true; }
@@ -347,25 +349,66 @@ export function renderCal() {
     const d = new Date(ref + 'T00:00:00Z'); const y = d.getUTCFullYear(), mo = d.getUTCMonth(); $('#c-title').textContent = `${MON[mo]} ${y}`;
     const first = `${y}-${pad2(mo + 1)}-01`; const start = weekStart(first);
     h = `<div class="mo">` + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div class="dh">${x}</div>`).join('');
-    for (let i = 0; i < 42; i++) { const s = addD(start, i); const dd = new Date(s + 'T00:00:00Z'); if (i >= 35 && dd.getUTCMonth() !== mo) break; const u = upo(s); const f = famsDone(s);
+    const wks = [];
+    for (let i = 0; i < 42; i++) { const s = addD(start, i); const dd = new Date(s + 'T00:00:00Z'); if (i >= 35 && dd.getUTCMonth() !== mo) break; if (i % 7 === 0) wks.push(s); const u = upo(s); const f = famsDone(s);
       h += `<button class="c ${dd.getUTCMonth() !== mo ? 'out' : ''} ${s === td ? 'td' : ''}" data-day="${s}" style="--p:${s <= td ? frac(s) : 0}"><b>${dd.getUTCDate()}</b>${u ? `<span class="mn">${MOON[u.kind]}</span>` : ''}${(() => { const vv = visitOf(s); return vv.ruwan || (vv.temples || []).length ? `<span class="mv">${vv.ruwan ? `<i class="gold">${ICON.crown}</i>` : ''}${(vv.temples || []).length ? `<i class="blue">${ICON.wheel}</i>` : ''}</span>` : ''; })()}<span class="dots">${f.map(x => `<i style="background:${FAMILIES[x][1]}"></i>`).join('')}</span>${notesOn(s).length ? '<span class="nt"></span>' : ''}</button>`; }
-    h += `</div><p class="pad mini">Dots show which kinds of practice were kept, and the fill how much of the day. Crowns mark Ruwanwelisaya, wheels other temples, ○ ● ◐ ◑ the uposathas, and a gold corner a pin potha entry.</p>`;
+    h += `</div>`;
+    const cols = wks.map(w0 => ({ lab: `${new Date(w0 + 'T00:00:00Z').getUTCDate()}`, from: w0 < first ? first : w0, to: (() => { const e = addD(w0, 6), last = addD(`${mo === 11 ? y + 1 : y}-${pad2(mo === 11 ? 1 : mo + 2)}-01`, -1); return e > last ? last : e; })(), cur: td >= w0 && td <= addD(w0, 6) }));
+    h += `<div class="sec sm cal-sub"><h2>By practice</h2><span>week by week</span></div>${famGrid(cols, 'Wk of')}<p class="pad mini">Each line is one kind of practice, each column a week of the month. The deeper the colour, the more of it was kept. The dates above are when each week begins.</p>`;
+    h += monthNumbers(first, addD(`${mo === 11 ? y + 1 : y}-${pad2(mo === 11 ? 1 : mo + 2)}-01`, -1));
   } else {
     const y = new Date(ref + 'T00:00:00Z').getUTCFullYear(); $('#c-title').textContent = String(y);
-    const start = weekStart(`${y}-01-01`); let cells = '', months = '', lastM = -1;
-    for (let w = 0; w < 54; w++) { const s0 = addD(start, w * 7 + 6); const m0 = new Date(s0 + 'T00:00:00Z').getUTCMonth(); months += `<span>${m0 !== lastM && s0.startsWith(String(y)) ? MON[m0].slice(0, 1) : ''}</span>`; lastM = m0;
-      for (let i = 0; i < 7; i++) { const s = addD(start, w * 7 + i); const inY = s.startsWith(String(y)); const fr = inY && s <= td ? frac(s, V.cFam) : 0; const col = V.cFam ? FAMILIES[V.cFam][1] : 'var(--gold)';
-        cells += `<i title="${s}" class="${!inY ? 'x' : ''} ${upo(s) ? 'u' : ''}" style="${fr > 0 ? `background:color-mix(in srgb,${col} ${Math.round(20 + fr * 80)}%,var(--sf2))` : ''}"></i>`; } }
-    h = `<div class="yr"><div class="ml">${months}</div><div class="g">${cells}</div></div><div class="legend"><span>Less</span>${[0, .25, .5, .75, 1].map(f => `<i style="background:${f ? `color-mix(in srgb,var(--gold) ${Math.round(20 + f * 80)}%,var(--sf2))` : 'var(--sf2)'}"></i>`).join('')}<span>More</span></div>
-      <div class="pad chips"><button class="chip ${!V.cFam ? 'on' : ''}" data-fam="">All</button>${Object.entries(FAMILIES).map(([k, v]) => `<button class="chip ${V.cFam === k ? 'on' : ''}" data-fam="${k}"><i style="background:${v[1]}"></i>${esc(v[0])}</button>`).join('')}</div>`;
+    const cols = Array.from({ length: 12 }, (_, i) => { const a = `${y}-${pad2(i + 1)}-01`, b = addD(`${i === 11 ? y + 1 : y}-${pad2(i === 11 ? 1 : i + 2)}-01`, -1); return { lab: MON[i].slice(0, 1), from: a, to: b, cur: td >= a && td <= b, month: a }; });
+    h = `<div class="sec sm cal-sub first"><h2>By practice</h2><span>month by month</span></div>${famGrid(cols, '')}`;
+    h += `<div class="sec sm cal-sub"><h2>By day</h2><span>tap a month</span></div><div class="yrm">${cols.map(c => miniMonth(c.month, td)).join('')}</div>`;
+    h += `<div class="sec sm cal-sub"><h2>The year</h2></div>${monthNumbers(`${y}-01-01`, `${y}-12-31`)}`;
   }
-  $('#c-body').innerHTML = h;
+  const nowIn = m === 'week' ? weekStart(td) === weekStart(ref) : m === 'month' ? td.slice(0, 7) === ref.slice(0, 7) : td.slice(0, 4) === ref.slice(0, 4);
+  $('#c-now').hidden = nowIn;
+  const cb = $('#c-body'); cb.innerHTML = h;
+  if (V.cSlide) { cb.classList.remove('sl-l', 'sl-r'); void cb.offsetWidth; cb.classList.add(V.cSlide > 0 ? 'sl-l' : 'sl-r'); V.cSlide = 0; }
+}
+// The first day with any record: before it there is nothing to show, so those cells stay faint rather than empty.
+const firstDay = () => Object.keys(S.days).sort()[0] || today();
+// Kept and scheduled, per family, over a span of days. One pass serves the whole grid.
+function famSpan(from, to) {
+  const out = {}, f0 = firstDay(), td = today(); let s = from < f0 ? f0 : from; const end = to > td ? td : to;
+  for (; s <= end; s = addD(s, 1)) for (const b of blocksFor(s)) { const k = familyOf(b); const o = out[k] = out[k] || [0, 0]; o[1]++; if (isDone(s, b)) o[0]++; }
+  return out;
+}
+// The week grid's language, zoomed out: one line per kind of practice, one column per week or month.
+function famGrid(cols, lead) {
+  const fams = [...new Set(schedule().map(b => familyOf(b)))].filter(k => FAMILIES[k]).sort((a, b) => Object.keys(FAMILIES).indexOf(a) - Object.keys(FAMILIES).indexOf(b));
+  const f0 = firstDay(), td = today(), data = cols.map(c => c.from > td || c.to < f0 ? null : famSpan(c.from, c.to));
+  const head = cols.map(c => `<span class="yh${c.cur ? ' td' : ''}"${c.month ? ` data-mon="${c.month}" role="button" tabindex="0"` : ''}>${c.lab}</span>`).join('');
+  const body = fams.map(k => `<div class="wl" style="--c:${FAMILIES[k][1]}"><span class="wn">${esc(FAMILIES[k][0])}</span></div>` + cols.map((c, i) => {
+    const o = data[i] && data[i][k]; if (!o || !o[1]) return `<span class="yc none${c.cur ? ' td' : ''}"></span>`;
+    const r = o[0] / o[1]; return `<span class="yc${c.cur ? ' td' : ''}" style="--c:${FAMILIES[k][1]};--r:${r.toFixed(2)}" title="${esc(FAMILIES[k][0])}: ${o[0]} of ${o[1]}"><i class="${r === 0 ? 'zero' : ''}"></i></span>`;
+  }).join('')).join('');
+  const foot = data.map((d, i) => { if (!d) return `<span class="wf${cols[i].cur ? ' td' : ''}"></span>`; const t = Object.values(d).reduce((a, o) => [a[0] + o[0], a[1] + o[1]], [0, 0]); return `<span class="wf${cols[i].cur ? ' td' : ''}">${t[1] ? Math.round(t[0] / t[1] * 100) : ''}</span>`; }).join('');
+  return `<div class="wg yg" style="--n:${cols.length}"><span class="wl0 lab">${lead}</span>${head}${body}<span class="wl0 lab">Kept %</span>${foot}</div>`;
+}
+function miniMonth(first, td) {
+  const d0 = new Date(first + 'T00:00:00Z'), mo = d0.getUTCMonth(), f0 = firstDay(); let cells = '';
+  const lead = (d0.getUTCDay() + 6) % 7; for (let i = 0; i < lead; i++) cells += '<i class="x"></i>';
+  for (let s = first; new Date(s + 'T00:00:00Z').getUTCMonth() === mo; s = addD(s, 1)) {
+    const live = s <= td && s >= f0, fr = live ? frac(s) : 0, v = visitOf(s);
+    cells += `<i class="${s === td ? 'td ' : ''}${upo(s) ? 'u ' : ''}${v.ruwan ? 'r ' : ''}${!live ? 'fut' : ''}" style="--f:${fr.toFixed(2)}"></i>`;
+  }
+  return `<button type="button" class="mm${td.slice(0, 7) === first.slice(0, 7) ? ' cur' : ''}" data-mon="${first}"><b>${MON[mo].slice(0, 3)}</b><span class="mmg">${cells}</span></button>`;
+}
+function monthNumbers(from, to) {
+  const f0 = firstDay(), td = today(); let s = from < f0 ? f0 : from; const end = to > td ? td : to;
+  let days = 0, kept = 0, deeds = 0, ruwan = 0, temples = 0, notes = 0, upoK = 0;
+  for (; s <= end; s = addD(s, 1)) { const bl = blocksFor(s), k = bl.filter(b => isDone(s, b)).length; if (k) days++; kept += k; deeds += deedsOf(s).length; const v = visitOf(s); if (v.ruwan) ruwan++; if ((v.temples || []).length) temples++; notes += notesOn(s).length; if (upo(s) && bl.some(b => familyOf(b) === 'precepts' && isDone(s, b))) upoK++; }
+  const T = [[days, 'days practised'], [kept, 'practices kept'], [deeds, 'good deeds'], [upoK, 'uposathas kept'], [ruwan, 'Ruwanwelisaya days'], [notes, 'notes written']];
+  return `<div class="ynum">${T.map(([n, l]) => `<div><b>${n.toLocaleString('en-GB')}</b><span>${l}</span></div>`).join('')}</div>${temples ? `<p class="pad mini">And ${temples} day${temples === 1 ? '' : 's'} at other temples.</p>` : ''}`;
 }
 export function calClick(e) {
   const t = e.target;
   const wk = t.closest('[data-wk]'); if (wk) { const [s, k] = wk.dataset.wk.split('|'); const b = blockByKey(k); setTick(s, b, !isDone(s, b)); return true; }
   const dy = t.closest('[data-day]'); if (dy && (V.cMode !== 'week' || t.closest('.wh'))) { V.date = dy.dataset.day; V.pDate = dy.dataset.day; location.hash = 'today'; loadCal(V.date); return true; }
-  const fm = t.closest('[data-fam]'); if (fm) { V.cFam = fm.dataset.fam || null; renderCal(); return true; }
+  const mn = t.closest('[data-mon]'); if (mn) { V.cMode = 'month'; V.cRef = mn.dataset.mon; renderCal(); scrollTo({ top: 0, behavior: 'smooth' }); return true; }
   return false;
 }
 

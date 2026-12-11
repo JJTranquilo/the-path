@@ -30,7 +30,7 @@
       <div class="dnav"><button class="ib light sm" id="t-prev" aria-label="Previous day"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="hdate" id="t-home" aria-label="Back to today"><b id="t-date">Today</b><span id="t-sub"></span></button><button class="ib light sm" id="t-next" aria-label="Next day"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="hbtns"><button class="ib light" id="t-tools" aria-label="Tools"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.6M9.5 3h5"/></svg></button><button class="ib light" id="t-set" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
     </div>
-    <div class="hero-mid"><p class="greet" id="t-greet"></p><div class="badges" id="t-badge"></div></div>
+    <div class="hero-mid"><button type="button" class="backtoday" id="t-back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4.5 12H15a5 5 0 0 1 0 10h-1"/></svg><span>Back to today</span></button><p class="greet" id="t-greet"></p><div class="badges" id="t-badge"></div></div>
     <button class="tlotus" id="t-lotus" aria-label="This week's lotus: the ten bases of merit"></button>
     <div class="now" id="t-now"></div>
   </header>
@@ -40,7 +40,7 @@
   <div id="t-upo"></div>
   <section id="t-potha"></section>
   <section id="t-merit"></section>
-  <div class="sec" id="t-dayh" data-fold="day"><h2>The day</h2><span id="t-count"></span></div>
+  <div class="sec" id="t-dayh" data-fold="day"><h2>Daily round <small class="si">දිනචරියාව</small></h2><span id="t-count"></span></div>
   <div class="prog" id="t-prog"><i></i></div>
   <div class="visits" id="t-visits"></div>
   <div id="t-mala"></div>
@@ -52,7 +52,7 @@
 
 <section class="view" id="v-calendar">
   <header class="top"><h1>Calendar</h1><div class="seg" id="c-seg"><button data-m="week" class="on">Week</button><button data-m="month">Month</button><button data-m="year">Year</button></div></header>
-  <div class="sec"><h2 id="c-title"></h2><span class="navs"><button class="ib" id="c-prev" aria-label="Previous">‹</button><button class="ib" id="c-next" aria-label="Next">›</button></span></div>
+  <div class="sec"><h2 id="c-title"></h2><span class="navs"><button class="nowpill" id="c-now" hidden>Today</button><button class="ib" id="c-prev" aria-label="Previous">‹</button><button class="ib" id="c-next" aria-label="Next">›</button></span></div>
   <div id="c-body"></div>
 </section>
 

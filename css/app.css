@@ -120,7 +120,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--goldln);outline:none}
 .mring{width:58px;height:58px;flex:none}.mring .trk{fill:none;stroke:var(--sf2);stroke-width:4}.mring .arc{fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round}.mring text{font:500 15px Inter,sans-serif;fill:var(--ink);text-anchor:middle}
 .moonbig{font-size:40px;color:var(--gold);line-height:1;width:48px;text-align:center}
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:96px;margin-top:6px}
-.bars div{display:grid;gap:4px;justify-items:center;height:100%;align-content:end}.bars i{width:100%;max-width:22px;height:calc(6px + var(--f)*70px);border-radius:6px;background:linear-gradient(0deg,var(--gold),var(--gold2));opacity:calc(.35 + var(--f)*.65)}
+.bars div,.bars button{display:grid;gap:4px;justify-items:center;height:100%;align-content:end}.bars i{width:100%;max-width:22px;height:calc(6px + var(--f)*70px);border-radius:6px;background:linear-gradient(0deg,var(--gold),var(--gold2));opacity:calc(.35 + var(--f)*.65)}
 .bars span{font-size:10.5px;color:var(--mu)}.bars .t span{color:var(--gold);font-weight:600}
 /* day's pin potha */
 #t-potha .sec{margin-top:22px}
@@ -506,11 +506,11 @@ button.phtile.add:active{background:var(--goldbg);color:var(--gold)}
 .mandala .dl.latest .lpo{filter:drop-shadow(0 0 2px rgba(246,210,124,.9))}
 /* hero: the week's lotus floats beside the greeting */
 .hero-mid{padding-right:100px}
-.tlotus{position:absolute;right:12px;bottom:calc(18px + 76px + 14px);width:92px;height:92px;padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(0 8px 22px rgba(240,190,96,.38));animation:floaty 7s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.tlotus{position:absolute;right:10px;bottom:calc(18px + 76px + 10px);width:104px;height:104px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tlotus svg{width:100%;height:100%;display:block;overflow:visible}
 .tlotus:active{transform:scale(.94)}
 .tlotus:focus-visible{outline:2px solid #f0d08f;outline-offset:4px;border-radius:50%}
-@keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes floaty{0%,100%{translate:0 0;rotate:-1.5deg}50%{translate:0 -10px;rotate:1.5deg}}
 .balance .bp{cursor:pointer;transition:opacity .2s}
 .balance .bp.quiet{opacity:.72}
 /* sīla */
@@ -918,3 +918,54 @@ nav.tabs a span{white-space:nowrap}
 body.fabaway .fab{transform:translateY(calc(100% + var(--nav) + 30px));opacity:0;pointer-events:none}
 #v-today{padding-bottom:76px}
 .fab:active{transition-duration:.12s}
+
+/* v2.9: the lotus on Today, drawn in full, floating on still water */
+.tlotus svg{position:relative;z-index:1;filter:drop-shadow(0 10px 18px rgba(240,190,96,.42)) drop-shadow(0 2px 4px rgba(60,30,0,.25));animation:floaty 6.5s ease-in-out infinite}
+.tlotus:before{content:"";position:absolute;left:14%;right:14%;bottom:-8px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(246,210,124,.42),rgba(246,210,124,.12) 60%,transparent);animation:ripple 6.5s ease-in-out infinite}
+.tlotus:after{content:"";position:absolute;left:26%;right:26%;bottom:-3px;height:5px;border-radius:50%;background:rgba(10,6,20,.38);filter:blur(3px);animation:shade 6.5s ease-in-out infinite}
+@keyframes ripple{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:.55}}
+@keyframes shade{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(.72);opacity:.4}}
+.balance.rich .sep{fill:rgba(214,170,92,.32);stroke:rgba(150,98,20,.35);stroke-width:.6px}
+.balance.rich .sh{pointer-events:none}
+.balance.rich .bv.s{stroke-width:.5px;opacity:.7}
+.balance.rich .stm{stroke:#e7b452;stroke-width:.012;stroke-linecap:round}
+.balance.rich .anth{fill:#f8d57e}
+.balance.rich .podring{fill:none;stroke:rgba(122,79,12,.45);stroke-width:.01}
+.balance.rich .halo{opacity:.55;animation:breathe 6.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.tlotus svg,.tlotus:before,.tlotus:after,.balance.rich .halo{animation:none}}
+/* back to today */
+.backtoday{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;margin-bottom:8px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(10,8,16,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:500 12.5px Inter,sans-serif;cursor:pointer}
+.backtoday svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.backtoday[hidden]{display:none}
+#t-dayh h2 .si{font-size:12px;font-weight:400;color:var(--mu);margin-left:6px;font-family:'Noto Sans Sinhala',Inter,sans-serif}
+/* the week card: each day opens */
+.w-week .bars button{border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer;position:relative}
+.w-week .bars button.sel span{color:var(--gold);font-weight:600}
+.w-week .bars em{position:absolute;top:-7px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+.w-week .bars em.bm{border:1px solid var(--gold)}.w-week .bars em.bc{background:var(--gold)}
+/* calendar: today pill, swipe slide, by-practice grids, the year by day, numbers */
+.nowpill{height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--goldln);background:var(--goldbg);color:var(--gold);font:500 12.5px Inter,sans-serif;cursor:pointer;margin-right:6px}
+.nowpill[hidden]{display:none}
+#c-body.sl-l{animation:sll .28s cubic-bezier(.2,.7,.2,1)}#c-body.sl-r{animation:slr .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes sll{from{opacity:0;transform:translateX(28px)}}@keyframes slr{from{opacity:0;transform:translateX(-28px)}}
+@media (prefers-reduced-motion:reduce){#c-body.sl-l,#c-body.sl-r{animation:none}}
+.cal-sub{margin-top:26px}.cal-sub.first{margin-top:4px}.cal-sub h2{font-size:18px}
+.wg.yg{grid-template-columns:minmax(76px,1fr) repeat(var(--n),minmax(0,30px))}
+.yh{text-align:center;font-size:10.5px;font-weight:500;color:var(--mu);padding:6px 0;border-radius:8px;cursor:default}
+.yh[data-mon]{cursor:pointer}.yh.td{color:var(--gold);background:var(--goldbg)}
+.yc{display:grid;place-items:center;min-height:28px;border-top:1px solid var(--ln)}
+.yc.td{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.yc i{width:13px;height:13px;border-radius:5px;border:1.3px solid var(--c);background:color-mix(in srgb,var(--c) calc(var(--r)*100%),transparent)}
+.yc i.zero{opacity:.55}
+.yc.none:after{content:"";width:3px;height:3px;border-radius:50%;background:var(--mu);opacity:.35}
+.yrm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px}
+.mm{display:grid;gap:6px;padding:10px 9px 9px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer;text-align:left}
+.mm.cur{border-color:var(--goldln)}.mm b{font-weight:500;font-size:12.5px}.mm.cur b{color:var(--gold)}
+.mmg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px 2px;align-items:center}
+.mmg i{display:block;width:100%;max-width:9px;justify-self:center;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--gold) calc(var(--f)*85% + 6%),var(--sf2))}
+.mmg i.fut{background:var(--sf2);opacity:.6}.mmg i.x{visibility:hidden}
+.mmg i.u{box-shadow:inset 0 0 0 1px var(--gold)}.mmg i.r{box-shadow:0 0 0 1.5px var(--gold)}.mmg i.td{box-shadow:0 0 0 1.5px var(--ink)}
+.ynum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:6px 12px 0}
+.ynum div{display:grid;gap:2px;padding:12px 10px;border-radius:14px;border:1px solid var(--ln);background:var(--sf)}
+.ynum b{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}.ynum span{font-size:11px;color:var(--mu);line-height:1.3}
+.yg .wl{grid-template-columns:minmax(0,1fr)}

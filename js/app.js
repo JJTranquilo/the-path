@@ -100,8 +100,19 @@ $('#t-home').onclick = () => { V.date = zNow().date; V.open = null; renderToday(
 $('#t-set').onclick = openSettings;
 $('#t-tools').onclick = () => import('./ui.js').then(({ sheet }) => { const b = sheet('Tools', `<div class="toolgrid"><button data-t="timer"><b>Timer</b><span>Temple bells, interval bells, settling time</span></button><button data-t="counter"><b>Counter</b><span>7, 21 or 100 rounds</span></button><button data-t="guide"><b>Ānāpānasati</b><span>Guided, step by step</span></button><button data-t="compass"><b>Compass</b><span>Face Ruwanwelisaya</span></button><button data-t="note"><b>New note</b><span>Pin potha</span></button></div>`); b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { const k = x.dataset.t; if (k === 'guide') import('./guide.js').then(g => g.openGuide('anapana', { onBegin: () => openTimer(null) })); if (k === 'timer') openTimer(null); if (k === 'counter') openCounter(null); if (k === 'compass') openCompass(null); if (k === 'note') { location.hash = 'potha'; openNote(newNote(V.pDate)); } }); });
 $('#c-seg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; V.cMode = b.dataset.m; renderCal(); };
-const shift = n => { const d = new Date(V.cRef + 'T00:00:00Z'); if (V.cMode === 'week') V.cRef = addD(V.cRef, 7 * n); else if (V.cMode === 'month') { d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); V.cRef = d.toISOString().slice(0, 10); } else { V.cRef = (d.getUTCFullYear() + n) + '-01-01'; } renderCal(); };
+const shift = n => { V.cSlide = n; const d = new Date(V.cRef + 'T00:00:00Z'); if (V.cMode === 'week') V.cRef = addD(V.cRef, 7 * n); else if (V.cMode === 'month') { d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); V.cRef = d.toISOString().slice(0, 10); } else { V.cRef = (d.getUTCFullYear() + n) + '-01-01'; } renderCal(); };
 $('#c-prev').onclick = () => shift(-1); $('#c-next').onclick = () => shift(1);
+$('#c-now').onclick = () => { V.cRef = zNow().date; V.cSlide = 0; renderCal(); };
+$('#t-back').onclick = () => $('#t-home').click();
+// Sideways swipes: the hero moves a day at a time, the Calendar a week, month or year. Swipes starting at the screen's
+// edges are left to the phone's own back gesture, and anything that scrolls sideways keeps its swipe.
+function swipe(el, fn) {
+  let x0 = 0, y0 = 0, t0 = 0, ok = false;
+  el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); ok = e.touches.length === 1 && x0 > 28 && x0 < innerWidth - 28 && !e.target.closest('input,textarea,.lib-pager,.widgets,.chips.jump'); }, { passive: true });
+  el.addEventListener('touchend', e => { if (!ok) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 64 && Math.abs(dx) > 1.6 * Math.abs(dy) && Date.now() - t0 < 700) fn(dx < 0 ? 1 : -1); }, { passive: true });
+}
+swipe($('#c-body'), n => shift(n));
+swipe(document.querySelector('.hero'), n => $(n > 0 ? '#t-next' : '#t-prev').click());
 $('#p-seg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; V.pMode = b.dataset.m; renderPotha(); };
 $('#p-prev').onclick = () => { V.pDate = addD(V.pDate, -1); renderPotha(); };
 $('#p-next').onclick = () => { V.pDate = addD(V.pDate, 1); renderPotha(); };
