@@ -6,8 +6,9 @@ import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
 import { openGuide, hasGuide } from './guide.js';
+import { carried, skillOfDay, areaName, skillById, openAddSkill, openSkill, isCarried, toggleCarry } from './skills.js';
 import { CONFIG } from '../config.js';
-import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
+import { hooks, BASE, BASES, openDeeds, deedsOf, addDeed, removeDeed, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
 
 export const V = { date: zNow().date, open: null, sedit: null, dFilt: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
 const today = () => zNow().date;
@@ -227,16 +228,91 @@ function renderWidgets(s) {
   let nu = null; for (let i = 0; i <= 30; i++) { const d = addD(s, i); const x = upo(d); if (x) { nu = { d, i, ...x }; break; } }
   const ws = weekStart(s); const bars = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addD(ws, i); return { d, f: d <= today() ? frac(d) : 0, t: d === today() }; });
   const C = 2 * Math.PI * 26;
-  el.innerHTML = `
-  <article class="w w-lib" id="w-lib"><small>From the Library</small><div class="lib-pager" id="lib-pager" aria-roledescription="carousel" aria-label="Teachings from the Library"><p class="q">Opening the Library…</p></div><div class="w-foot"><span class="ldots" role="tablist" aria-label="Choose a teaching"></span><a class="link" href="#library">Library →</a></div></article>
-  ${(() => { const o = onThisDay(s); if (!o) return ''; const n = o.note, dd = o.deed; return `<article class="w w-otd"${n ? ` data-note="${esc(n.id)}" role="button" tabindex="0"` : ''}><small>${esc(o.label)}</small><div class="otd">${n ? `<b>${esc(n.title || 'A note')}</b><p>${esc(plain(n.html).slice(0, 180))}</p>` : `<b>${esc(dd.title)}</b><p>${esc((BASE[dd.base] || BASE.dana)[1])}</p>`}</div><div class="w-foot"><span class="mini">${esc(nice(o.date))}</span>${n ? '<span class="link">Open ↗</span>' : ''}</div></article>`; })()}
-  <article class="w w-dos" data-wopen="dos" role="button" tabindex="0" aria-label="Open the practice of virtue"><small>Practice of virtue · today <i class="open">Open ↗</i></small><div class="dos">${DOS.map(([h, l]) => `<div><b>${h}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></article>
-  <article class="w w-visit"><small>Pilgrimage</small><div class="w-big">${ICON.crown}<div><b>${st ? `${st} day${st > 1 ? 's' : ''} in a row` : 'Ruwanwelisaya'}</b><span>${monthR} visit${monthR === 1 ? '' : 's'} this month${monthT ? ` · ${monthT} other temple day${monthT === 1 ? '' : 's'}` : ''}</span>${(() => { if (v.ruwan) return ''; const dr = daysSince(s, x => x.ruwan), dt = daysSince(s, x => x.ruwan || (x.temples || []).length); const f = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; return dr != null ? `<span class="since">Last visit ${f(dr)}${dt != null && dt < dr ? ` · a temple ${f(dt)}` : ''}</span>` : dt != null ? `<span class="since">Last temple visit ${f(dt)}</span>` : ''; })()}</div></div><div class="w-foot"><button class="chip ${v.ruwan ? 'on' : ''}" data-visit="ruwan">${v.ruwan ? 'Visited today ✓' : 'I visited today'}</button><button class="chip" data-visit="other">Another temple</button></div></article>
-  ${goal ? `<article class="w w-pros"><small>Vandana</small><div class="w-big"><svg viewBox="0 0 60 60" class="mring"><circle cx="30" cy="30" r="26" class="trk"/><circle cx="30" cy="30" r="26" class="arc" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pt / goal)).toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35">${pt}</text></svg><div><b>${pt} of ${goal} prostrations</b><span>Seven at each worship, facing Ruwanwelisaya</span></div></div><div class="w-foot"><button class="chip" data-compass="${(wb.find(b => prosOf(s, b.k) < 7) || wb[0]).k}">Face Ruwanwelisaya</button></div></article>` : ''}
-  ${nu ? `<article class="w w-upo"><small>Uposatha</small><div class="w-big"><span class="moonbig">${MOON[nu.kind] || '◌'}</span><div><b>${nu.i === 0 ? 'Today' : nu.i === 1 ? 'Tomorrow' : `In ${nu.i} days`}</b><span>${esc(nu.label)} · ${nice(nu.d)}</span></div></div><div class="w-foot"><a class="link" href="#library/an3.70">The noble uposatha →</a></div></article>` : ''}
-  <article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<button type="button" class="${x.t ? 't' : ''}${x.d === s ? ' sel' : ''}" data-gday="${x.d}" aria-label="Open ${nice(x.d)}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span>${upo(x.d) ? '<em class="bm"></em>' : visitOf(x.d).ruwan ? '<em class="bc"></em>' : ''}</button>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`;
+  const T = {
+    lib: () => `<article class="w w-lib" id="w-lib"><small>From the Library</small><div class="lib-pager" id="lib-pager" aria-roledescription="carousel" aria-label="Teachings from the Library"><p class="q">Opening the Library…</p></div><div class="w-foot"><span class="ldots" role="tablist" aria-label="Choose a teaching"></span><a class="link" href="#library">Library →</a></div></article>`,
+    otd: () => `${(() => { const o = onThisDay(s); if (!o) return ''; const n = o.note, dd = o.deed; return `<article class="w w-otd"${n ? ` data-note="${esc(n.id)}" role="button" tabindex="0"` : ''}><small>${esc(o.label)}</small><div class="otd">${n ? `<b>${esc(n.title || 'A note')}</b><p>${esc(plain(n.html).slice(0, 180))}</p>` : `<b>${esc(dd.title)}</b><p>${esc((BASE[dd.base] || BASE.dana)[1])}</p>`}</div><div class="w-foot"><span class="mini">${esc(nice(o.date))}</span>${n ? '<span class="link">Open ↗</span>' : ''}</div></article>`; })()}`,
+    dos: () => `<article class="w w-dos" data-wopen="dos" role="button" tabindex="0" aria-label="Open the practice of virtue"><small>Practice of virtue · today <i class="open">Open ↗</i></small><div class="dos">${DOS.map(([h, l]) => `<div><b>${h}</b><ul>${l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></article>`,
+    visit: () => `<article class="w w-visit"><small>Pilgrimage</small><div class="w-big">${ICON.crown}<div><b>${st ? `${st} day${st > 1 ? 's' : ''} in a row` : 'Ruwanwelisaya'}</b><span>${monthR} visit${monthR === 1 ? '' : 's'} this month${monthT ? ` · ${monthT} other temple day${monthT === 1 ? '' : 's'}` : ''}</span>${(() => { if (v.ruwan) return ''; const dr = daysSince(s, x => x.ruwan), dt = daysSince(s, x => x.ruwan || (x.temples || []).length); const f = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : `${n} days ago`; return dr != null ? `<span class="since">Last visit ${f(dr)}${dt != null && dt < dr ? ` · a temple ${f(dt)}` : ''}</span>` : dt != null ? `<span class="since">Last temple visit ${f(dt)}</span>` : ''; })()}</div></div><div class="w-foot"><button class="chip ${v.ruwan ? 'on' : ''}" data-visit="ruwan">${v.ruwan ? 'Visited today ✓' : 'I visited today'}</button><button class="chip" data-visit="other">Another temple</button></div></article>`,
+    pros: () => `${goal ? `<article class="w w-pros"><small>Vandana</small><div class="w-big"><svg viewBox="0 0 60 60" class="mring"><circle cx="30" cy="30" r="26" class="trk"/><circle cx="30" cy="30" r="26" class="arc" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pt / goal)).toFixed(1)}" transform="rotate(-90 30 30)"/><text x="30" y="35">${pt}</text></svg><div><b>${pt} of ${goal} prostrations</b><span>Seven at each worship, facing Ruwanwelisaya</span></div></div><div class="w-foot"><button class="chip" data-compass="${(wb.find(b => prosOf(s, b.k) < 7) || wb[0]).k}">Face Ruwanwelisaya</button></div></article>` : ''}`,
+    upo: () => `${nu ? `<article class="w w-upo"><small>Uposatha</small><div class="w-big"><span class="moonbig">${MOON[nu.kind] || '◌'}</span><div><b>${nu.i === 0 ? 'Today' : nu.i === 1 ? 'Tomorrow' : `In ${nu.i} days`}</b><span>${esc(nu.label)} · ${nice(nu.d)}</span></div></div><div class="w-foot"><a class="link" href="#library/an3.70">The noble uposatha →</a></div></article>` : ''}`,
+    week: () => `<article class="w w-week" data-wopen="week" role="button" tabindex="0"><small>This week</small><div class="bars">${bars.map(x => `<button type="button" class="${x.t ? 't' : ''}${x.d === s ? ' sel' : ''}" data-gday="${x.d}" aria-label="Open ${nice(x.d)}"><i style="--f:${x.f}"></i><span>${DOW[dowOf(x.d)].slice(0, 1)}</span>${upo(x.d) ? '<em class="bm"></em>' : visitOf(x.d).ruwan ? '<em class="bc"></em>' : ''}</button>`).join('')}</div><div class="w-foot"><span class="link">Lotus and look-back ↗</span><a class="link" href="#calendar">Calendar →</a></div></article>`,
+    virtue: () => carryCard(s) || T.dos(),
+    memories: () => memCard(s),
+    read: t => `<article class="w w-read"><small>Read next</small><a class="rd" href="#library/${esc(t.id)}"><b>${esc(t.t || '')}</b><span>${esc(t.ref || '')}</span>${t.q ? `<p class="q">${esc(t.q)}</p>` : ''}</a><div class="w-foot"><a class="link" href="#library/${esc(t.id)}">Open ↗</a></div></article>`,
+    words: t => `<article class="w w-words"><small>${esc(t.t || 'Your own words')}</small><p class="q">${esc(t.x || '')}</p></article>`,
+  };
+  el.innerHTML = tiles().map(t => (T[t.k] ? T[t.k](t) : '')).join('') + `<article class="w w-add" data-tiles="1" role="button" tabindex="0" aria-label="Add or arrange cards"><span class="plus">+</span><b>Add or arrange cards</b><small>Skills, memories, a text to read next, or your own words</small></article>`;
+  linkRefs(el.querySelector('.w-carry')); hydrateImgs(el.querySelector('.w-mem') || document.createElement('div')); memRun();
   $('#t-wdots').innerHTML = [...el.children].map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('');
   libTicker(s);
+}
+// ---------- the cards row: chosen, ordered, and added to by the person ----------
+const TILE_DEF = [['lib', 'From the Library', 'A teaching each day, four to swipe through'], ['otd', 'On this day', 'What you wrote or did on this date before'], ['virtue', 'Practice of virtue', 'Your skill to carry today, or the ten wholesome ways'], ['memories', 'Memories', 'Photos from your Book of Merit, one after another'], ['visit', 'Pilgrimage', 'Ruwanwelisaya and temple days'], ['pros', 'Vandana', "Today's prostrations at worship"], ['upo', 'Uposatha', 'The next Poya, and how far away'], ['week', 'This week', 'Seven days at a glance; tap one to open it']];
+const TILE_NAME = Object.fromEntries(TILE_DEF.map(x => [x[0], x[1]]));
+const DEFAULT_TILES = ['lib', 'otd', 'virtue', 'memories', 'visit', 'pros', 'upo', 'week'].map(k => ({ k }));
+const tiles = () => (Array.isArray(S.settings.tiles) && S.settings.tiles.length ? S.settings.tiles : DEFAULT_TILES).map(t => t.k === 'dos' ? { ...t, k: 'virtue' } : t);
+const tileLabel = t => t.k === 'read' ? `Read next: ${t.t}` : t.k === 'words' ? (t.t || 'Your own words') : TILE_NAME[t.k] || t.k;
+function openTiles() {
+  const draw = () => {
+    const L = tiles(), have = new Set(L.map(t => t.k));
+    root.innerHTML = `<div class="tl-list">${L.map((t, i) => `<div class="tl-row"><span>${esc(tileLabel(t))}</span><span class="tl-b"><button type="button" class="ib sm" data-tup="${i}" aria-label="Move ${esc(tileLabel(t))} earlier" ${i ? '' : 'disabled'}>↑</button><button type="button" class="ib sm" data-tdn="${i}" aria-label="Move ${esc(tileLabel(t))} later" ${i < L.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="ib sm" data-tx="${i}" aria-label="Remove ${esc(tileLabel(t))}">×</button></span></div>`).join('')}</div>
+      <h4 class="tl-h">Add a card</h4>
+      <div class="tl-add">${TILE_DEF.filter(([k]) => !have.has(k)).map(([k, n, sub]) => `<button type="button" class="tl-p" data-tadd="${k}"><b>${n}</b><small>${sub}</small></button>`).join('')}
+        <button type="button" class="tl-p" data-tread="1"><b>Read next</b><small>A text from the Library, kept in front of you</small></button>
+        <button type="button" class="tl-p" data-twords="1"><b>Your own words</b><small>A verse, a reminder, a line from a teacher</small></button></div>
+      <p class="mini">Swipe the cards row sideways to see them all. Removing a card hides it; nothing is lost.</p>`;
+  };
+  const save = L => { saveSettings({ tiles: L }); draw(); renderToday(); };
+  const root = sheet('Your cards', '<div class="tl-root"></div>').firstElementChild;
+  root.onclick = async e => {
+    const L = [...tiles()], g = n => +e.target.closest(`[data-${n}]`)?.dataset[n];
+    if (e.target.closest('[data-tup]')) { const i = g('tup'); [L[i - 1], L[i]] = [L[i], L[i - 1]]; save(L); }
+    else if (e.target.closest('[data-tdn]')) { const i = g('tdn'); [L[i + 1], L[i]] = [L[i], L[i + 1]]; save(L); }
+    else if (e.target.closest('[data-tx]')) { L.splice(g('tx'), 1); save(L); }
+    else if (e.target.closest('[data-tadd]')) { L.push({ k: e.target.closest('[data-tadd]').dataset.tadd }); save(L); toast('Added at the end of the cards'); }
+    else if (e.target.closest('[data-twords]')) {
+      root.innerHTML = `<label class="f">Title<input type="text" id="tw-t" maxlength="40" placeholder="e.g. My teacher's words"></label><label class="f">Words<textarea id="tw-x" rows="4" maxlength="400"></textarea></label><div class="row-actions"><button type="button" class="btn" id="tw-s">Add the card</button><button type="button" class="btn ghost" id="tw-c">Back</button></div>`;
+      root.querySelector('#tw-c').onclick = draw;
+      root.querySelector('#tw-s').onclick = () => { const x = root.querySelector('#tw-x').value.trim(); if (!x) return toast('Write the words first'); save([...tiles(), { k: 'words', id: uid('w'), t: root.querySelector('#tw-t').value.trim(), x }]); };
+    }
+    else if (e.target.closest('[data-tread]')) {
+      const idx = await libraryIndex(); const bm = S.settings.bookmarks || [];
+      const f = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      const list = q => Object.entries(idx.suttas).filter(([id, x]) => !q || f(x.title + ' ' + x.ref + ' ' + x.known).includes(f(q))).sort(([a], [b]) => (bm.includes(b) - bm.includes(a))).slice(0, 25);
+      const rows = q => list(q).map(([id, x]) => `<button type="button" class="litem" data-rpick="${esc(id)}"><span class="ref">${esc(x.ref)}</span><span class="n"><b>${esc(x.title)}</b><small>${esc(x.known)}</small></span></button>`).join('');
+      root.innerHTML = `<input type="search" class="search" id="tr-q" placeholder="Find a text: mettā, MN 10, debt…"><div class="slist" id="tr-l">${rows('')}</div><button type="button" class="btn ghost" id="tr-c">Back</button>`;
+      root.querySelector('#tr-q').oninput = ev => { root.querySelector('#tr-l').innerHTML = rows(ev.target.value); };
+      root.querySelector('#tr-c').onclick = draw;
+      root.querySelector('#tr-l').onclick = ev => { const p = ev.target.closest('[data-rpick]'); if (!p) return; ev.stopPropagation(); const x = idx.suttas[p.dataset.rpick]; const q = (x.teaching || [])[0]; save([...tiles(), { k: 'read', id: p.dataset.rpick, t: x.title, ref: x.ref, q: q ? q.replace(/\*\*?/g, '').replace(/\[\[[^\]]+\]\]/g, '').slice(0, 220) : '' }]); };
+    }
+  };
+  draw();
+}
+// ---------- Practice of virtue: the skill carried today ----------
+function carryCard(s) {
+  const k = skillOfDay(s); if (!k) return '';
+  const n = carried().length, done = deedsOf(s).some(x => x.src === 'carry:' + k.id);
+  return `<article class="w w-dos w-carry" data-wopen="dos" role="button" tabindex="0" aria-label="Open the practice of virtue"><small>Practice of virtue · carry today <i class="open">Open ↗</i></small>
+    <div class="carry"><span class="ca">${esc(areaName(k.area))}</span><b>${esc(k.t)}</b><p>${esc(k.how)}</p>${k.s ? `<span class="src">${esc(k.s)}</span>` : ''}</div>
+    <div class="w-foot"><button type="button" class="btn sm${done ? '' : ' ghost'}" data-carried="${esc(k.id)}" aria-pressed="${done}">${done ? '✓ Carried today' : 'I carried it'}</button><button type="button" class="linkbtn" data-skills="1">${n > 1 ? `${n} skills carried` : 'Add skills'}</button></div></article>`;
+}
+// ---------- memories: photos from earlier days ----------
+let memTimer = 0;
+function memPhotos(s) {
+  const md = s.slice(5), dd = s.slice(8), hide = new Set(S.settings.memHide || []), out = [];
+  for (const n of Object.values(S.notes)) { if (n.del || !n.date || n.date >= s) continue; (n.photos || []).forEach(p => { if (!hide.has(p.id)) out.push({ p, n, w: n.date.slice(5) === md ? 0 : n.date.slice(8) === dd ? 1 : 2 }); }); }
+  const seed = parseInt(s.replace(/-/g, ''), 10);
+  return out.sort((a, b) => a.w - b.w || ((parseInt(a.p.id.replace(/\D/g, '').slice(-5) || '0', 10) * 7 + seed) % 97) - ((parseInt(b.p.id.replace(/\D/g, '').slice(-5) || '0', 10) * 7 + seed) % 97)).slice(0, 8);
+}
+function memCard(s) {
+  const ph = memPhotos(s);
+  if (!ph.length) return `<article class="w w-mem empty"><small>Memories</small><p class="q">Photos you add to the Book of Merit come back here, one after another, on the days that follow.</p><div class="w-foot"><button type="button" class="btn sm ghost" data-dayphoto="1">Add a photo</button></div></article>`;
+  return `<article class="w w-mem"><small>Memories</small><div class="mem">${ph.map((x, i) => `<figure class="${i ? '' : 'on'}" data-memday="${x.n.date}"><img alt="" data-pid="${esc(x.p.id)}"><figcaption><b>${esc(nice(x.n.date))}</b><span>${esc(x.n.title || TAGN[x.n.tag] || 'Book of Merit')}</span></figcaption></figure>`).join('')}<button type="button" class="mem-x" data-memhide="1" aria-label="Don't show this photo in memories">×</button></div></article>`;
+}
+function memRun() {
+  clearInterval(memTimer); const m = document.querySelector('.w-mem .mem'); if (!m) return; const f = m.querySelectorAll('figure'); if (f.length < 2) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0; memTimer = setInterval(() => { if (document.visibilityState !== 'visible' || !document.body.contains(m)) return; f[i].classList.remove('on'); i = (i + 1) % f.length; f[i].classList.add('on'); }, 5500);
 }
 async function libTicker(s) {
   clearInterval(libTimer);
@@ -279,6 +355,11 @@ export function todayClick(e) {
   const ng = t.closest('[data-nudge]'); if (ng) { quietNudge(s, zNow()); const k = ng.dataset.nudge; renderToday(); if (k === 'dhammasavana') location.hash = 'library'; else openDeeds(s, { base: k }); return true; }
   if (t.closest('[data-nudgex]')) { quietNudge(s, zNow()); const el = $('#t-now'); el.classList.add('going'); setTimeout(renderToday, 260); return true; }
   if (t.closest('[data-closeday]')) { openClose(s); return true; }
+  if (t.closest('[data-tiles]')) { openTiles(); return true; }
+  const cr = t.closest('[data-carried]'); if (cr) { const k = skillById(cr.dataset.carried), src = 'carry:' + k.id, ex = deedsOf(s).find(x => x.src === src); if (ex) removeDeed(s, ex.id); else { addDeed(s, { base: k.base, title: k.t, src }); buzz(12); toast('Carried · Sādhu'); } renderToday(); return true; }
+  if (t.closest('[data-skills]')) { location.hash = 'rubric'; return true; }
+  const mh = t.closest('[data-memhide]'); if (mh) { const f = document.querySelector('.w-mem figure.on img'); if (f) { saveSettings({ memHide: [...(S.settings.memHide || []), f.dataset.pid] }); toast('That photo won\'t come back as a memory'); renderToday(); } return true; }
+  const mday = t.closest('[data-memday]'); if (mday) { V.date = mday.dataset.memday; V.open = null; renderToday(); loadCal(V.date); document.querySelector('.hero')?.scrollIntoView({ behavior: 'smooth' }); return true; }
   const gd0 = t.closest('[data-gday]'); if (gd0) { V.date = gd0.dataset.gday; V.open = null; renderToday(); loadCal(V.date); document.querySelector('.hero')?.scrollIntoView({ behavior: 'smooth' }); return true; }
   const wo = t.closest('[data-wopen]'); if (wo && !t.closest('a,button')) { if (wo.dataset.wopen === 'dos') openDos(); else openWeek(weekStart(s)); return true; }
   const vs = t.closest('[data-visit]'); if (vs) { if (vs.dataset.visit === 'ruwan') { toggleRuwan(s); buzz(20); if (visitOf(s).ruwan) toast(`Ruwanwelisaya · ${ruwanStreak(s)} day${ruwanStreak(s) > 1 ? 's' : ''} in a row. Sādhu.`); } else otherTemple(s); return true; }
@@ -784,13 +865,16 @@ export function pothaClick(e) {
 const tier = t => t === 's' ? '<span class="tier s">Sutta</span>' : t === 'c' ? '<span class="tier c">Commentary</span>' : '';
 export function renderRubric() {
   const mine = S.cards.length ? `<div class="sec"><h2>Your skills</h2><span>${S.cards.length}</span></div><div class="rub">${S.cards.map(c => `<button class="rcard" data-card="${esc(c.id)}"><small>${esc(c.door || 'Skill')}</small><b>${esc(c.t)}</b><span>${esc(c.s || '')}</span></button>`).join('')}</div>` : '';
-  $('#r-body').innerHTML = RUBRIC.map(x => `<div class="sec"><h2>${esc(x.title)}</h2><span>${x.cards.length}</span></div><div class="rub">${x.cards.map(c => `<div class="rcard" role="button" tabindex="0" data-card="${esc(c.id)}"><small>${esc(c.k)} ${tier(c.tier)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join('')}</div>`).join('') + mine;
+  const cs = carried();
+  const carry = `<div class="sec"><h2>Carrying now</h2><span>${cs.length || ''}</span></div>${cs.length ? `<div class="rub">${cs.map(k => `<div class="rcard carry-c" role="button" tabindex="0" data-skill="${esc(k.id)}"><small>${esc(areaName(k.area))}</small><b>${esc(k.t)}</b><span>${esc(k.s || '')}</span></div>`).join('')}</div>` : `<div class="carry-intro"><p>Choose a few skills to carry. Each morning one comes to Today, on the Practice of virtue card, and a tap there records it in the Book of Merit.</p><button type="button" class="btn sm" data-addskill="1">Choose skills</button></div>`}`;
+  $('#r-body').innerHTML = carry + RUBRIC.map(x => `<div class="sec"><h2>${esc(x.title)}</h2><span>${x.cards.length}</span></div><div class="rub">${x.cards.map(c => `<div class="rcard" role="button" tabindex="0" data-card="${esc(c.id)}"><small>${esc(c.k)} ${tier(c.tier)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join('')}</div>`).join('') + mine;
   linkRefs($('#r-body'));
 }
 export const findCard = id => { for (const x of RUBRIC) { const c = x.cards.find(c => c.id === id); if (c) return c; } return S.cards.find(c => c.id === id); };
 export function openCard(c) {
   const li = a => a && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; const own = S.cards.includes(c);
-  const sb = sheet(c.t, `<div class="prose">${c.k && c.k !== c.t ? `<p class="pali big">${esc(c.k)}</p>` : ''}${c.def ? `<p>${esc(c.def)}</p>` : ''}${c.dont?.length ? `<h4>Don't</h4>${li(c.dont)}` : ''}${c.do?.length ? `<h4>Do</h4>${li(c.do)}` : ''}${c.best?.length ? `<h4>Best practice</h4>${li(c.best)}` : ''}${c.anis ? `<h4>Anisansa</h4><p>${esc(c.anis)}</p>` : ''}${c.mine ? `<h4>Your notes</h4><p style="white-space:pre-line">${esc(c.mine)}</p>` : ''}<p class="src">Source: ${esc(c.s || '')} ${tier(c.tier)}</p>${own ? `<button class="btn sm ghost danger" data-delcard="${esc(c.id)}">Remove this skill</button>` : ''}</div>`);;
+  const sb = sheet(c.t, `<div class="prose">${c.k && c.k !== c.t ? `<p class="pali big">${esc(c.k)}</p>` : ''}${c.def ? `<p>${esc(c.def)}</p>` : ''}${c.dont?.length ? `<h4>Don't</h4>${li(c.dont)}` : ''}${c.do?.length ? `<h4>Do</h4>${li(c.do)}` : ''}${c.best?.length ? `<h4>Best practice</h4>${li(c.best)}` : ''}${c.anis ? `<h4>Anisansa</h4><p>${esc(c.anis)}</p>` : ''}${c.mine ? `<h4>Your notes</h4><p style="white-space:pre-line">${esc(c.mine)}</p>` : ''}<p class="src">Source: ${esc(c.s || '')} ${tier(c.tier)}</p>${own ? `<div class="row-actions"><button class="btn sm" data-carryown="${esc(c.id)}">${isCarried(c.id) ? 'Stop carrying' : 'Carry this'}</button><button class="btn sm ghost danger" data-delcard="${esc(c.id)}">Remove this skill</button></div>` : ''}</div>`);
+  const co = sb.querySelector('[data-carryown]'); if (co) co.onclick = () => { toggleCarry(c.id); closeSheet(); renderRubric(); renderToday(); };
   linkRefs(sb); sb.querySelectorAll('a.reflink').forEach(a => a.addEventListener('click', () => { if (!a.classList.contains('ext')) closeSheet(); }))
 }
 export function addSkill() {

@@ -6,6 +6,9 @@ import { newNote, saveCards } from './store.js';
 import { renderLibrary } from './library.js';
 import { initViewer, closeSheet, toast } from './ui.js';
 import { openTimer, openCounter, openCompass } from './tools.js';
+import { openAddSkill, openSkill } from './skills.js';
+const skillsChanged = () => { renderRubric(); renderToday(); };
+const addSkills = () => openAddSkill({ onOwn: addSkill, onChange: skillsChanged });
 
 const VIEWS = ['today', 'calendar', 'potha', 'rubric', 'library'];
 function route() {
@@ -89,6 +92,8 @@ document.addEventListener('click', e => {
   if (t.closest('#v-calendar') && calClick(e)) return;
   if ((t.closest('#v-potha') || t.closest('#v-today')) && pothaClick(e)) return;
   if (t.closest('a.reflink')) { if (!t.closest('a.reflink').classList.contains('ext')) import('./ui.js').then(u => u.closeSheet()); return; }
+  const sk = t.closest('[data-skill]'); if (sk) { openSkill(sk.dataset.skill, { onChange: skillsChanged }); return; }
+  if (t.closest('[data-addskill]')) { addSkills(); return; }
   const cd = t.closest('[data-card]'); if (cd) { const c = findCard(cd.dataset.card); if (c) openCard(c); return; }
   const dc = t.closest('[data-delcard]'); if (dc) { saveCards(S.cards.filter(c => c.id !== dc.dataset.delcard)); closeSheet(); renderRubric(); return; }
   if (t.closest('.xref') && $('#sheet').classList.contains('on')) closeSheet();
@@ -121,7 +126,7 @@ $('#p-q').addEventListener('input', e => { V.q = e.target.value; renderPotha(); 
 $('#p-tags').addEventListener('click', e => { const b = e.target.closest('[data-ptag]'); if (!b) return; V.pTag = b.dataset.ptag; renderPotha(); });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[role=button]:not(button):not(svg)') && !e.target.closest('#v-potha')) { e.preventDefault(); e.target.click(); } });
 $('#v-potha').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-note]')) { e.preventDefault(); e.target.click(); } });
-$('#r-add').onclick = addSkill;
+$('#r-add').onclick = addSkills;
 $('#t-widgets').addEventListener('scroll', e => { const el = e.target; const i = Math.round(el.scrollLeft / (el.firstElementChild?.offsetWidth + 10 || 1)); [...document.querySelectorAll('#t-wdots i')].forEach((d, j) => d.classList.toggle('on', j === i)); }, { passive: true });
 $('#file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; onFiles(f); });
 

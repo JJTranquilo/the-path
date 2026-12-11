@@ -11,6 +11,7 @@ const sv = d => `<svg viewBox="0 0 24 24" class="ico" stroke-width="1.6" stroke-
 
 // ---------- the ten bases ----------
 // [key, name, pāli, what it is, icon, presets [title, note], suggestions for "to whom"]
+import { skillOfDay } from './skills.js';
 export const BASES = [
   ['dana', 'Giving', 'Dāna', 'Giving freely: material things, the Dhamma, and freedom from fear.', sv('<rect x="4" y="11" width="16" height="9" rx="1.5"/><path d="M3 7.5h18V11H3zM12 7.5V20M12 7.5c-1.6-3.2-5.6-3.4-5.2-.6.2 1.2 2.6.6 5.2.6zM12 7.5c1.6-3.2 5.6-3.4 5.2-.6-.2 1.2-2.6.6-5.2.6z"/>'), [
     ['Alms food to the Sangha', 'At home, at a temple or on the alms round.'], ['Requisites to the Sangha', 'Robes, medicine, lodging or the eight requisites.'], ['Flowers, lamps or incense', 'At a shrine, a stupa or the Bodhi tree.'], ['An offering at Ruwanwelisaya', 'Flowers, oil lamps or a pahan pūjā at the Mahā Stūpa.'], ['Food or help for someone in need', ''], ['A gift to parents or family', ''], ['Food or care for animals', 'A stray dog fed, a bird given water. Every living being counts (AN 3.57).'], ['Money to a temple or charity', ''], ['A Dhamma book or teaching', 'The gift of the Dhamma excels all gifts (Dhp 354).'], ['The gift of fearlessness', 'Forgave, protected, or set someone at ease.'], ['Blood or organ donation', '']],
@@ -328,10 +329,12 @@ export function openClose(d) {
     <div class="cd-lotus">${lotusSvg(d, 'cd')}</div>
     <p class="cd-sum">${touched.length ? `Today touched ${touched.length} of the ten bases of merit.` : 'A quiet day. Sharing merit is itself a good deed.'}</p>
     <div class="cd-bases">${touched.map(k => `<span>${BASE[k][4]}${BASE[k][1]}</span>`).join('')}</div>
+    ${(() => { const k = skillOfDay(d); if (!k) return ''; const done = deedsOf(d).some(x => x.src === 'carry:' + k.id); return `<div class="cd-carry"><small>Today's skill</small><b>${esc(k.t)}</b>${done ? '<span>Carried. Sādhu.</span>' : `<button type="button" class="btn sm" id="cd-carry">I carried it</button>`}</div>`; })()}
     <div class="verse"><p class="pali">Idaṃ me ñātīnaṃ hotu, sukhitā hontu ñātayo.</p><p>May this merit go to my relatives; may my relatives be happy.</p>
     <p class="pali">Ākāsaṭṭhā ca bhummaṭṭhā, devā nāgā mahiddhikā; puññaṃ taṃ anumoditvā, ciraṃ rakkhantu sāsanaṃ.</p><p>May the devas and nāgas of great power, in the sky and on the earth, rejoice in this merit and long protect the Teaching.</p></div>
     ${x.closed ? `<p class="cd-done">${silaMark('kept')}Merit shared at ${fmtTime(x.closed)}. Sādhu.</p>` : '<button type="button" class="btn big" id="cd-go">Share today\'s merit</button>'}
   </div>`, { cls: 'closesheet' });
+  b.querySelector('#cd-carry')?.addEventListener('click', e => { const k = skillOfDay(d); addDeed(d, { base: k.base, title: k.t, src: 'carry:' + k.id }); buzz(12); e.target.outerHTML = '<span>Carried. Sādhu.</span>'; });
   b.querySelector('#cd-go')?.addEventListener('click', () => {
     addDeed(d, { base: 'pattidana', title: 'Shared the day\'s merit', src: 'close' }); editDay(d, r => { r.closed = Date.now(); });
     buzz([20, 60, 20, 60, 40]); closeSheet(); toast('Sādhu, sādhu, sādhu.');

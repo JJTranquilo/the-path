@@ -988,3 +988,54 @@ body.fabaway .fab{transform:translateY(calc(100% + var(--nav) + 30px));opacity:0
 .sr-fix{font-size:13px;color:var(--mu);margin:6px 4px 0}.sr-fix b{color:var(--ink);font-weight:500}
 .sr-wait{font-size:12.5px;color:var(--mu);margin:14px 4px}
 .sr-topics .chip small{margin-left:6px;color:var(--mu)}
+/* v2.11 cards: add or arrange, skill to carry, memories, read next, own words */
+.w-add{display:grid;align-content:center;justify-items:start;gap:6px;border-style:dashed;background:transparent;cursor:pointer}
+.w-add .plus{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold);font-size:24px;line-height:1}
+.w-add b{font-weight:500;font-size:15px}.w-add small{font-size:12px;color:var(--mu);line-height:1.45}
+.carry{display:grid;gap:6px;margin-top:6px}
+.carry .ca{font-family:'Playfair Display',serif;font-style:italic;font-size:13px;color:var(--gold)}
+.carry b{font-weight:500;font-size:17px;line-height:1.3}
+.carry p{margin:0;font-size:13px;line-height:1.55;color:var(--ink2)}
+.carry .src{font-size:12px;color:var(--gold)}
+.w-carry .w-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.w-carry .linkbtn{font-size:12px;color:var(--mu);text-decoration:none}
+.w-mem{padding:0;overflow:hidden;position:relative}
+.w-mem>small{position:absolute;top:14px;left:16px;z-index:3;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.w-mem.empty{padding:16px}.w-mem.empty>small{position:static;color:var(--mu);text-shadow:none}
+.mem{position:relative;height:100%;min-height:236px}
+.mem figure{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s ease;cursor:pointer}
+.mem figure.on{opacity:1;z-index:1}
+.mem img{width:100%;height:100%;object-fit:cover;display:block;animation:kenb 11s ease-in-out infinite alternate}
+@keyframes kenb{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.mem figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(0deg,rgba(8,6,14,.78),transparent);color:#fff;display:grid;gap:2px}
+.mem figcaption b{font-weight:500;font-size:14px}.mem figcaption span{font-size:12px;opacity:.85}
+.mem-x{position:absolute;top:8px;right:8px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;background:rgba(10,8,16,.45);color:#fff;font-size:17px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.mem img{animation:none}.mem figure{transition:none}}
+.w-read .rd{display:grid;gap:4px;color:inherit;text-decoration:none;margin-top:6px}
+.w-read .rd b{font-weight:500;font-size:16px;line-height:1.35}.w-read .rd span{font-size:12px;color:var(--gold)}
+.w-words .q{white-space:pre-line}
+/* the cards sheet */
+.tl-list{display:grid;gap:6px}
+.tl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--sf)}
+.tl-row>span:first-child{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-b{display:flex;gap:4px;flex:none}.tl-b .ib[disabled]{opacity:.3}
+.tl-h{margin:20px 2px 8px;font-size:13px;font-weight:500;color:var(--mu)}
+.tl-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tl-p{display:grid;gap:3px;align-content:start;text-align:left;padding:12px;border-radius:14px;border:1px dashed var(--ln);background:transparent;color:var(--ink);cursor:pointer}
+.tl-p b{font-weight:500;font-size:14px}.tl-p small{font-size:11.5px;color:var(--mu);line-height:1.4}
+/* skills */
+.sk-areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.sk-area{display:grid;gap:3px;text-align:left;padding:14px 12px;border-radius:16px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+.sk-area b{font-weight:500;font-size:15px}.sk-area small{font-size:11.5px;color:var(--mu)}.sk-area span{font-size:11.5px;color:var(--gold);margin-top:4px}
+.sk-own{margin-top:14px;width:100%}
+.sk-back{margin-bottom:8px}
+.sk-list{display:grid;gap:8px}
+.sk-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--ln);background:var(--sf)}
+.sk-item.on{border-color:var(--goldln)}
+.sk-item>div{flex:1;min-width:0;display:grid;gap:4px}.sk-item b{font-weight:500;font-size:14.5px;line-height:1.35}.sk-item p{margin:0;font-size:12.5px;line-height:1.5;color:var(--ink2)}.sk-item .src{font-size:12px;color:var(--gold)}
+.sk-item .btn{flex:none}
+.carry-intro{margin:0 16px;padding:16px;border-radius:18px;border:1px dashed var(--goldln);display:grid;gap:10px;justify-items:start}
+.carry-intro p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.rcard.carry-c{border-color:var(--goldln)}
+.cd-carry{display:grid;justify-items:center;gap:4px;margin:6px auto 14px;padding:12px 16px;border-radius:16px;border:1px solid var(--goldln);max-width:340px;text-align:center}
+.cd-carry small{font-size:11.5px;color:var(--mu)}.cd-carry b{font-weight:500;font-size:14.5px;line-height:1.35}.cd-carry span{font-size:12.5px;color:var(--gold)}.cd-carry .btn{margin-top:4px}
