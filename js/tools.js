@@ -1,8 +1,9 @@
 // Meditation tools: temple-bell timer, recitation counter, Ruwanwelisaya compass.
-import { $, esc, pad2, zNow } from './core.js';
-import { S, isDone, setTick, logSession, saveSettings, prosOf, setPros, blocksFor, editDay, countOf, addCount, totalCount, updateBlock } from './store.js';
+import { $, esc, pad2, zNow, descText } from './core.js';
+export { descText };
+import { S, isDone, setTick, toggleStep, logSession, saveSettings, prosOf, setPros, blocksFor, editDay, countOf, addCount, totalCount, updateBlock } from './store.js';
 import { sheet, closeSheet, toast, buzz, wake } from './ui.js';
-import { STUPA, PLACES, WSTEPS, isWorship } from './data.js';
+import { STUPA, PLACES, WSTEPS, isWorship, stepList, hasSteps } from './data.js';
 
 // ---------- bell: inharmonic partials like a bronze bowl, with a soft strike ----------
 let actx = null, keep = null;
@@ -133,11 +134,6 @@ export function openCounter(b, date) {
 
 // ---------- recitation reader ----------
 // Long texts (the Sovereign recollections, check-in prompts) read full screen, with rounds counted at the foot.
-export function descText(h) {
-  if (!h) return ''; if (!/<[a-z]/i.test(h)) return String(h).trim();
-  const doc = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n'), 'text/html');
-  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
-}
 export const readRounds = b => +b.rounds || (/sovereign/i.test(b.title || '') ? 3 : 1);
 export function openReader(b, date, { text, onWrite } = {}) {
   const d = date || zNow().date, body = text || descText(b.d), rounds = readRounds(b), si = /[\u0D80-\u0DFF]/.test(body);
@@ -252,7 +248,8 @@ export function openCompass(b, date) {
     if (b) { setPros(d, b.k, pros); const dt = $('#cp-day'); if (dt) dt.textContent = `Today ${dayTotal()} of ${wb.length * 7}`; }
     if (pros === 7) {
       bell(0, 0.5); buzz([200, 100, 400]); toast('Seven prostrations. Sādhu.');
-      if (b && b.steps) { const vi = WSTEPS.indexOf('Buddha Vandana'); let all = false; editDay(d, x => { x.steps = x.steps || {}; const a = [...(x.steps[b.k] || [])]; a[vi] = true; x.steps[b.k] = a; all = a.filter(Boolean).length === WSTEPS.length; }); if (all) setTick(d, b, true); }
+      const vid = 'w' + WSTEPS.indexOf('Buddha Vandana');
+      if (b && hasSteps(b)) { if (stepList(b).some(z => z.id === vid)) toggleStep(d, b, vid, true); }
       else if (b && !isDone(d, b)) setTick(d, b, true);
     }
   };

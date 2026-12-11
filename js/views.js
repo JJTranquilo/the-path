@@ -1,7 +1,7 @@
 // Today, Calendar, Pin Potha, Rubric and Settings views.
 import { $, $$, esc, pad2, zNow, addD, nice, short, mins, DOW, MON, weekStart, dowOf, fmtStamp, fmtTime, deviceTZ, getTZ, uid } from './core.js';
-import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, resyncDays, importSchedule, countOf, totalCount, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock } from './store.js';
-import { GCOL, GNAME, WSTEPS, FAMILIES, familyOf, displayName, silSet, DHUT, RUBRIC, DEFAULT_SCHEDULE, guidance, isWorship } from './data.js';
+import { S, blocksFor, blockByKey, day, editDay, isDone, setTick, notesOn, allNotes, saveNote, deleteNote, newNote, addPhoto, photoURL, saveSettings, saveCards, schedule, upo, MOON, connect, disconnect, pull, flush, loadCal, resyncDays, importSchedule, countOf, totalCount, clientId, calId, visitOf, toggleRuwan, setTemples, ruwanStreak, visitCount, daysSince, recentTemples, prosOf, notesForBlock, updateBlock, stepOn, toggleStep } from './store.js';
+import { GCOL, GNAME, WSTEPS, FAMILIES, familyOf, displayName, silSet, DHUT, RUBRIC, DEFAULT_SCHEDULE, guidance, isWorship, stepList, hasSteps, stdSteps, descSplit } from './data.js';
 import { libraryIndex } from './library.js';
 import { sheet, closeSheet, toast, confirmBox, buzz, viewer } from './ui.js';
 import { openTimer, openCounter, openCompass, timerRunning, openReader, descText, readRounds } from './tools.js';
@@ -9,8 +9,14 @@ import { openGuide, hasGuide } from './guide.js';
 import { CONFIG } from '../config.js';
 import { hooks, BASE, BASES, openDeeds, deedsOf, worshipChips, wchipClick, silaPanel, silaClick, silaState, silaLine, silaMark, lotusDay, lotusSvg, LOTUS_DEFS, balanceSvg, openWeek, openClose, onThisDay, weekSummaryHtml, basesOf, special, radiance, hasMerit, petal, nudgeFor, quietNudge } from './merit.js';
 
-export const V = { date: zNow().date, open: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
+export const V = { date: zNow().date, open: null, sedit: null, dFilt: null, cMode: 'week', cRef: zNow().date, cFam: null, pDate: zNow().date, pMode: 'wall', q: '', pTag: '', wTag: '' };
 const today = () => zNow().date;
+// Long lists fold to a summary. The choice is remembered on this device; folded is the default.
+const FOLD = (() => { try { return JSON.parse(localStorage.getItem('tp-fold') || '{}'); } catch { return {}; } })();
+const folded = k => FOLD[k] !== false;
+function setFold(k, v) { FOLD[k] = v; try { localStorage.setItem('tp-fold', JSON.stringify(FOLD)); } catch { } }
+const CHEV = '<svg viewBox="0 0 24 24" class="chev" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
+const DAY_FOLD = 6, DEED_FOLD = 4;
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // ======================= TODAY =======================
@@ -58,11 +64,48 @@ export function renderToday() {
   renderMerit(s, isToday, z);
   $('#t-lotus').innerHTML = balanceSvg(weekStart(s), 'float');
   const done = bl.filter(b => isDone(s, b)).length;
-  $('#t-count').textContent = `${done} of ${bl.length}`;
+  const canFold = bl.length > DAY_FOLD, fold = canFold && folded('day');
+  const dh = $('#t-dayh'); dh.classList.toggle('foldh', canFold); dh.toggleAttribute('data-fold', canFold);
+  if (canFold) { dh.setAttribute('role', 'button'); dh.tabIndex = 0; dh.setAttribute('aria-expanded', String(!fold)); } else { dh.removeAttribute('role'); dh.removeAttribute('tabindex'); dh.removeAttribute('aria-expanded'); }
+  $('#t-count').innerHTML = `${done} of ${bl.length}${canFold ? CHEV : ''}`;
   $('#t-prog').style.setProperty('--p', bl.length ? done / bl.length : 0);
   $('#t-visits').innerHTML = visitRow(s);
-  $('#t-list').innerHTML = bl.map(b => rowHtml(s, b, isToday, z)).join('');
+  const pick = fold ? foldPick(s, bl, isToday, z) : null;
+  $('#t-mala').innerHTML = fold ? malaHtml(s, bl, isToday, z, pick) : '';
+  $('#t-list').innerHTML = bl.filter(b => !pick || pick.has(b.k)).map(b => rowHtml(s, b, isToday, z)).join('');
+  $('#t-dayfoot').innerHTML = canFold ? `<button type="button" class="foldbtn${fold ? '' : ' up'}" data-fold="day" aria-expanded="${!fold}"><span>${fold ? `Show the whole day <small>${bl.length - (pick ? pick.size : 0)} more</small>` : 'Fold the day'}</span>${CHEV}</button>` : '';
+  const sa = $('#t-list .sadd'); if (sa) { sa.onsubmit = e => { e.preventDefault(); addStep(sa.dataset.sadd, sa.querySelector('input').value); }; }
   linkRefs($('#t-list')); linkRefs($('#w-dos'));
+}
+// Folded, the day shows what matters next: the practice under way and the two or three after it.
+// Anything that slipped by earlier is still there in the beads, one tap away.
+function foldPick(s, bl, isToday, z) {
+  const open = bl.filter(b => !isDone(s, b));
+  const ahead = isToday ? open.filter(b => mins(b.t) + b.m > z.min) : open;
+  let pick = ahead.slice(0, 3);
+  if (pick.length < 3) pick = [...open.filter(b => !pick.includes(b)).slice(-(3 - pick.length)), ...pick];
+  const set = new Set(pick.map(b => b.k)); if (V.open && bl.some(b => b.k === V.open)) set.add(V.open);
+  return set;
+}
+// One bead per practice, in its Calendar colour, grouped into morning, afternoon and evening.
+function malaHtml(s, bl, isToday, z, pick) {
+  let seg = -1, kept = 0, slipped = 0, ahead = 0;
+  const beads = bl.map(b => {
+    const dn = isDone(s, b), st = mins(b.t), nowB = isToday && z.min >= st && z.min < st + b.m;
+    const past = s < today() || (isToday && st + b.m <= z.min);
+    const cls = dn ? 'kept' : nowB ? 'now' : past ? 'slip' : 'ahead';
+    if (dn) kept++; else if (past) slipped++; else ahead++;
+    const g = st < 720 ? 0 : st < 1020 ? 1 : 2, gap = seg !== -1 && g !== seg ? '<i class="gap"></i>' : ''; seg = g;
+    return `${gap}<button type="button" class="bead ${cls}${pick.has(b.k) ? ' shown' : ''}" data-bead="${b.k}" style="--c:${GCOL[b.c] || '#888'}" aria-label="${esc(b.name)}, ${b.t}: ${dn ? 'kept' : past ? 'still open' : 'ahead'}"></button>`;
+  }).join('');
+  const parts = [kept ? `<b>${kept}</b> kept` : '', slipped ? `<b>${slipped}</b> still open` : '', ahead ? `<b>${ahead}</b> ahead` : ''].filter(Boolean);
+  return `<div class="mala">${beads}</div><p class="mala-cap">${parts.join('<span class="dot"></span>')}</p>${pick.size ? '' : '<p class="mala-all">Every practice kept. Sādhu.</p>'}`;
+}
+function addStep(k, raw) {
+  const t = String(raw || '').trim().slice(0, 80); if (!t) return;
+  const b = blockByKey(k); const L = stepList(b);
+  updateBlock(k, { sl: [...L, { id: uid('c'), t }] }); renderToday();
+  setTimeout(() => $('#t-list .sadd input')?.focus(), 30);
 }
 function visitRow(s) {
   const v = visitOf(s), st = ruwanStreak(s);
@@ -74,8 +117,10 @@ function rowHtml(s, b, isToday, z) {
   const dn = isDone(s, b), isNow = isToday && z.min >= mins(b.t) && z.min < mins(b.t) + b.m;
   const st = (day(s).steps || {})[b.k] || []; const wor = isWorship(b); const pr = prosOf(s, b.k);
   let sub = b.m + ' min';
-  const long = descText(b.d).length > 220 || /sovereign/i.test(b.title || ''), cnt = countOf(s, b.k), tot = (b.tool === 'counter' || long || b.goal) ? totalCount(b) : 0;
-  if (b.steps) sub += ` · ${st.filter(Boolean).length}/7 steps`;
+  const dsp = descSplit(descText(b.d)); // check boxes typed in Calendar become steps, never duplicated text
+  const long = dsp.text.length > 220 || /sovereign/i.test(b.title || ''), cnt = countOf(s, b.k), tot = (b.tool === 'counter' || long || b.goal) ? totalCount(b) : 0;
+  const L = hasSteps(b) ? stepList(b) : [], sd = L.filter(z => stepOn(s, b.k, z.id)).length;
+  if (L.length) sub += ` · ${sd}/${L.length} steps`;
   else if (b.tool === 'counter') sub += ` · ${cnt ? `${cnt}/` : ''}${b.n || 21} rounds`;
   else if (long && readRounds(b) > 1) sub += ` · ${cnt ? `${Math.min(cnt, 99)}/` : ''}${readRounds(b)} readings`;
   else if (b.tool === 'timer') sub += ' · timer';
@@ -84,10 +129,10 @@ function rowHtml(s, b, isToday, z) {
   const pre = familyOf(b) === 'precepts', mended = pre && silaState(s) === 'mended';
   if (pre) sub = (upo(s) ? 'Uposatha · ' : '') + silaLine(s);
   const linked = notesForBlock(s, b.k);
-  const gd = descText(b.d) || guidance(b); // the practice's own text from Calendar first, the built-in guidance only when it has none
+  const gd = dsp.text || guidance(b); // the practice's own text from Calendar first, the built-in guidance only when it has none
   let more = long ? `<p class="preview">${esc(gd.slice(0, 200)).replace(/\n/g, ' ')}…</p>` : `<p>${esc(gd).replace(/\n/g, "<br>")}</p>`;
   if (pre) more += upo(s) ? '<p class="mini">Recorded in the uposatha card above.</p>' : silaPanel(s);
-  if (b.steps) more += `<div class="steps">${WSTEPS.map((w, i) => `<button class="step ${st[i] ? 'on' : ''}" data-step="${b.k}:${i}"><i>${st[i] ? '✓' : ''}</i><span>${esc(w)} ${w === 'Mora Piritha' ? (b.steps === 'I' ? '· dawn verse' : '· dusk verse') : '· ' + b.steps}</span></button>`).join('')}</div>`;
+  if (hasSteps(b)) more += stepsHtml(s, b, L);
   const tl = [];
   if (long) tl.push(`<button class="btn sm" data-read="${b.k}">Read</button>`);
   if (hasGuide(familyOf(b))) tl.push(`<button class="btn sm guidebtn" data-guide="${b.k}">Guided steps</button>`);
@@ -105,6 +150,16 @@ function rowHtml(s, b, isToday, z) {
     <div class="body" data-tog="${b.k}"><div class="nm">${esc(b.name)}${linked.length ? `<span class="hasnote">${ICON.note}</span>` : ''}</div><div class="sub">${esc(sub)}</div>${wor && dn ? worshipChips(s, b) : ''}<div class="more">${more}</div></div>
     <div class="ck"><button class="tick" data-tick="${b.k}" aria-label="Mark ${esc(b.name)} done">${CHECK}</button></div></div>`;
 }
+// The checklist inside a practice. Edit turns it into a list to trim or add to; changes apply to every day.
+function stepsHtml(s, b, L) {
+  if (V.sedit === b.k) {
+    const custom = Array.isArray(b.sl), std = !!b.steps;
+    return `<div class="steps editing">${L.map(z => `<div class="step ed"><span>${esc(z.t)}</span><button type="button" class="sx" data-sdel="${b.k}|${esc(z.id)}" aria-label="Remove ${esc(z.t)}">${PI.x}</button></div>`).join('') || '<p class="mini">No steps yet. Add the first below.</p>'}
+      <form class="sadd" data-sadd="${b.k}"><input type="text" maxlength="80" placeholder="Add a step" enterkeyhint="done" aria-label="New step"><button class="btn sm" type="submit">Add</button></form>
+      <div class="sed-foot"><span class="mini">Changes apply to every day.</span><span>${custom && std ? `<button type="button" class="linkbtn" data-sreset="${b.k}">Restore the seven</button>` : ''}<button type="button" class="btn sm" data-sdone="${b.k}">Done</button></span></div></div>`;
+  }
+  return `<div class="steps">${L.map(z => { const on = stepOn(s, b.k, z.id); return `<button class="step ${on ? 'on' : ''}" data-step="${b.k}|${esc(z.id)}"><i>${on ? '✓' : ''}</i><span>${esc(z.t)}</span></button>`; }).join('')}<button type="button" class="linkbtn sedit" data-sedit="${b.k}">${L.length ? 'Edit steps' : 'Add steps'}</button></div>`;
+}
 function renderDayPotha(s) {
   const ns = notesOn(s); const photos = ns.flatMap(n => (n.photos || []).map((p, i) => ({ p, n, i })));
   $('#t-potha').innerHTML = `<div class="sec sm"><h2>Book of Merit</h2><span class="acts"><button class="chip" data-daynote="1">${ICON.note} Note</button><button class="chip" data-dayphoto="1">${ICON.cam} Photo</button></span></div>
@@ -116,8 +171,18 @@ function renderDayPotha(s) {
 function renderMerit(s, isToday, z) {
   const ds = deedsOf(s).slice().sort((a, b) => a.ts - b.ts), closed = day(s).closed;
   const showClose = isToday && (z.min >= 19 * 60 + 30 || blocksFor(s).some(b => /check-in iii|review the course/i.test(b.title) && isDone(s, b)));
-  $('#t-merit').innerHTML = `<div class="sec sm"><h2>Good deeds</h2><span>${ds.length ? ds.length : ''}</span></div>
-    ${ds.length ? `<div class="tdeeds">${ds.map(x => { const B = BASE[x.base] || BASE.dana; return `<button type="button" class="deed" data-deed="${esc(x.id)}">${B[4]}<span><b>${esc(x.title)}</b><small>${esc([B[1], x.to].filter(Boolean).join(' · '))}</small></span><i>${fmtTime(x.ts)}</i></button>`; }).join('')}</div>` : `<p class="mini pad">Giving, service, sharing merit, rejoicing: each one counts. Tap Good deed to add one.</p>`}
+  const canFold = ds.length > DEED_FOLD, fold = canFold && folded('deeds');
+  const cnt = {}; for (const x of ds) cnt[x.base] = (cnt[x.base] || 0) + 1;
+  if (V.dFilt && !cnt[V.dFilt]) V.dFilt = null;
+  const filt = fold ? null : V.dFilt;
+  const list = filt ? ds.filter(x => x.base === filt) : fold ? ds.slice(-3).reverse() : ds;
+  const row = x => { const B = BASE[x.base] || BASE.dana; return `<button type="button" class="deed" data-deed="${esc(x.id)}">${B[4]}<span><b>${esc(x.title)}</b><small>${esc([B[1], x.to].filter(Boolean).join(' · '))}</small></span><i>${fmtTime(x.ts)}</i></button>`; };
+  const touched = Object.keys(cnt).length;
+  // The ten bases of merit as a small grid: lit where something was done today, quiet where not.
+  const seals = ds.length ? `<div class="seals" role="group" aria-label="Today's good deeds by base of merit">${BASES.map(([k, name]) => `<button type="button" class="seal${cnt[k] ? '' : ' quiet'}${filt === k ? ' on' : ''}" data-seal="${k}" aria-pressed="${filt === k}" aria-label="${name}: ${cnt[k] || 'none yet'}">${BASE[k][4]}<b>${cnt[k] || ''}</b><span>${name}</span></button>`).join('')}</div>
+    <p class="seal-cap">${filt ? `${BASE[filt][1]}, ${cnt[filt]} today <button type="button" class="linkbtn" data-seal="">Show all</button>` : fold ? `${touched} of 10 bases today. The latest:` : `${touched} of 10 bases today.`}</p>` : '';
+  $('#t-merit').innerHTML = `<div class="sec sm${canFold ? ' foldh' : ''}"${canFold ? ` data-fold="deeds" role="button" tabindex="0" aria-expanded="${!fold}"` : ''}><h2>Good deeds</h2><span>${ds.length ? ds.length : ''}${canFold ? CHEV : ''}</span></div>
+    ${ds.length ? `${seals}<div class="tdeeds">${list.map(row).join('')}</div>${canFold ? `<button type="button" class="foldbtn${fold ? '' : ' up'}" data-fold="deeds" aria-expanded="${!fold}"><span>${fold ? `Show all ${ds.length} <small>${ds.length - list.length} more</small>` : 'Fold the deeds'}</span>${CHEV}</button>` : ''}` : `<p class="mini pad">Giving, service, sharing merit, rejoicing: each one counts. Tap Good deed to add one.</p>`}
     ${showClose || closed ? `<div class="closecard${closed ? ' done' : ''}" data-closeday="1" role="button" tabindex="0">${closed ? silaMark('kept') : `<svg viewBox="-1.75 -1.75 3.5 3.5" class="lotus mini">${LOTUS_DEFS}${lotusDay(s, { fine: false })}</svg>`}<div><b>${closed ? 'Merit shared' : 'Close the day'}</b><span>${closed ? `At ${fmtTime(closed)}. Sādhu.` : 'Gather today\'s merit and share it.'}</span></div>${closed ? '' : '<i>›</i>'}</div>` : ''}`;
 }
 // ---------- widgets ----------
@@ -220,15 +285,29 @@ export function todayClick(e) {
   const dp = t.closest('[data-dayphoto]'); if (dp) { openNote(newNote(s, 'free', { title: '' })); setTimeout(() => $('#file').click(), 50); return true; }
   const tk = t.closest('[data-tick]'); if (tk) { const b = blockByKey(tk.dataset.tick); setTick(s, b, !isDone(s, b)); buzz(14); return true; }
   const sp = t.closest('[data-step]'); if (sp) {
-    const [k, i] = sp.dataset.step.split(':'); const b = blockByKey(k); let completed = null;
-    editDay(s, x => { x.steps = x.steps || {}; const a = [...(x.steps[k] || [])]; a[+i] = !a[+i]; x.steps[k] = a; const all = a.filter(Boolean).length === WSTEPS.length; x.ticks = x.ticks || {}; if (all && !x.ticks[k]) { x.ticks[k] = true; completed = true; } else if (!all && x.ticks[k]) { x.ticks[k] = false; completed = false; } });
-    if (completed !== null) { setTick(s, b, completed); if (completed) toast(b.name + ' complete. Sādhu.'); } buzz(10); return true;
+    const [k, id] = sp.dataset.step.split('|'); const b = blockByKey(k);
+    if (toggleStep(s, b, id) === true) toast(b.name + ' complete. Sādhu.'); buzz(10); return true;
   }
-  const tg = t.closest('[data-tog]'); if (tg && !t.closest('button,input,select,textarea,a,label,summary,details,.sila,.wchips')) { V.open = V.open === tg.dataset.tog ? null : tg.dataset.tog; renderToday(); return true; }
+  const fd = t.closest('[data-fold]'); if (fd && !t.closest('[data-seal],[data-deed]')) {
+    const k = fd.dataset.fold, was = folded(k); setFold(k, !was); if (k === 'deeds') V.dFilt = null;
+    const anchor = k === 'day' ? $('#t-dayh') : $('#t-merit'); renderToday();
+    if (!was) anchor?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true;
+  }
+  const bd = t.closest('[data-bead]'); if (bd) { setFold('day', false); V.open = bd.dataset.bead; renderToday(); document.querySelector(`.row[data-k="${bd.dataset.bead}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return true; }
+  const se = t.closest('[data-seal]'); if (se) {
+    const k = se.dataset.seal;
+    if (k && !deedsOf(s).some(x => x.base === k)) { openDeeds(s, { base: k }); return true; }
+    V.dFilt = k && V.dFilt !== k ? k : null; if (V.dFilt) setFold('deeds', false); renderToday(); return true;
+  }
+  const sed = t.closest('[data-sedit]'); if (sed) { V.sedit = sed.dataset.sedit; V.open = sed.dataset.sedit; renderToday(); return true; }
+  const sdn = t.closest('[data-sdone]'); if (sdn) { V.sedit = null; renderToday(); return true; }
+  const sdl = t.closest('[data-sdel]'); if (sdl) { const [k, id] = sdl.dataset.sdel.split('|'); const b = blockByKey(k); const L = stepList(b), gone = L.find(z => z.id === id); updateBlock(k, { sl: L.filter(z => z.id !== id) }); renderToday(); toast(`Removed “${gone ? gone.t : 'step'}”`, 4500, { label: 'Undo', fn: () => { updateBlock(k, { sl: L }); renderToday(); } }); return true; }
+  const srs = t.closest('[data-sreset]'); if (srs) { updateBlock(srs.dataset.sreset, { sl: undefined }); renderToday(); toast('The seven steps are back'); return true; }
+  const tg = t.closest('[data-tog]'); if (tg && !t.closest('button,input,select,textarea,a,label,summary,details,form,.sila,.wchips,.steps.editing')) { V.open = V.open === tg.dataset.tog ? null : tg.dataset.tog; renderToday(); return true; }
   const op = t.closest('[data-open]'); if (op) { V.open = op.dataset.open; renderToday(); document.querySelector(`.row[data-k="${op.dataset.open}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return true; }
   const tm = t.closest('[data-timer]'); if (tm) { openTimer(blockByKey(tm.dataset.timer), s); return true; }
   const ct = t.closest('[data-counter]'); if (ct) { openCounter(blockByKey(ct.dataset.counter), s); return true; }
-  const rd = t.closest('[data-read]'); if (rd) { const b = blockByKey(rd.dataset.read); openReader(b, s, { text: descText(b.d) || guidance(b), onWrite: b.ci ? () => { const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); } : null }); return true; }
+  const rd = t.closest('[data-read]'); if (rd) { const b = blockByKey(rd.dataset.read); openReader(b, s, { text: descSplit(descText(b.d)).text || guidance(b), onWrite: b.ci ? () => { const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); } : null }); return true; }
   const cp = t.closest('[data-compass]'); if (cp) { openCompass(blockByKey(cp.dataset.compass), s); return true; }
   const ci = t.closest('[data-ci]'); if (ci) { const b = blockByKey(ci.dataset.ci); const ex = notesForBlock(s, b.k)[0]; const lb = /look back|review the week|week in review/i.test(b.title); openNote(ex || newNote(s, lb ? 'lookback' : 'checkin', { title: b.name, block: b.k, ...(lb ? { html: weekSummaryHtml(weekStart(s)) } : {}) })); return true; }
   const gd = t.closest('[data-guide]'); if (gd) { const b = blockByKey(gd.dataset.guide); openGuide(familyOf(b), { onBegin: () => openTimer(b, s) }); return true; }
@@ -743,7 +822,7 @@ function editBlock(x) {
     <div class="grid2"><label class="f">Colour<select id="eb-c">${Object.keys(GCOL).filter(k => k !== '8').map(k => `<option value="${k}" ${k === x.c ? 'selected' : ''}>${GNAME[k]}</option>`).join('')}</select></label><label class="f">Tool<select id="eb-tool">${[['', 'None'], ['timer', 'Timer'], ['counter', 'Counter'], ['compass', 'Compass']].map(([v, l]) => `<option value="${v}" ${(x.tool || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
     <label class="f">Days<div class="chips" id="eb-dow">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button type="button" class="chip ${!x.dow || x.dow.includes(d) ? 'on' : ''}" data-d="${d}">${DOW[d].slice(0, 3)}</button>`).join('')}</div></label>
     <label class="chk-row"><input type="checkbox" id="eb-a" ${x.a ? 'checked' : ''}> Anchored: keep to the exact time</label>
-    <label class="chk-row"><input type="checkbox" id="eb-steps" ${x.steps ? 'checked' : ''}> Worship steps (ticked one by one)</label>
+    <label class="chk-row"><input type="checkbox" id="eb-steps" ${x.steps || Array.isArray(x.sl) ? 'checked' : ''}> Steps, ticked one by one</label>
     <div class="grid2"><label class="f">Rounds per sitting<input type="number" id="eb-n" min="1" max="1000" value="${esc(x.n ?? '')}" placeholder="21"></label><label class="f">Readings per sitting<input type="number" id="eb-rounds" min="1" max="21" value="${esc(x.rounds ?? '')}" placeholder="${/sovereign/i.test(x.title || '') ? 3 : 1}"></label></div>
     <div class="grid2"><label class="f">Done before the app<input type="number" id="eb-start" min="0" value="${esc(x.start ?? '')}" placeholder="0"></label><label class="f">Lifetime goal<input type="number" id="eb-goal" min="0" value="${esc(x.goal ?? '')}" placeholder="none"></label></div>
     <p class="mini">Rounds are for the counter, readings for the reader. The running total adds every round to what was done before.</p>
@@ -754,7 +833,9 @@ function editBlock(x) {
     const dow = [...b.querySelectorAll('#eb-dow .chip.on')].map(c => +c.dataset.d);
     const y = { ...x, title: $('#eb-title').value.trim() || 'Practice', t: $('#eb-t').value || '07:00', m: +$('#eb-m').value || 10, c: $('#eb-c').value, tool: $('#eb-tool').value || undefined, a: $('#eb-a').checked ? 1 : 0, d: $('#eb-d').value };
     if (dow.length && dow.length < 7) y.dow = dow.sort(); else delete y.dow;
-    if ($('#eb-steps').checked) y.steps = mins(y.t) < 720 ? 'I' : 'II'; else delete y.steps;
+    // Worship gets the seven steps; any other practice starts with an empty list to fill from Today.
+    if ($('#eb-steps').checked) { if (y.steps || (!Array.isArray(y.sl) && isWorship(y))) y.steps = mins(y.t) < 720 ? 'I' : 'II'; else if (!Array.isArray(y.sl)) y.sl = []; }
+    else { delete y.steps; delete y.sl; }
     for (const [f, id] of [['n', 'eb-n'], ['rounds', 'eb-rounds'], ['start', 'eb-start'], ['goal', 'eb-goal']]) { const v = $('#' + id).value; if (v === '') delete y[f]; else y[f] = +v; }
     if (y.tool === 'counter') y.n = y.n || 21;
     delete y.name; delete y.fam;

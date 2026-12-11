@@ -1,6 +1,6 @@
 // App state, local persistence (IndexedDB), Google Drive sync and Calendar ticks.
 import { idb, google, calendar, drive, zNow, addD, mins, uid, setTZ, getTZ, moonPhases } from './core.js';
-import { DEFAULT_SCHEDULE, displayName, familyOf, WSTEPS } from './data.js';
+import { DEFAULT_SCHEDULE, displayName, familyOf, WSTEPS, stepList, hasSteps } from './data.js';
 import { CONFIG } from '../config.js';
 
 export const S = {
@@ -48,14 +48,32 @@ export const day = d => S.days[d] || { ticks: {}, steps: {} };
 export function editDay(d, fn) { const x = S.days[d] = JSON.parse(JSON.stringify(day(d))); fn(x); x.u = Date.now(); idb.put('days', d, x); markDirty('days-' + d.slice(0, 7)); emit('days'); }
 export function isDone(d, b) {
   const x = day(d);
-  if (b.steps) { const a = (x.steps || {})[b.k] || []; if (a.filter(Boolean).length >= WSTEPS.length) return true; }
+  if (hasSteps(b)) { const L = stepList(b); if (L.length && L.every(z => stepOnX(x, b.k, z.id))) return true; }
   if (x.ticks && x.ticks[b.k] !== undefined) return !!x.ticks[b.k];
   const ce = (S.cal[d] || {})[b.k]; return !!(ce && ce.done);
 }
-export async function setTick(d, b, val) {
-  editDay(d, x => { x.ticks = x.ticks || {}; x.ticks[b.k] = val; if (b.steps && !val) { x.steps = x.steps || {}; x.steps[b.k] = []; } });
+export async function setTick(d, b, val, { keepSteps } = {}) {
+  editDay(d, x => { x.ticks = x.ticks || {}; x.ticks[b.k] = val; if (!val && !keepSteps) { if (x.steps && x.steps[b.k]) x.steps[b.k] = []; if (x.csteps && x.csteps[b.k]) delete x.csteps[b.k]; } });
   const ce = (S.cal[d] || {})[b.k]; if (ce) ce.done = val;
   pushCal(d, b, val);
+}
+// Step ticks: the seven worship steps keep their old place (an array by position, read by every version of the app);
+// steps a person adds, or takes from Calendar, are kept by id beside them.
+const stepOnX = (x, k, id) => /^w\d$/.test(id) ? !!(((x.steps || {})[k] || [])[+id.slice(1)]) : !!(((x.csteps || {})[k] || {})[id]);
+export const stepOn = (d, k, id) => stepOnX(day(d), k, id);
+export const stepsDone = (d, b) => stepList(b).filter(z => stepOn(d, b.k, z.id)).length;
+// Ticks or unticks one step. The practice is kept when every step is, and reopens (steps intact) when one is unticked.
+export function toggleStep(d, b, id, val) {
+  const L = stepList(b); let change = null;
+  editDay(d, x => {
+    const on = val ?? !stepOnX(x, b.k, id);
+    if (/^w\d$/.test(id)) { x.steps = x.steps || {}; const a = [...(x.steps[b.k] || [])]; a[+id.slice(1)] = on; x.steps[b.k] = a; }
+    else { x.csteps = x.csteps || {}; x.csteps[b.k] = { ...(x.csteps[b.k] || {}), [id]: on }; if (!on) delete x.csteps[b.k][id]; }
+    const all = L.length > 0 && L.every(z => stepOnX(x, b.k, z.id)), was = !!(x.ticks || {})[b.k];
+    if (all && !was) change = true; else if (!all && was) change = false;
+  });
+  if (change !== null) setTick(d, b, change, { keepSteps: true });
+  return change;
 }
 export function logSession(d, k, minutes) { editDay(d, x => { x.sessions = x.sessions || []; x.sessions.push({ k, m: Math.round(minutes * 10) / 10, at: Date.now() }); }); }
 

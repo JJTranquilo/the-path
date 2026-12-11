@@ -865,3 +865,50 @@ nav.tabs a span{white-space:nowrap}
 .wl-card p{font:400 17px/1.6 "Noto Serif",Georgia,serif;color:var(--ink2);margin:0 auto;max-width:30ch}
 .wl-dots{display:flex;gap:7px}.wl-dots i{width:7px;height:7px;border-radius:99px;background:var(--ln);transition:width .3s,background .3s}.wl-dots i.on{width:22px;background:var(--gold)}
 .welcome .btn{min-width:200px;min-height:52px;font-size:15.5px}
+
+/* ---------- folding lists: the day and the good deeds (v2.8) ---------- */
+.foldh{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.foldh>span{display:inline-flex;align-items:center;gap:3px}
+.chev{width:16px;height:16px;stroke:currentColor;flex:none;transition:transform .28s ease}
+.foldh[aria-expanded=true] .chev,.foldbtn.up .chev{transform:rotate(180deg)}
+.foldh:focus-visible,.foldbtn:focus-visible,.bead:focus-visible,.seal:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:12px}
+.foldbtn{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 2px;min-height:40px;padding:0 16px 0 18px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--ink2);font:500 13px Inter,sans-serif;cursor:pointer}
+.foldbtn small{font-weight:400;color:var(--mu);margin-left:5px}
+/* the beads */
+.mala{display:flex;flex-wrap:wrap;align-items:center;padding:4px 15px 0}
+.mala .gap{width:12px;height:24px}
+.bead{width:20px;height:26px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.bead:before{content:"";box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 38%,transparent);transition:transform .2s ease}
+.bead.kept:before{background:var(--c);border-color:var(--c)}
+.bead.slip:before{border-color:var(--c)}
+.bead.now:before{width:12px;height:12px;border:2px solid var(--gold);box-shadow:0 0 0 4px var(--goldbg);animation:bead-breathe 3.6s ease-in-out infinite}
+.bead:active:before{transform:scale(1.35)}
+@keyframes bead-breathe{50%{box-shadow:0 0 0 7px transparent}}
+@media (prefers-reduced-motion:reduce){.bead.now:before{animation:none}.chev{transition:none}}
+.mala-cap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;margin:3px 20px 6px;font-size:12px;color:var(--mu)}
+.mala-cap b{font-weight:500;color:var(--ink2)}
+.mala-cap .dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}
+.mala-all{margin:8px 20px 2px;font-size:13px;color:var(--gold)}
+/* the ten bases of merit */
+.seals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px 16px 0}
+.seal{display:grid;justify-items:center;align-content:start;gap:3px;min-height:76px;padding:10px 2px 8px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);cursor:pointer}
+.seal .ico{width:20px;height:20px;color:var(--gold)}
+.seal b{min-height:17px;font-weight:600;font-size:15px;line-height:17px;font-variant-numeric:tabular-nums}
+.seal span{font-size:10px;line-height:1.2;color:var(--mu);text-align:center;overflow-wrap:anywhere}
+.seal.quiet{background:transparent;border-style:dashed}
+.seal.quiet .ico{color:var(--mu);opacity:.5}.seal.quiet span{opacity:.75}
+.seal.on{border-color:var(--goldln);background:var(--goldbg)}.seal.on span{color:var(--gold)}
+.seal-cap{margin:9px 20px 6px;font-size:12px;color:var(--mu)}
+.seal-cap .linkbtn{font-size:12px;margin-left:6px}
+/* editing steps */
+.linkbtn.sedit{justify-self:start;margin:6px 4px 2px;font-size:12px;color:var(--mu);text-decoration:none}
+.steps.editing{gap:2px}
+.step.ed{cursor:default;padding-right:0}
+.step.ed>span{flex:1;min-width:0}
+.sx{width:36px;height:36px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--mu);cursor:pointer}
+.sx .ico{width:16px;height:16px;stroke:currentColor;fill:none}
+.sx:active{background:var(--sf2)}
+.sadd{display:flex;gap:8px;margin:8px 0 2px}
+.sadd input{flex:1;min-width:0;min-height:40px;border-radius:12px;border:1px solid var(--ln);background:transparent;padding:0 12px;font:16px Inter,sans-serif;color:var(--ink)}
+.sed-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}
+.sed-foot>span:last-child{display:flex;align-items:center;gap:14px;margin-left:auto}

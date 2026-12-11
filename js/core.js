@@ -186,3 +186,10 @@ export function moonPhases(fromDate, toDate, tz = TZ) {
   }
   return out;
 }
+
+// A Calendar description as plain text: HTML from Google becomes lines.
+export function descText(h) {
+  if (!h) return ''; if (!/<[a-z]/i.test(h)) return String(h).trim();
+  const doc = new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n'), 'text/html');
+  return (doc.body.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+}

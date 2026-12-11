@@ -1,5 +1,6 @@
 // Static content: default schedule, worship steps, precepts, rubric, places.
 // Personal schedules are imported from Google Calendar and kept in the user's Drive, never here.
+import { descText } from './core.js';
 
 export const GCOL = {'1':'#7986cb','2':'#33b679','3':'#8e24aa','4':'#e67c73','5':'#f6bf26','6':'#f4511e','7':'#039be5','8':'#616161','9':'#3f51b5','10':'#0b8043','11':'#d50000'};
 export const GNAME = {'1':'Lavender','2':'Sage','3':'Grape','4':'Flamingo','5':'Banana','6':'Tangerine','7':'Peacock','8':'Graphite','9':'Blueberry','10':'Basil','11':'Tomato'};
@@ -51,6 +52,21 @@ const G = [
   [/maranussati|maraṇasati|death/i, 'Reflect that death may come tonight (AN 6.20). Is there an unwholesome quality not yet abandoned? Turn to it with urgency, as one would to a fire.'],
 ];
 export const guidance = b => { const t = b.title || ''; const hit = G.find(([re]) => re.test(t)); return hit ? hit[1] : (b.d || ''); };
+// ---------- steps: the ticked-one-by-one checklist inside a practice ----------
+// The seven worship steps carry fixed ids (w0 to w6) so a day's ticks stay in their original place.
+// A practice can also carry its own list (b.sl), edited in the app, or take one from Calendar check boxes.
+const VERSE = { I: 'dawn verse', II: 'dusk verse' };
+export const stdSteps = b => WSTEPS.map((w, i) => ({ id: 'w' + i, t: w === 'Mora Piritha' ? `${w} · ${VERSE[b.steps] || 'dawn verse'}` : `${w} · ${b.steps || 'I'}` }));
+const BOX = /^\s*(?:[-*•]\s*)?(?:☐|☑|☒|✅|✔️?|✓|\[\s?[xX✓]?\s?\])\s*/;
+// Splits Calendar text into its prose and its check-box lines, so a list typed in Calendar is never shown twice.
+export function descSplit(raw) {
+  const text = [], boxes = [];
+  for (const l of String(raw || '').split('\n')) { if (BOX.test(l) && l.replace(BOX, '').trim()) boxes.push(l.replace(BOX, '').trim()); else text.push(l); }
+  return { text: text.join('\n').replace(/\n{3,}/g, '\n\n').trim(), boxes };
+}
+const hash = t => { let h = 0; for (const c of t.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+export const stepList = b => Array.isArray(b.sl) ? b.sl : b.steps ? stdSteps(b) : descSplit(descText(b.d)).boxes.map(t => ({ id: 'd' + hash(t), t }));
+export const hasSteps = b => !!b.steps || Array.isArray(b.sl) || stepList(b).length > 0;
 export const isWorship = b => !!b.steps || b.tool === 'compass' || /vandana|worship/i.test(b.title || '');
 
 export const FAMILIES = {
