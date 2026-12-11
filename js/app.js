@@ -39,11 +39,45 @@ async function boot() {
   document.addEventListener('keydown', e => { const c = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('div.rcard[data-card]'); if (c && e.target === c) { e.preventDefault(); c.click(); } });
   import('./about.js').then(m => m.maybeWelcome());
   window.addEventListener('online', () => { import('./store.js').then(m => m.kickCal()); });
-  // The extended FAB tucks its label away while reading down the page, and shows it again on the way up or at the top.
+  // The floating button reads what sits beneath it. Its label shows only over open space; over small controls
+  // (a tick, a chip, Face Ruwanwelisaya) it tucks to its icon, and if even the icon would cover something to tap,
+  // it steps down out of the way. Scrolling up always brings it back: that is the gesture for "show me my actions".
+  const B = document.body, F = { base: null, revealed: false, dir: 0, t: 0, raf: 0 };
+  const curFab = () => document.querySelector(`.fab[data-for="${B.dataset.view}"]`);
+  const SMALL = 'button, a[href], input, select, textarea, [role=button], [data-tick]';
+  function measure(fab) { if (B.classList.contains('fabaway')) return; const r = fab.getBoundingClientRect(); if (!r.height) return; F.base = { right: r.right, bottom: r.bottom, h: r.height }; if (!B.classList.contains('fabmini')) fab.dataset.fw = Math.round(r.width); }
+  function covers(width) {
+    const { right, bottom, h } = F.base, left = right - width, top = bottom - h;
+    const xs = []; for (let x = left + 6; x < right - 4; x += 22) xs.push(x); xs.push(right - 6);
+    for (const x of xs) for (const y of [top + 6, top + h / 2, bottom - 6]) {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (el.closest('.fab, nav.tabs')) continue;
+        const c = el.closest(SMALL); if (c && c.getBoundingClientRect().width < innerWidth * 0.6) return true;
+        break; // only the topmost thing under each point counts
+      }
+    }
+    return false;
+  }
+  function fabLook(allowAway) {
+    const fab = curFab(); if (!fab || document.getElementById('sheet').classList.contains('on')) return;
+    measure(fab); if (!F.base) return;
+    const wide = +fab.dataset.fw || 150, busyWide = covers(wide), away = allowAway && !F.revealed && scrollY >= 120 && busyWide && covers(F.base.h);
+    B.classList.toggle('fabmini', busyWide || (scrollY >= 120 && F.dir > 0));
+    B.classList.toggle('fabaway', away);
+  }
+  const later = (allowAway, ms = 140) => { clearTimeout(F.t); F.t = setTimeout(() => fabLook(allowAway), ms); };
   let lastY = scrollY, acc = 0;
   window.addEventListener('scroll', () => { const y = scrollY, dy = y - lastY; lastY = y; acc = Math.sign(dy) === Math.sign(acc) ? acc + dy : dy;
-    if (y < 120) document.body.classList.remove('fabmini'); else if (acc > 24) document.body.classList.add('fabmini'); else if (acc < -24) document.body.classList.remove('fabmini'); }, { passive: true });
-  window.addEventListener('hashchange', () => document.body.classList.remove('fabmini'));
+    if (acc > 24 && y >= 120) { F.dir = 1; F.revealed = false; B.classList.add('fabmini'); }
+    else if (acc < -24 || y < 120) { F.dir = -1; F.revealed = y >= 120; B.classList.remove('fabaway'); }
+    later(true); }, { passive: true });
+  // Opening a practice or adding a step changes what lies under the button without any scrolling.
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.fab')) F.revealed = false; }, true);
+  const mo = new MutationObserver(() => { cancelAnimationFrame(F.raf); F.raf = requestAnimationFrame(() => later(true, 60)); });
+  for (const id of ['v-today', 'v-potha']) { const el = document.getElementById(id); if (el) mo.observe(el, { childList: true, subtree: true }); }
+  window.addEventListener('hashchange', () => { B.classList.remove('fabmini', 'fabaway'); F.dir = 0; F.revealed = false; F.base = null; later(true, 220); });
+  window.addEventListener('resize', () => { B.classList.remove('fabaway'); F.base = null; later(true, 200); });
+  later(true, 600);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
